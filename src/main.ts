@@ -1,0 +1,413 @@
+import { LeafThroughObject, withSoftBasicShadows } from 'leafthrough'
+import { refinePaper, shadowFocus } from './page/paperDetail'
+import * as THREE from 'three'
+import { setupGaze } from './gaze'
+import { buildHousingIssue, coverTitle } from './housing/magazine'
+import { createIntro } from './intro'
+import { PAGE_H, PAGE_W, type PageCanvas } from './page/PageCanvas'
+import './style.css'
+
+const host = document.getElementById('scene')!
+const hint = document.getElementById('hint')!
+const prevButton = document.getElementById('prev') as HTMLButtonElement
+const nextButton = document.getElementById('next') as HTMLButtonElement
+const zoomInButton = document.getElementById('zoom-in') as HTMLButtonElement
+const zoomOutButton = document.getElementById('zoom-out') as HTMLButtonElement
+const fitButton = document.getElementById('fit') as HTMLButtonElement
+const zoomLabel = document.getElementById('zoom-level')!
+
+/** Canvas text needs the web fonts loaded before the first draw. */
+async function loadFonts() {
+  const faces = ['400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"']
+  const timeout = new Promise((resolve) => setTimeout(resolve, 4000))
+  await Promise.race([Promise.all(faces.map((f) => document.fonts.load(f))), timeout])
+}
+
+async function start() {
+  await loadFonts()
+
+  // --- renderer, scene, light: the same setup as the reference three.js demo -------------
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.BasicShadowMap
+  renderer.domElement.tabIndex = 0
+  renderer.domElement.setAttribute('aria-label', 'Interactive magazine. Use the arrow keys to turn pages.')
+  host.append(renderer.domElement)
+
+  const scene = new THREE.Scene()
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50)
+  const sunPosition: [number, number, number] = [-3.5, 2.8, 6]
+
+  const pages: PageCanvas[] = buildHousingIssue()
+  const anisotropy = renderer.capabilities.getMaxAnisotropy()
+  for (const page of pages) {
+    page.texture.anisotropy = anisotropy
+    // start light; the open pages sharpen to the zoom's needs a moment later
+    page.setScale(0.5)
+    page.render()
+  }
+
+  const magazine = new LeafThroughObject(
+    { renderer, camera },
+    {
+      pages: pages.map((p) => ({ src: p.texture, alt: p.options.alt, text: p.options.text })),
+      pageAspect: PAGE_H / PAGE_W,
+      // Clicks and hovers belong to the page content; drag (at the fitted view), the arrow keys
+      // and the buttons turn pages. Keys are handled here, so they work while zoomed too.
+      interaction: { keyboard: false, click: false, hover: false },
+      lighting: { sun: { position: sunPosition } },
+      paper: { backColor: '#fcfaf6' },
+    },
+  )
+  scene.add(magazine)
+  scene.add(new THREE.HemisphereLight('#fffdf8', '#c2bba9', 1.7))
+  const sun = new THREE.DirectionalLight('#fffaf0', 1.8)
+  sun.position.set(...sunPosition)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(2048, 2048)
+  Object.assign(sun.shadow.camera, { left: -3.8, right: 2.4, top: 2, bottom: -2, near: 0.5, far: 14 })
+  sun.shadow.bias = -0.0007
+  sun.shadow.normalBias = 0.002
+  scene.add(sun, sun.target)
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.16 }))
+  table.material.onBeforeCompile = (program) => {
+    program.fragmentShader = withSoftBasicShadows(program.fragmentShader)
+  }
+  table.position.z = -0.0005
+  table.receiveShadow = true
+  scene.add(table)
+  // zoomed in, the shadow map follows the view and the paper shows finer grain
+  const focusShadow = shadowFocus(sun, camera)
+
+  // --- camera framing and zoom --------------------------------------------------------------
+  // At zoom 1 the pages fill the window. Zoom and pan ease toward their targets every frame,
+  // so wheel, pinch, buttons and keys all move smoothly.
+  const MAX_ZOOM = 6
+  const view = { z: 1, x: 0, y: 0 }
+  const goal = { z: 1, x: 0, y: 0 }
+  let shift = 0
+  let fit = 1
+
+  function metrics() {
+    const width = Math.max(1, host.clientWidth)
+    const height = Math.max(1, host.clientHeight)
+    const box = magazine.bounds.pages
+    const pad = Math.min(28, Math.max(10, width * 0.012))
+    fit = Math.min((width - 2 * pad) / box.width, (height - 2 * pad) / box.height)
+    return { width, height, box }
+  }
+
+  function clampGoal() {
+    const { box } = metrics()
+    goal.z = THREE.MathUtils.clamp(goal.z, 1, MAX_ZOOM)
+    const mx = (box.width / 2) * (1 - 1 / goal.z) + (goal.z > 1 ? 0.04 : 0)
+    const my = (box.height / 2) * (1 - 1 / goal.z) + (goal.z > 1 ? 0.04 : 0)
+    goal.x = THREE.MathUtils.clamp(goal.x, -mx, mx)
+    goal.y = THREE.MathUtils.clamp(goal.y, -my, my)
+    if (goal.z === 1) goal.x = goal.y = 0
+  }
+
+  /** Zooms by `factor`, keeping the point under (px, py) where it is. */
+  function zoomAt(factor: number, px: number, py: number) {
+    const { width, height, box } = metrics()
+    const s0 = fit * goal.z
+    const cx = box.x + box.width / 2 + shift + goal.x
+    const cy = box.y + box.height / 2 + goal.y
+    const wx = cx + (px - width / 2) / s0
+    const wy = cy - (py - height / 2) / s0
+    goal.z = THREE.MathUtils.clamp(goal.z * factor, 1, MAX_ZOOM)
+    const s1 = fit * goal.z
+    goal.x = wx - (px - width / 2) / s1 - (box.x + box.width / 2 + shift)
+    goal.y = wy + (py - height / 2) / s1 - (box.y + box.height / 2)
+    clampGoal()
+  }
+  const zoomCentre = (factor: number) => zoomAt(factor, host.clientWidth / 2, host.clientHeight / 2)
+  const fitAll = () => Object.assign(goal, { z: 1, x: 0, y: 0 })
+
+  function frame(dt: number) {
+    const { height, box } = metrics()
+    const visible = magazine.visiblePages
+    const closed = magazine.layout === 'spread' && visible.length === 1
+    const target = closed ? (visible[0] === 0 ? 0.5 : -0.5) : 0
+    shift += (target - shift) * Math.min(1, dt * 4)
+    const k = 1 - Math.exp(-dt * 14)
+    view.z += (goal.z - view.z) * k
+    view.x += (goal.x - view.x) * k
+    view.y += (goal.y - view.y) * k
+    const scale = fit * view.z
+    const distance = height / scale / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+    camera.position.set(box.x + box.width / 2 + shift + view.x, box.y + box.height / 2 + view.y, distance)
+    camera.updateMatrixWorld()
+    // zoomed in, a drag pans; at the fitted view it turns the page
+    magazine.enabled = goal.z <= 1.01
+    document.body.classList.toggle('zoomed', goal.z > 1.01)
+    zoomLabel.textContent = `${Math.round(view.z * 100)}%`
+  }
+
+  // --- page resolution follows the zoom ------------------------------------------------------
+  const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
+  const maxScale = Math.min(3, renderer.capabilities.maxTextureSize / PAGE_H)
+  const step = (s: number) => Math.min(maxScale, STEPS.find((v) => v >= s) ?? 3)
+  /** The page resolution a zoom needs. */
+  const need = (z: number) => step(((fit * z * renderer.getPixelRatio()) / PAGE_W) * 1.05)
+  let settled = 0
+  function sharpen(dt: number) {
+    settled = Math.abs(goal.z - view.z) < 0.004 ? settled + dt : 0
+    const near = need(1)
+    const visible = magazine.visiblePages
+    const distance = (page: PageCanvas) => Math.min(...visible.map((v) => Math.abs(v - page.index)))
+    for (const page of pages) {
+      const d = distance(page)
+      if (d === 0) {
+        // zooming in: start on the resolution the zoom is heading for, straight away;
+        // zooming out: keep the sharp copy until the view settles, then lighten it
+        const want = need(Math.max(view.z, goal.z))
+        if (want > page.targetScale + 0.01 || (want < page.targetScale - 0.01 && settled > 0.6)) page.requestScale(want)
+      } else if (settled > 0.6 && !magazine.turning) {
+        page.requestScale(d <= 2 ? near : 0.5)
+      }
+    }
+    // draw pending re-renders a slice at a time, open pages first; at most one finished page
+    // swaps in per frame, so two big texture uploads never land in the same frame
+    let budget = 5
+    for (const page of [...pages].sort((p, q) => distance(p) - distance(q))) {
+      if (!page.building) continue
+      const t = performance.now()
+      const swapped = page.progress(budget)
+      budget -= performance.now() - t
+      if (swapped || budget <= 0) break
+    }
+  }
+
+  // --- pointer → page pixel ---------------------------------------------------------------
+  // The paper bends in the vertex shader, so a three.js raycast can't hit the bent surface.
+  // Resting pages lie (almost) flat on the magazine's z = 0 plane, so intersect that instead
+  // and map the point into the page canvas.
+  const raycaster = new THREE.Raycaster()
+  const ndc = new THREE.Vector2()
+  const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
+  const inverse = new THREE.Matrix4()
+  const localRay = new THREE.Ray()
+  const point = new THREE.Vector3()
+  const aspect = PAGE_H / PAGE_W
+
+  function pageAt(clientX: number, clientY: number): { page: PageCanvas; x: number; y: number } | null {
+    if (magazine.turning) return null
+    const rect = renderer.domElement.getBoundingClientRect()
+    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
+    raycaster.setFromCamera(ndc, camera)
+    magazine.updateWorldMatrix(true, false)
+    localRay.copy(raycaster.ray).applyMatrix4(inverse.copy(magazine.matrixWorld).invert())
+    if (!localRay.intersectPlane(plane, point)) return null
+    const v = (aspect / 2 - point.y) / aspect
+    if (v < 0 || v > 1) return null
+    const visible = magazine.visiblePages
+    let index: number | undefined
+    let u: number
+    if (magazine.layout === 'spread') {
+      // the spine is x = 0: even pages (sheet fronts) on the right, odd on the left
+      const right = point.x >= 0
+      index = visible.find((p) => p % 2 === (right ? 0 : 1))
+      u = right ? point.x : point.x + 1
+    } else {
+      index = visible[0]
+      u = point.x
+    }
+    if (index === undefined || u < 0 || u > 1) return null
+    return { page: pages[index], x: u * PAGE_W, y: v * PAGE_H }
+  }
+
+  let hovered: PageCanvas | null = null
+  function hover(page: PageCanvas | null) {
+    if (hovered && hovered !== page) hovered.leave()
+    hovered = page
+  }
+
+  const canvas = renderer.domElement
+  let pan: { x: number; y: number; gx: number; gy: number } | null = null
+  canvas.addEventListener('pointermove', (e) => {
+    if (pan) {
+      const s = fit * goal.z
+      goal.x = pan.gx - (e.clientX - pan.x) / s
+      goal.y = pan.gy + (e.clientY - pan.y) / s
+      clampGoal()
+      return
+    }
+    if (e.buttons) return // dragging a page
+    const hit = pageAt(e.clientX, e.clientY)
+    hover(hit?.page ?? null)
+    const cursor = hit ? hit.page.pointer(hit.x, hit.y) : null
+    canvas.style.cursor = cursor ?? (goal.z > 1.01 ? 'grab' : magazine.covers(e.clientX, e.clientY) ? 'grab' : '')
+  })
+  canvas.addEventListener('pointerleave', () => hover(null))
+
+  // A drag that turns a page also ends in a click: only take presses that stayed put.
+  let down = { x: 0, y: 0 }
+  canvas.addEventListener('pointerdown', (e) => {
+    down = { x: e.clientX, y: e.clientY }
+    if (goal.z > 1.01 && e.button === 0) {
+      pan = { x: e.clientX, y: e.clientY, gx: goal.x, gy: goal.y }
+      canvas.setPointerCapture(e.pointerId)
+      canvas.style.cursor = 'grabbing'
+    }
+  })
+  const endPan = () => {
+    pan = null
+  }
+  canvas.addEventListener('pointerup', endPan)
+  canvas.addEventListener('pointercancel', endPan)
+
+  // Pinch (ctrl + wheel) and a mouse wheel zoom toward the pointer; a two-finger scroll pans.
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault()
+      const mouseWheel = e.deltaMode === 1 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 40 && Number.isInteger(e.deltaY))
+      if (e.ctrlKey || e.metaKey || mouseWheel) {
+        const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
+        zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.012 : 0.0022)), e.clientX, e.clientY)
+      } else if (goal.z > 1.01) {
+        const s = fit * goal.z
+        goal.x += e.deltaX / s
+        goal.y -= e.deltaY / s
+        clampGoal()
+      }
+    },
+    { passive: false },
+  )
+  canvas.addEventListener('dblclick', (e) => {
+    if (goal.z > 1.4) fitAll()
+    else zoomAt(2.6, e.clientX, e.clientY)
+  })
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement) return
+    if (e.key === 'ArrowRight') magazine.next()
+    else if (e.key === 'ArrowLeft') magazine.prev()
+    else if (e.key === '+' || e.key === '=') zoomCentre(1.4)
+    else if (e.key === '-' || e.key === '_') zoomCentre(1 / 1.4)
+    else if (e.key === '0') fitAll()
+    else return
+    e.preventDefault()
+  })
+  zoomInButton.addEventListener('click', () => zoomCentre(1.5))
+  zoomOutButton.addEventListener('click', () => zoomCentre(1 / 1.5))
+  fitButton.addEventListener('click', fitAll)
+  canvas.addEventListener('click', (e) => {
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return
+    const hit = pageAt(e.clientX, e.clientY)
+    hit?.page.click(hit.x, hit.y)
+  })
+
+  // Eye tracking: a viewport point becomes a page point, and the margin (in screen px) becomes
+  // page units at the current zoom, so targets are equally forgiving zoomed in or out.
+  setupGaze({
+    targetAt(x, y, slackPx) {
+      const hit = pageAt(x, y)
+      if (!hit) return null
+      const unitsPerPx = PAGE_W / (fit * view.z)
+      return hit.page.gazeTarget(hit.x, hit.y, slackPx * unitsPerPx)
+    },
+  })
+
+  // development only: where a page point lands on screen (to aim synthetic gaze in tests)
+  if (import.meta.env.DEV) {
+    ;(window as unknown as Record<string, unknown>).__pageToScreen = (index: number, px: number, py: number) => {
+      const u = px / PAGE_W
+      const v = py / PAGE_H
+      const x = magazine.layout === 'spread' && index % 2 === 1 ? u - 1 : u
+      const p = new THREE.Vector3(x, aspect / 2 - v * aspect, 0).applyMatrix4(magazine.matrixWorld).project(camera)
+      const rect = renderer.domElement.getBoundingClientRect()
+      return [rect.left + ((p.x + 1) / 2) * rect.width, rect.top + ((1 - p.y) / 2) * rect.height]
+    }
+  }
+
+  prevButton.addEventListener('click', () => magazine.prev())
+  nextButton.addEventListener('click', () => magazine.next())
+  function sync() {
+    const visible = magazine.visiblePages
+    prevButton.disabled = visible.includes(0)
+    nextButton.disabled = visible.includes(pages.length - 1)
+  }
+  magazine.addEventListener('pagechange', sync)
+  // --- the opening ---------------------------------------------------------------------------
+  const intro = createIntro({
+    host,
+    renderer,
+    scene,
+    camera,
+    line: coverTitle,
+    aspect,
+    fit: () => (metrics(), fit),
+    home: () => {
+      const { box } = metrics()
+      return new THREE.Vector2(box.x + box.width / 2 + 0.5, box.y + box.height / 2)
+    },
+    look: (z, c) => {
+      const { box } = metrics()
+      shift = 0.5
+      view.z = goal.z = z
+      view.x = goal.x = c.x - (box.x + box.width / 2 + shift)
+      view.y = goal.y = c.y - (box.y + box.height / 2)
+    },
+    done: () => {
+      Object.assign(goal, { z: 1, x: 0, y: 0 })
+      Object.assign(view, goal)
+    },
+  })
+  // any key, wheel or press during the opening skips ahead to the zoom-out, and does nothing else
+  const skipIntro = (e: Event) => {
+    if (!intro.active) return
+    intro.skip()
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  for (const type of ['keydown', 'wheel', 'pointerdown', 'dblclick', 'click']) {
+    window.addEventListener(type, skipIntro, { capture: true, passive: false })
+  }
+
+  magazine.addEventListener('ready', () => {
+    hint.textContent = 'Hover highlighted phrases · pinch or scroll-wheel to zoom · ← → to turn'
+    sync()
+    if (intro.active) {
+      // the cover at the resolution the opening starts at, before anything shows
+      const cover = pages[0]
+      cover.setScale(need(intro.startZoom))
+      cover.render()
+      intro.begin()
+    }
+  })
+
+  function resize() {
+    const width = Math.max(1, host.clientWidth)
+    const height = Math.max(1, host.clientHeight)
+    renderer.setSize(width, height)
+    camera.aspect = width / height
+    camera.updateProjectionMatrix()
+  }
+  new ResizeObserver(resize).observe(host)
+  resize()
+
+  let last = performance.now()
+  renderer.setAnimationLoop((now) => {
+    const dt = Math.min((now - last) / 1000, 0.05)
+    last = now
+    if (magazine.turning && hovered) hover(null)
+    const visible = new Set(magazine.visiblePages)
+    for (const page of pages) {
+      page.update(dt, now / 1000, visible.has(page.index))
+      page.render()
+    }
+    intro.update(dt)
+    frame(dt)
+    sharpen(dt)
+    magazine.tick(now)
+    refinePaper(magazine)
+    focusShadow()
+    if (!intro.render()) renderer.render(scene, camera)
+  })
+}
+
+start()

@@ -1,0 +1,277 @@
+:root {
+  --table: #ece6dd;
+  --ink: #26262a;
+  --muted: #6d6a66;
+  --line: #d6cfc4;
+  --glass: rgba(250, 246, 240, 0.72);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #f3eee6 0%, var(--table) 70%);
+  color: var(--ink);
+  font: 14px/1.4 "Libre Franklin", system-ui, sans-serif;
+}
+
+.top {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 16px;
+  pointer-events: none;
+}
+.brand { font: 500 22px/1 "Newsreader", Georgia, serif; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-size: 13px; }
+
+.scene { position: absolute; inset: 0; }
+.top, .hint { transition: opacity 0.2s; }
+.zoomed .top, .zoomed .hint { opacity: 0; }
+.scene canvas { display: block; touch-action: none; outline: none; }
+
+.controls {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(38, 38, 42, 0.12);
+  border-radius: 12px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(38, 38, 42, 0.12);
+  white-space: nowrap;
+}
+.controls button {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 16px/1 "Libre Franklin", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.16s, opacity 0.16s;
+}
+.controls button.text { font-size: 13px; font-weight: 600; }
+.controls button:hover:not(:disabled) { background: rgba(38, 38, 42, 0.07); }
+.controls button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.controls button:disabled { opacity: 0.35; cursor: default; }
+.controls .level {
+  min-width: 46px;
+  color: var(--muted);
+  font: 500 12px/1 "Libre Franklin", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.controls .sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(38, 38, 42, 0.14); }
+.hint {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  bottom: 24px;
+  margin: 0;
+  max-width: 260px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .hint { display: none; }
+}
+@media (max-width: 600px) {
+  .sub { display: none; }
+  .controls { bottom: 12px; }
+}
+
+/* --- eye tracking --------------------------------------------------------------------- */
+
+.gaze-control { position: absolute; z-index: 5; top: 10px; right: 12px; }
+.gaze-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border: 1px solid rgba(38, 38, 42, 0.12);
+  border-radius: 10px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(38, 38, 42, 0.1);
+  color: var(--ink);
+  font: 600 13px/1 "Libre Franklin", system-ui, sans-serif;
+  cursor: pointer;
+}
+.gaze-button:hover { border-color: rgba(38, 38, 42, 0.3); }
+.gaze-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gaze-button.is-on { color: #c4472d; }
+.gaze-button.is-on .gaze-label { color: var(--ink); }
+.gaze-menu {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid rgba(38, 38, 42, 0.12);
+  border-radius: 10px;
+  background: #fcfaf6;
+  box-shadow: 0 10px 28px rgba(38, 38, 42, 0.16);
+}
+.gaze-menu[hidden] { display: none; }
+.gaze-menu button {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1.2 "Libre Franklin", system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.gaze-menu button:hover, .gaze-menu button:focus-visible { background: rgba(38, 38, 42, 0.07); outline: none; }
+
+.gaze-overlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  background: rgba(244, 240, 233, 0.97);
+}
+.gaze-overlay[hidden] { display: none; }
+.gaze-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(520px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  font: 400 15px/1.55 "Newsreader", Georgia, serif;
+}
+.gaze-card[hidden] { display: none; }
+.gaze-card h2 { margin: 0 0 10px; font: 700 26px/1.15 "Libre Franklin", system-ui, sans-serif; letter-spacing: -0.01em; }
+.gaze-card p { margin: 0 0 12px; }
+.gaze-fine { color: var(--muted); font: 400 13px/1.45 "Libre Franklin", system-ui, sans-serif; }
+.gaze-steps { margin: 6px 0 18px; padding-left: 20px; font: 400 14px/1.55 "Libre Franklin", system-ui, sans-serif; }
+.gaze-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.gaze-actions button {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(38, 38, 42, 0.2);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 13px/1 "Libre Franklin", system-ui, sans-serif;
+  cursor: pointer;
+}
+.gaze-actions button.primary { border-color: #26262a; background: #26262a; color: #fcfaf6; }
+.gaze-actions button[hidden] { display: none; }
+.gaze-actions button:focus-visible { outline: 2px solid #c4472d; outline-offset: 2px; }
+.gaze-status {
+  position: absolute;
+  top: 68%;
+  left: 50%;
+  width: min(460px, calc(100vw - 32px));
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font: 500 14px/1.5 "Libre Franklin", system-ui, sans-serif;
+  text-align: center;
+}
+.gaze-status .gaze-actions { justify-content: center; margin-top: 12px; }
+
+.gaze-dot-target {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: default;
+}
+/* the ring fills while the eyes rest on the dot; then it can be clicked */
+.gaze-dot-target::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#c4472d calc(var(--arm, 0) * 1turn), rgba(196, 71, 45, 0.18) 0);
+  -webkit-mask: radial-gradient(circle, transparent 11px, #000 12px);
+  mask: radial-gradient(circle, transparent 11px, #000 12px);
+}
+.gaze-dot-target::after {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: #c4472d;
+}
+.gaze-dot-target.arming::before { animation: gaze-arm 1.3s linear forwards; }
+.gaze-dot-target.armed { cursor: pointer; }
+.gaze-dot-target.armed::before { background: #c4472d; }
+.gaze-dot-target.armed:hover { transform: scale(1.1); }
+.gaze-dot-target.done::before, .gaze-dot-target.done::after { background: #1f9a72; }
+.gaze-dot-target.check::before { background: none; border: 2px solid #26262a; -webkit-mask: none; mask: none; }
+.gaze-dot-target.check::after { background: #26262a; }
+.gaze-dot-target[hidden] { display: none; }
+.gaze-dot-target:focus-visible { outline: 2px solid #26262a; outline-offset: 4px; }
+@property --arm { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes gaze-arm { to { --arm: 1; } }
+
+/* the camera preview sits between the dots, mirrored like a mirror */
+.gaze-video {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: 220px;
+  height: 165px;
+  transform: translate(-50%, -50%) scaleX(-1);
+  border-radius: 10px;
+  object-fit: cover;
+  background: #26262a;
+  box-shadow: 0 8px 24px rgba(38, 38, 42, 0.2);
+}
+.gaze-video[hidden] { display: none; }
+
+/* our own gaze point: a soft ring that tightens when it locks on a target */
+.gaze-point {
+  position: fixed;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border: 1.5px solid rgba(196, 71, 45, 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196, 71, 45, 0.1), rgba(196, 71, 45, 0) 70%);
+  pointer-events: none;
+  transition: width 0.25s, height 0.25s, margin 0.25s, border-color 0.25s;
+}
+.gaze-point.locked { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-color: rgba(196, 71, 45, 0.75); }
+.gaze-point.lost { opacity: 0.25; }
+.gaze-point[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gaze-point { transition: none; }
+  .gaze-dot-target.arming::before { animation-duration: 1.3s; }
+}
+
+/* the opening: the names type onto the cover, then the camera pulls back */
+.top, .hint, .controls, .gaze-control { transition: opacity 0.6s ease; }
+.intro .top, .intro .hint, .intro .controls, .intro .gaze-control { opacity: 0; pointer-events: none; }

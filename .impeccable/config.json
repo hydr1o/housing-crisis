@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "housing.html"
+        ],
+        "createdAt": "2026-11-22T20:13:09.271Z",
+        "reason": "Claude triage: the only match is the 31-char folio label 'Mock · all figures illustrative' in .folio .mock, a short uppercase label, not body copy"
+      }
+    ]
+  }
+}

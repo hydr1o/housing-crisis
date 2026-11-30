@@ -1,0 +1,101 @@
+diff --git a/js/package-lock.json b/js/package-lock.json
+index 5fc51c3..59ffd8a 100644
+--- a/js/package-lock.json
++++ b/js/package-lock.json
+@@ -1,13 +1,13 @@
+ {
+   "name": "webeyetrack",
+-  "version": "0.0.1",
++  "version": "0.0.2",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "webeyetrack",
+-      "version": "0.0.1",
+-      "license": "GPL-3.0-or-later",
++      "version": "0.0.2",
++      "license": "MIT",
+       "dependencies": {
+         "@mediapipe/tasks-vision": "^0.10.18",
+         "@tensorflow/tfjs": "^4.22.0",
+diff --git a/js/src/WebEyeTrack.ts b/js/src/WebEyeTrack.ts
+index 387a080..37d4fe5 100644
+--- a/js/src/WebEyeTrack.ts
++++ b/js/src/WebEyeTrack.ts
+@@ -375,7 +375,9 @@ export default class WebEyeTrack {
+     let gaze_state: 'open' | 'closed' = 'open';
+     const leftEAR = computeEAR(result.faceLandmarks[0], 'left');
+     const rightEAR = computeEAR(result.faceLandmarks[0], 'right');
+-    if ( leftEAR < 0.2 || rightEAR < 0.2) {
++    // [magazine-visuals patch] was `either eye < 0.2`: looking down at a laptop screen lowers
++    // the lids enough to trip that on most frames. Closed now means both eyes, on average.
++    if ((leftEAR + rightEAR) / 2 < 0.15) {
+       gaze_state = 'closed';
+     }
+     // gaze_state = 'closed';
+diff --git a/js/src/WebEyeTrackProxy.ts b/js/src/WebEyeTrackProxy.ts
+index eb8668e..7e0b7f7 100644
+--- a/js/src/WebEyeTrackProxy.ts
++++ b/js/src/WebEyeTrackProxy.ts
+@@ -50,6 +50,11 @@ export default class WebEyeTrackProxy {
+           this.status = mess.data.status;
+           break;
+ 
++        case 'error':
++          // [magazine-visuals patch] surface worker errors instead of failing silently
++          console.warn(`[WebEyeTrackWorker] ${mess.data.where} failed: ${mess.data.message}`);
++          break;
++
+         default:
+           console.warn(`[WebEyeTrackProxy] Unknown message type: ${mess.data.type}`);
+           break;
+diff --git a/js/src/WebEyeTrackWorker.ts b/js/src/WebEyeTrackWorker.ts
+index e7496d9..a3740c7 100644
+--- a/js/src/WebEyeTrackWorker.ts
++++ b/js/src/WebEyeTrackWorker.ts
+@@ -23,12 +23,17 @@ self.onmessage = async (e) => {
+         status = 'inference';
+         self.postMessage({ type: 'statusUpdate', status: status});
+ 
+-        const result = await tracker.step(payload.frame as ImageData, payload.timestamp);
+-        lastTimestamp = payload.timestamp;
+-        self.postMessage({ type: 'stepResult', result });
+-
+-        status = 'idle';
+-        self.postMessage({ type: 'statusUpdate', status: status});
++        // [magazine-visuals patch] a failed frame must not leave the worker stuck in 'inference'
++        try {
++          const result = await tracker.step(payload.frame as ImageData, payload.timestamp);
++          lastTimestamp = payload.timestamp;
++          self.postMessage({ type: 'stepResult', result });
++        } catch (err) {
++          self.postMessage({ type: 'error', where: 'step', message: String(err) });
++        } finally {
++          status = 'idle';
++          self.postMessage({ type: 'statusUpdate', status: status});
++        }
+       }
+       break;
+     
+@@ -37,10 +42,16 @@ self.onmessage = async (e) => {
+       status = 'calib';
+       self.postMessage({ type: 'statusUpdate', status: status});
+ 
+-      await tracker.handleClick(payload.x, payload.y);
+-
+-      status = 'idle';
+-      self.postMessage({ type: 'statusUpdate', status: status});
++      // [magazine-visuals patch] a failed adaptation must not leave the worker stuck in 'calib',
++      // which silently drops every later frame
++      try {
++        await tracker.handleClick(payload.x, payload.y);
++      } catch (err) {
++        self.postMessage({ type: 'error', where: 'click', message: String(err) });
++      } finally {
++        status = 'idle';
++        self.postMessage({ type: 'statusUpdate', status: status});
++      }
+       break;
+ 
+     default:

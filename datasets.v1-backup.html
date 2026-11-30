@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dutch Housing Crisis — Dataset Explorer</title>
+<style>
+  :root{
+    --paper:#f6f3ec; --ink:#1d1b18; --muted:#6b655c; --rule:#d9d3c7; --card:#fffdf8;
+    --buy:#2f5d8a; --rent:#b5532f; --neutral:#4a6b4f; --warn:#a2701b; --warnbg:#fbf1dc;
+    --live:#2e6b45; --livebg:#e3f1e7;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    --mono: ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+  header{padding:48px 56px 28px;border-bottom:1px solid var(--rule)}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.08;margin:8px 0 12px;max-width:900px}
+  .lede{max-width:760px;color:#3a362f;font-size:16px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  nav{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--rule);background:var(--card);position:sticky;top:0;z-index:5}
+  nav button{all:unset;cursor:pointer;padding:16px 20px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:2px}
+  nav button:last-child{border-right:none}
+  nav button .n{font-family:var(--serif);font-size:24px;color:var(--muted)}
+  nav button .t{font-weight:600;font-size:14px}
+  nav button .c{font-size:12px;color:var(--muted)}
+  nav button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+  nav button[aria-selected="true"] .n,nav button[aria-selected="true"] .c{color:#cfc8ba}
+  nav button:focus-visible{outline:2px solid var(--buy);outline-offset:-2px}
+  main{padding:36px 56px 80px;max-width:1400px}
+  .sec-head{display:grid;grid-template-columns:1fr 340px;gap:40px;margin-bottom:28px}
+  .sec-head h2{font-family:var(--serif);font-size:34px;margin:0 0 8px;font-weight:600}
+  .sec-head p{margin:0;color:#3a362f;max-width:720px}
+  .todo-box{background:var(--warnbg);border:1px solid #ead7ad;border-radius:6px;padding:14px 16px;font-size:13px}
+  .todo-box b{color:var(--warn)}
+  .todo-box ul{margin:6px 0 0;padding-left:18px}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:8px;margin-bottom:26px;overflow:hidden}
+  .card-top{padding:20px 24px 14px;border-left:5px solid var(--neutral)}
+  .card.buy .card-top{border-left-color:var(--buy)} .card.rent .card-top{border-left-color:var(--rent)}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:20px}
+  .badge.live{background:var(--livebg);color:var(--live)} .badge.manual{background:var(--warnbg);color:var(--warn)}
+  .badge.track{background:#eee8dc;color:#55503f}
+  .card h3{font-family:var(--serif);font-size:22px;margin:0 0 6px;font-weight:600}
+  .card .desc{margin:0 0 8px;max-width:900px}
+  .card .use{margin:0;font-size:13.5px;color:#4b463d;max-width:900px}
+  .card .use b{color:var(--ink)}
+  .collect{margin:12px 0 0;background:var(--warnbg);border-radius:6px;padding:10px 14px;font-size:13px}
+  .collect b{color:var(--warn)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 24px;border-top:1px solid var(--rule);background:#faf7f0;font-size:13px}
+  .toolbar select,.toolbar input{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--rule);border-radius:5px;background:#fff;max-width:260px}
+  .toolbar label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+  .toolbar .sp{flex:1}
+  .btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .chart-toggle{border-color:var(--ink);font-weight:600}
+  .chart-toggle .chev{display:inline-block;width:10px}
+  .charts[hidden]{display:none}
+  .status{font-size:13px;color:var(--muted);padding:14px 24px}
+  .status.err{color:#a3271b}
+  .tbl-wrap{overflow:auto;max-height:520px;border-top:1px solid var(--rule)}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:7px 12px;border-bottom:1px solid #eee9de;text-align:left;white-space:nowrap}
+  th{position:sticky;top:0;background:#f1ece2;font-weight:600;vertical-align:bottom;white-space:normal;min-width:90px;max-width:220px}
+  th .u{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+  th.num{text-align:right}
+  tr:hover td{background:#fbf8f1}
+  .pager{display:flex;gap:10px;align-items:center;padding:10px 24px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
+  .cols{padding:0 24px 16px;font-size:12.5px;color:var(--muted)}
+  .cols summary{cursor:pointer;padding:10px 0;color:var(--ink)}
+  .cols dl{display:grid;grid-template-columns:260px 1fr;gap:4px 16px;margin:0}
+  .cols dt{font-family:var(--mono);font-size:11.5px;color:#5a5448}
+  a{color:var(--buy)}
+  /* ---------- charts ---------- */
+  .viz-root{--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#ebebeb;--axis:#c9c9c9;
+    --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;--series-5:#ee7fac;--context:#c4c0b8}
+  .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));align-items:start;gap:14px;padding:14px 24px 18px;border-top:1px solid var(--rule);background:#faf7f0}
+  .chart{background:var(--surface-1);border:1px solid #ece6da;border-radius:6px;padding:14px 14px 8px;position:relative;color:var(--text-primary)}
+  .chart h4{margin:0;font-size:14px;font-weight:600;line-height:1.3}
+  .chart .sub{margin:2px 0 6px;font-size:12px;color:var(--text-secondary)}
+  .chart .lgd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--text-secondary);margin:4px 0 2px}
+  .chart .lgd i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;border-radius:1px}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart svg text{font-family:var(--sans);fill:var(--text-secondary);font-size:11px}
+  .chart svg .lbl{fill:var(--text-primary);font-size:11px}
+  .chart svg .axt{font-size:11px;fill:var(--text-secondary)}
+  .chart .tip{position:absolute;pointer-events:none;background:#191919;color:#fff;font-size:11.5px;line-height:1.45;padding:6px 9px;border-radius:5px;white-space:nowrap;opacity:0;transition:opacity .08s;z-index:3}
+  .chart .tip b{font-weight:600}
+  .chart .tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+  .chart .note{font-size:11px;color:var(--text-secondary);margin-top:2px}
+  footer{padding:24px 56px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--rule)}
+  @media (max-width:900px){header,main{padding-left:20px;padding-right:20px}nav{grid-template-columns:repeat(3,1fr)}.sec-head{grid-template-columns:1fr}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Data visualization project · Working file</div>
+  <h1>The Dutch housing crisis: every dataset in one place</h1>
+  <p class="lede">Pick a chapter to see the datasets that feed it. Tables marked <b>Live</b> load straight from the CBS StatLine, Eurostat and ECB APIs when you open the chapter (internet connection needed). Each live table has a few key charts behind its <b>Show charts</b> button. Every header and label is in English: CBS's own English editions are used where they exist, and the Dutch-only tables are translated here. Tables marked <b>To collect</b> hold the figures gathered so far from reports and press releases. They still need to be completed by hand.</p>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--buy)"></i>Buying track</span>
+    <span><i class="dot" style="background:var(--rent)"></i>Renting track</span>
+    <span><i class="dot" style="background:var(--neutral)"></i>Shared context</span>
+    <span><span class="badge live">Live</span> loaded from API</span>
+    <span><span class="badge manual">To collect</span> manual, incomplete</span>
+  </div>
+</header>
+
+<nav id="nav" role="tablist"></nav>
+<main id="main"></main>
+
+<footer>
+  Sources: Statistics Netherlands (CBS) StatLine, licence CC BY 4.0 · Eurostat · ABF Research (Primos) · Ministry of VRO · regional housing allocation reports · Pararius / Huurwoningen.nl · NVM / VGM NL · CBS WoON 2024. Manual figures were taken from press releases and reports published 2024–2026. Check each one against its source before publication.
+</footer>
+
+<script>
+/* ============================================================
+   CONFIG — sections and datasets
+   ============================================================ */
+const SECTIONS = [
+  {id:"s1", n:"01", title:"Background", sub:"How we got here",
+   intro:"Why there are too few homes. A century of housing stock, how much gets built, demolished and converted, what building costs, what new homes look like, and how the land is used.",
+   todo:[]},
+  {id:"s2", n:"02", title:"Demand", sub:"Who can't find a home",
+   intro:"How many people want to move but cannot, and how large the shortage is. Households set against homes, municipality by municipality.",
+   todo:["WoON 2024: breakdowns by age group and province (CBS article tables or the WoON microdata via DANS)","Primos shortage per province or region (Primos 2026 report, chapter 3.5)","Student-housing shortage series and per-city figures (Kences monitor PDFs)"]},
+  {id:"s3", n:"03", title:"Buying", sub:"Price vs. pay", track:"buy",
+   intro:"What an owner-occupied home costs, nationally and by region, set against inflation, household income and mortgage rates. These tables feed the \"years of salary\" chart and the price map.",
+   todo:["Kadaster quarterly series of buyers by type (first-time buyers, investors)"]},
+  {id:"s4", n:"04", title:"Social housing", sub:"The queue", track:"rent",
+   intro:"Regulated rental homes owned by housing corporations: how many there are, how long the wait is, and how many people react to each listing.",
+   todo:["Waiting times and responses per listing for more regions (the annual reports of WoningNet, Woonnet Haaglanden, Woonmatch and others)","Optional: your own field diary of 20–30 listings"]},
+  {id:"s5", n:"05", title:"Renting", sub:"The private market", track:"rent",
+   intro:"What renting costs: official CBS rent increases (social, mid-tier and free sector), the housing cost burden of owners vs. renters, asking rents and competition in the free sector, and Europe for comparison.",
+   todo:["Complete quarterly Pararius series 2021–2026 (from the quarterly Rent Monitor press releases)","NVM / VGM NL rental series (quarterly PDF reports)"]},
+  {id:"s6", n:"06", title:"Forecasts & conclusions", sub:"What it would take",
+   intro:"How fast the shortage could close, how far building is lagging, what is actually blocking it, and whether there is enough land.",
+   todo:["Progress figures for all 12 provinces (Landelijke Monitor Voortgang Woningbouw, spring 2026)","Primos 2026 forecast series by year (report chapter 3.3–3.6)","Grid-congestion map layer (Netbeheer Nederland capacity map export)"]}
+];
+
+/* Translation dictionaries for Dutch-only CBS tables */
+const NL_COL = {
+  "82900NED": {
+    StatusVanBewoning:"Occupancy status", RegioS:"Region", Perioden:"Period",
+    TotaleWoningvoorraad_1:["Total housing stock","number"], Koopwoningen_2:["Owner-occupied homes","number"],
+    TotaalHuurwoningen_3:["Rental homes, total","number"], EigendomWoningcorporatie_4:["Owned by housing corporation","number"],
+    EigendomOverigeVerhuurders_5:["Owned by other landlords","number"], EigendomOnbekend_6:["Ownership unknown","number"]
+  },
+  "86165NED": {
+    WijkenEnBuurten:"Municipality", SoortRegio_2:"Region type",
+    AantalInwoners_5:["Population","number"], HuishoudensTotaal_29:["Households","number"],
+    Woningvoorraad_35:["Housing stock","number"], NieuwbouwWoningen_36:["New-build homes","number"],
+    GemiddeldeWOZWaardeVanWoningen_39:["Average WOZ value of homes","× €1,000"],
+    Koopwoningen_47:["Owner-occupied","%"], HuurwoningenTotaal_48:["Rental, total","%"],
+    InBezitWoningcorporatie_49:["Owned by housing corporation","%"], InBezitOverigeVerhuurders_50:["Owned by other landlords","%"],
+    GemiddeldInkomenPerInkomensontvanger_77:["Average income per income recipient","× €1,000"],
+    GemiddeldInkomenPerInwoner_78:["Average income per resident","× €1,000"]
+  },
+  "86211NED": {
+    AlleRegioIndelingen:"Region",
+    TotaalLand_5:["Land area, total","ha"], TotaalBebouwdTerrein_14:["Built-up land, total","ha"], Woonterrein_15:["Residential land","ha"],
+    Bedrijfsterrein_19:["Business parks","ha"], Bouwterrein_24:["Building sites","ha"], TotaalVerkeersterrein_9:["Traffic land (roads, rail, airports)","ha"],
+    TotaalSemiBebouwdTerrein_20:["Semi-built-up land","ha"], TotaalRecreatiefTerrein_27:["Recreational land","ha"],
+    TotaalAgrarischTerrein_33:["Agricultural land","ha"], Glastuinbouw_34:["Greenhouses","ha"], TotaalNatuurlijkTerrein_38:["Natural terrain (forest, open nature)","ha"],
+    TotaalWater_6:["Water, total","ha"], Zonnepark_26:["Solar parks","ha"]
+  },
+  "80334ENG": {
+    Indices_1:["Building cost index, incl. VAT","2000 = 100"], ChangesComparedToOneYearEarlier_2:["Change vs. a year earlier, incl. VAT","%"],
+    Indices_3:["Building cost index, excl. VAT","2000 = 100"], ChangesComparedToOneYearEarlier_4:["Change vs. a year earlier, excl. VAT","%"]
+  },
+  "82235NED": {
+    Perioden:"Period", BeginstandVoorraad_1:["Stock at start of year","× 1,000"], Nieuwbouw_2:["New construction","number"],
+    OverigeToevoeging_3:["Other additions","number"], OverigeOnttrekking_4:["Other withdrawals","number"], Woningbouw_5:["Housing production","number"],
+    Sloop_6:["Demolition","number"], Correctie_7:["Correction","number"], SaldoVoorraad_8:["Net change in stock","number"], EindstandVoorraad_9:["Stock at end of year","× 1,000"]
+  },
+  "86084NED": {
+    BewoningWoonruimte:"Occupancy", Huishoudenskenmerken:"Household", RegioS:"Region", Woningkenmerken:"Dwelling characteristic", Perioden:"Period",
+    Nieuwbouw_1:["New construction","number"], Woningtransformatie_2:["Conversions (e.g. offices to homes)","number"], Totaal_3:["Total added","number"]
+  },
+  "86260NED": {
+    Gebruiksfunctie:"Use", Regiokenmerken:"Region", Woningtype:"Dwelling type", Perioden:"Period",
+    NieuwbouwTotaal_1:["New construction, total","number"], k_10KwantielDoorlooptijdMaanden_2:["Lead time, 10th percentile","months"],
+    k_25KwantielDoorlooptijdMaanden_3:["Lead time, 25th percentile","months"], MediaanDoorlooptijdMaanden_4:["Lead time, median","months"],
+    k_75KwantielDoorlooptijdMaanden_5:["Lead time, 75th percentile","months"], k_90KwantielDoorlooptijdMaanden_6:["Lead time, 90th percentile","months"],
+    GemiddeldeDoorlooptijdMaanden_7:["Lead time, average","months"]
+  },
+  "86030NED": {
+    Perioden:"Period", TotaalPersonenInHuishoudens_1:["Persons in households","number"], TotaalParticuliereHuishoudens_9:["Private households","number"],
+    Eenpersoonshuishouden_10:["Single-person households","number"], TotaalMeerpersoonshuishoudens_11:["Multi-person households","number"],
+    Paar_12:["Couples","number"], Eenouderhuishouden_13:["Single-parent households","number"], OverigHuishouden_14:["Other households","number"],
+    GemiddeldeHuishoudensgrootte_22:["Average household size","persons"]
+  },
+  "86286NED": {
+    StatusVanBewoning:"Occupancy status", RegioS:"Region", Perioden:"Period",
+    TotaleWoningvoorraad_1:["Total housing stock","number"], Koopwoningen_2:["Owner-occupied","number"], TotaalHuurwoningen_3:["Rental, total","number"],
+    EigendomNatuurlijkePersonen_4:["Owned by private individuals","number"], EigendomWoningcorporaties_5:["Owned by housing corporations","number"],
+    EigendomBVSEnNVS_6:["Owned by companies (BV/NV)","number"], EigendomOverigeRechtspersonen_7:["Owned by other legal entities","number"], EigendomOnbekend_8:["Ownership unknown","number"]
+  },
+  "85616NED": {
+    Persoonskenmerken:"Group", Perioden:"Period", DaklozeMensen_1:["Homeless people","× 1,000"], DaklozeMensenRelatief_2:["Share of all homeless people","%"]
+  },
+  "85949NED": {
+    EigenaarHuurder:"Owner / renter", Huishoudenskenmerken:"Household", Woningkenmerken:"Dwelling", Regiokenmerken:"Region", Perioden:"Period",
+    AantalHuishoudens_1:["Households","× 1,000"], TotaleWoonlasten_2:["Average total housing costs","€ per month"], NettoWoonlasten_3:["Average net housing costs","€ per month"],
+    BijkomendeWoonlasten_4:["Average additional costs (energy, taxes)","€ per month"], Woonquote_5:["Average housing cost burden","% of income"],
+    TotaleWoonlasten_6:["Median total housing costs","€ per month"], NettoWoonlasten_7:["Median net housing costs","€ per month"],
+    BijkomendeWoonlasten_8:["Median additional costs","€ per month"], Woonquote_9:["Median housing cost burden","% of income"]
+  },
+  "85950NED": {
+    EigenaarHuurder:"Owner / renter", HuishoudensEnWoningkenmerken:"Household / dwelling", RegioS:"Municipality", Perioden:"Period",
+    AantalHuishoudens_1:["Households","× 1,000"], TotaleWoonlasten_2:["Average total housing costs","€ per month"], Woonquote_5:["Average housing cost burden","% of income"],
+    TotaleWoonlasten_6:["Median total housing costs","€ per month"], Woonquote_9:["Median housing cost burden","% of income"]
+  },
+  "83932NED": {
+    Inkomensbegrippen:"Income concept", Inkomensklassen:"Income class", KenmerkenVanHuishoudens:"Household type", Perioden:"Period",
+    ParticuliereHuishoudens_1:["Private households","× 1,000"], PersonenPerHuishouden_2:["Persons per household","number"],
+    PersonenMetInkomenPerHuishouden_3:["Persons with income per household","number"],
+    GemiddeldInkomen_4:["Average income","× €1,000"], MediaanInkomen_5:["Median income","× €1,000"]
+  },
+  "86380NED": {
+    Populatie:"Population", KenmerkenVanHuishoudens:"Household type", RegioS:"Region", Perioden:"Period",
+    ParticuliereHuishoudens_1:["Private households","× 1,000"], ParticuliereHuishoudensRelatief_2:["Private households, relative","%"],
+    GemiddeldGestandaardiseerdInkomen_3:["Average standardised income","× €1,000"], MediaanGestandaardiseerdInkomen_4:["Median standardised income","× €1,000"],
+    GemiddeldBesteedbaarInkomen_5:["Average disposable income","× €1,000"], MediaanBesteedbaarInkomen_6:["Median disposable income","× €1,000"],
+    GestandaardiseerdInkomen1e10Groep_7:["Std. income: 1st decile group","%"], GestandaardiseerdInkomen2e10Groep_8:["Std. income: 2nd decile group","%"],
+    GestandaardiseerdInkomen3e10Groep_9:["Std. income: 3rd decile group","%"], GestandaardiseerdInkomen4e10Groep_10:["Std. income: 4th decile group","%"],
+    GestandaardiseerdInkomen5e10Groep_11:["Std. income: 5th decile group","%"], GestandaardiseerdInkomen6e10Groep_12:["Std. income: 6th decile group","%"],
+    GestandaardiseerdInkomen7e10Groep_13:["Std. income: 7th decile group","%"], GestandaardiseerdInkomen8e10Groep_14:["Std. income: 8th decile group","%"],
+    GestandaardiseerdInkomen9e10Groep_15:["Std. income: 9th decile group","%"], GestandaardiseerdInkomen10e10Groep_16:["Std. income: 10th decile group","%"]
+  }
+};
+const NL_WORDS = [ // label value translations (applied to dimension titles of Dutch tables)
+  [/^Nederland$/,"Netherlands"],[/^The Netherlands$/,"Netherlands"],[/'s-Gravenhage \(The Hague\)/,"The Hague"],[/'s-Gravenhage/,"The Hague"],
+  [/Noord-Nederland/,"North Netherlands"],[/Oost-Nederland/,"East Netherlands"],[/West-Nederland/,"West Netherlands"],[/Zuid-Nederland/,"South Netherlands"],[/^Totaal$/,"Total"],[/Bewoonde woningen/,"Occupied homes"],[/Niet bewoonde woningen/,"Unoccupied homes"],
+  [/Particuliere huishoudens incl\. studenten/,"Private households incl. students"],[/Particuliere huishoudens excl\. studenten/,"Private households excl. students"],
+  [/^Particuliere huishoudens$/,"Private households"],[/Besteedbaar inkomen/,"Disposable income"],[/^Gemeente$/,"Municipality"],
+  [/januari/,"January"],[/februari/,"February"],[/maart/,"March"],[/april/,"April"],[/mei/,"May"],[/juni/,"June"],[/juli/,"July"],
+  [/augustus/,"August"],[/september/,"September"],[/oktober/,"October"],[/november/,"November"],[/december/,"December"],
+  [/^aantal$/,"number"],[/^x 1 000 euro$/,"× €1,000"],[/^1 000 euro$/,"× €1,000"],[/^x 1 000$/,"× 1,000"],[/^euro$/,"euro"],
+  [/(\d)e kwartaal/,"Q$1"],[/\(PV\)/,"(province)"],[/\(LD\)/,"(region)"],[/\(CR\)/,"(COROP)"],[/\(AM\)/,"(labour market region)"],[/\(gemeente\)/,"(municipality)"]
+];
+const NL_VAL = {
+  "Totaal personen":"Total persons","Geslacht: mannen":"Sex: men","Geslacht: vrouwen":"Sex: women",
+  "Leeftijd: 18 tot 27 jaar":"Age: 18 to 27","Leeftijd: 27 tot 50 jaar":"Age: 27 to 50","Leeftijd: 50 tot 65 jaar":"Age: 50 to 65",
+  "Ingeschreven in een van de G4":"Registered in one of the 4 largest cities","Ingeschreven in andere gemeente":"Registered in another municipality",
+  "Herkomst: geb. in NL, ouders in NL":"Origin: born in NL, parents born in NL","Herkomst: geb. in NL, ouder(s) in Europa":"Origin: born in NL, parent(s) born in Europe",
+  "Herkomst: geb. NL, ouder(s) buit. Europa":"Origin: born in NL, parent(s) born outside Europe","Herkomst: geboren in Europa (excl. NL)":"Origin: born in Europe (excl. NL)",
+  "Herkomst: geboren buiten Europa":"Origin: born outside Europe","Herkomstland: Nederland":"Country of origin: Netherlands",
+  "Herkomstland: Europa (excl. Nederland)":"Country of origin: Europe (excl. NL)","Herkomstland: Buiten Europa":"Country of origin: outside Europe",
+  "Eengezinswoning":"Single-family home","Meergezinswoning":"Multi-family home (apartment)",
+  "Woning en niet-woning totaal":"Dwellings and non-residential, total","Woning totaal":"Dwellings, total","Niet-woning totaal":"Non-residential, total",
+  "Woningen met ander gebruik":"Homes with other use","Leegstaande woningen":"Vacant homes",
+  "1 particulier huishouden":"1 private household","Jonger dan 35 jaar":"Under 35","Leeftijd: 35 tot 55 jaar":"Age: 35 to 55","55 tot 75 jaar":"Age: 55 to 75",
+  "Leeftijd: 75 jaar of ouder":"Age: 75 or older","Type: Eenpersoonshuishouden":"Type: single person","Type: Eenoudergezin":"Type: single parent",
+  "Type: Paar, zonder kind":"Type: couple without children","Type: Paar, met kind(eren)":"Type: couple with children","Overige huishoudens":"Other households",
+  "1e 20%-groep (laag inkomen)":"Income: 1st quintile (low)","2e 20%-groep":"Income: 2nd quintile","3e 20%-groep":"Income: 3rd quintile","4e 20%-groep":"Income: 4th quintile",
+  "5e 20%-groep (hoog inkomen)":"Income: 5th quintile (high)","Inkomen onbekend":"Income unknown",
+  "Eigenaar":"Owner","Huurder":"Renter","Huurder van een woningcorporatie":"Renter, housing corporation","Huurder van een niet-woningcorporatie":"Renter, private landlord",
+  "Eenpersoonshuishouden; jonger 35 jaar":"Single person, under 35","Eenpersoonshuishouden; 35 tot 65 jaar":"Single person, 35–65","Eenpersoonshuishouden; 65 jaar of ouder":"Single person, 65+",
+  "Paar zonder kinderen; jonger dan 35 jaar":"Couple without children, under 35","Paar zonder kinderen; 35 tot 65 jaar":"Couple without children, 35–65",
+  "Paar zonder kinderen; 65 jaar of ouder":"Couple without children, 65+","Paar met kind(eren)":"Couple with children","Eenouderhuishouden":"Single-parent household",
+  "Inkomen: eerste kwintiel":"Income: 1st quintile (low)","Inkomen: tweede kwintiel":"Income: 2nd quintile","Inkomen: derde kwintiel":"Income: 3rd quintile",
+  "Inkomen: vierde kwintiel":"Income: 4th quintile","Inkomen: vijfde kwintiel":"Income: 5th quintile (high)",
+  "Woonduur: tot 5 jaar":"Years in home: under 5","Woonduur: 5 tot 10 jaar":"Years in home: 5–10","Woonduur: 10 tot 20 jaar":"Years in home: 10–20","Woonduur: 20 jaar of langer":"Years in home: 20+",
+  "Bouwjaar: voor 1945":"Built before 1945","Bouwjaar: 1945 tot 1970":"Built 1945–1970","Bouwjaar: 1970 tot 1990":"Built 1970–1990","Bouwjaar: 1990 tot 2010":"Built 1990–2010","Bouwjaar: 2010 of later":"Built 2010 or later",
+  "WOZ: tot en met NHG-grens":"WOZ value up to NHG limit","WOZ: boven NHG-grens":"WOZ value above NHG limit",
+  "Woonoppervlakte: minder dan 75 m²":"Floor area under 75 m²","Woonoppervlakte: 75 tot 100 m²":"Floor area 75–100 m²","Woonoppervlakte: 100 tot 150 m²":"Floor area 100–150 m²","Woonoppervlakte: 150 m² of meer":"Floor area 150 m² or more",
+  "Woningtype: eengezinswoningen":"Type: single-family homes","Eengezinswoning type onbekend":"Single-family, type unknown","Woningtype: vrijstaande woning":"Type: detached",
+  "Woningtype: 2-onder-1-kapwoning":"Type: semi-detached","Woningtype: hoekwoning":"Type: end-of-terrace","Woningtype: tussenwoning":"Type: terraced",
+  "Woningtype: meergezinswoningen":"Type: apartments","2 tot 50 m²":"Floor area under 50 m²","50 tot 75 m²":"Floor area 50–75 m²","75 tot 100 m²":"Floor area 75–100 m²",
+  "100 tot 150 m²":"Floor area 100–150 m²","150 tot 250 m²":"Floor area 150–250 m²","250 tot 10 000 m²":"Floor area 250 m² or more","Onbekend":"Unknown",
+  "Huurwoningen totaal":"Rental homes, total","Eigendom woningcorporatie":"Owned by housing corporation","Eigendom overige verhuurders":"Owned by other landlords",
+  "Koopwoningen totaal":"Owner-occupied homes, total","Eigendom onbekend":"Ownership unknown",
+  "Huur totaal:huur t/m liberalisatiegrens":"All rentals: rent up to liberalisation threshold","Huur totaal:huur > liberalisatiegrens":"All rentals: rent above threshold","Huur totaal:huur onbekend":"All rentals: rent unknown",
+  "Corporatie:huur t/m liberalisatiegrens":"Corporation: rent up to threshold","Corporatie:huur > liberalisatiegrens":"Corporation: rent above threshold","Corporatie:huur onbekend":"Corporation: rent unknown",
+  "Privaat:huur t/m liberalisatiegrens":"Private: rent up to threshold","Privaat:huur > liberalisatiegrens":"Private: rent above threshold","Privaat:huur onbekend":"Private: rent unknown",
+  "Koop:WOZ t/m NHG-kostengrens":"Owner-occupied: WOZ up to NHG limit","Koop:WOZ > NHG-kostengrens":"Owner-occupied: WOZ above NHG limit","Koop:WOZ onbekend":"Owner-occupied: WOZ unknown",
+  "Minder dan 150 000 euro":"WOZ under €150,000","150 000 tot 250 000 euro":"WOZ €150,000–250,000","250 000 tot 350 000 euro":"WOZ €250,000–350,000",
+  "350 000 tot 450 000 euro":"WOZ €350,000–450,000","450 000 tot 550 000 euro":"WOZ €450,000–550,000","550 000 tot 650 000 euro":"WOZ €550,000–650,000","Vanaf 650 000 euro":"WOZ €650,000 or more"
+};
+const tr = s => { if(s==null) return s; let o=String(s).trim(); if(NL_VAL[o]) return NL_VAL[o]; for(const [re,rep] of NL_WORDS) o=o.replace(re,rep); return o; };
+
+/* Live dataset definitions.
+   filters: server-side, {dim: keyPrefix}. select: optional list of topic keys. */
+const DATASETS = [
+  // ---------- 1. Background
+  {sec:"s1", id:"86098ENG", src:"CBS", title:"Lifecycle of dwellings: permits, construction, demolition, stock",
+   desc:"Monthly flows through the Dutch housing stock: building permits, construction started, homes completed, additions from conversions, demolitions and withdrawals, plus initial and final stock. Filtered here to the Netherlands as a whole and to the housing function only. Successor of table 81955.",
+   use:"<b>Use for:</b> the \"pulse\" of construction since 2015, the annotated background timeline, and net additions per year (82k in 2024).",
+   filters:{Region:"NL01", Purpose:"A045364"}},
+  {sec:"s1", id:"37105ENG", src:"CBS", title:"Land use by main category, by province: survey years 1900–2017",
+   desc:"Area (hectares) used for traffic, built-up land (including residential), semi-built-up land, recreation, agriculture, forest and nature, and water, per province. The series is incomplete: built-up and residential land only exist from 1967, the full set of categories only for the 16 survey years 1977–2017, and from 2018 on only the total surface is filled. Years with almost no data are hidden here. For 2022 use table 86211 below.",
+   use:"<b>Use for:</b> the long-run trend (1967–2017) of how much land has been built on.",
+   rowFilter: r => Object.keys(r).filter(k=>/_\d+$/.test(k) && r[k]!=null).length >= 5},
+  {sec:"s1", id:"86211NED", src:"CBS", title:"Land use 2022, by province and municipality (detailed)",
+   desc:"The most recent land-use survey (2022) under CBS's new method. Hectares per category: residential land, business parks, building sites, roads, farmland, nature, water and more, for the Netherlands, provinces and municipalities. One year only, and not directly comparable with the 1900–2017 series (the method changed). Translated from Dutch.",
+   use:"<b>Use for:</b> the land question. Residential land covers ≈ 258,000 ha (about 7.7% of land area), and the homes-per-hectare figure for the slider comes from here.",
+   filters:{AlleRegioIndelingen:["NL","PV","GM"]},
+   select:["AlleRegioIndelingen","TotaalLand_5","TotaalBebouwdTerrein_14","Woonterrein_15","Bedrijfsterrein_19","Bouwterrein_24","TotaalVerkeersterrein_9","TotaalSemiBebouwdTerrein_20","TotaalRecreatiefTerrein_27","TotaalAgrarischTerrein_33","Glastuinbouw_34","TotaalNatuurlijkTerrein_38","TotaalWater_6","Zonnepark_26"]},
+  // ---------- 2. Demand
+  {sec:"s2", id:"86165NED", src:"CBS", title:"Key figures for municipalities 2025 (population, households, homes, WOZ)",
+   desc:"One row per municipality: population, households, housing stock, new-build homes, average WOZ (property tax) value, and the shares of owner-occupied, corporation-owned and privately rented homes. Filtered to municipalities (GM). The same table also covers districts (WK) and neighbourhoods (BU). Translated from Dutch. Income fields for 2025 are still empty (CBS publishes them later), so take income from table 86380 in chapter 03.",
+   use:"<b>Use for:</b> households vs homes per municipality, the tenure split, and WOZ value for the neighbourhood map.",
+   filters:{WijkenEnBuurten:"GM"},
+   select:["WijkenEnBuurten","AantalInwoners_5","HuishoudensTotaal_29","Woningvoorraad_35","NieuwbouwWoningen_36","GemiddeldeWOZWaardeVanWoningen_39","Koopwoningen_47","HuurwoningenTotaal_48","InBezitWoningcorporatie_49","InBezitOverigeVerhuurders_50","GemiddeldInkomenPerInkomensontvanger_77","GemiddeldInkomenPerInwoner_78"]},
+  // ---------- 3. Buying
+  {sec:"s3", track:"buy", id:"85773ENG", src:"CBS", title:"Existing own homes: purchase price index (2020=100), monthly",
+   desc:"National price index, number of homes sold, average purchase price and total transaction value for existing owner-occupied homes, every month since January 1995.",
+   use:"<b>Use for:</b> the main price timeline and the \"years of salary\" chart (paired with income and the CPI)."},
+  {sec:"s3", track:"buy", id:"85822ENG", src:"CBS", title:"House prices: new and existing dwellings, quarterly",
+   desc:"Price index, number sold and average price per quarter, split into new-build and existing homes.",
+   use:"<b>Use for:</b> new-build vs existing comparisons and quarterly transaction volumes."},
+  {sec:"s3", track:"buy", id:"83625ENG", src:"CBS", title:"Existing own homes: average purchase price by region, yearly",
+   desc:"Average purchase price per year (1995–2025) for the Netherlands, the four parts of the country, the 12 provinces and every municipality.",
+   use:"<b>Use for:</b> the choropleth price map (\"the wave\") and the 10-year weighted average per municipality."},
+  {sec:"s3", track:"buy", id:"85792ENG", src:"CBS", title:"Existing own homes: price index by region, quarterly",
+   desc:"Quarterly price index (2020=100), changes and number of homes sold, per region (country, parts, provinces, large cities).",
+   use:"<b>Use for:</b> comparing price momentum across regions, e.g. the periphery overtaking the Randstad."},
+  {sec:"s3", track:"buy", id:"83131ENG", src:"CBS", title:"Consumer price index (2015=100), 1996–2025",
+   desc:"Consumer price index for all items, monthly and yearly. This series is discontinued; CBS continues it as \"Consumer prices; CPI 2025=100\".",
+   use:"<b>Use for:</b> the inflation adjustment, turning nominal house prices into real (2025-euro) prices.",
+   filters:{ExpenditureCategories:"T001112"}},
+  {sec:"s3", track:"buy", id:"83932NED", src:"CBS", title:"Household income, national, 2011 onwards",
+   desc:"Average and median disposable income of private households, by year. Filtered to all private households, all income classes and disposable income. Translated from Dutch.",
+   use:"<b>Use for:</b> the national denominator of the price-to-income ratio.",
+   filters:{Inkomensbegrippen:"A043966", Inkomensklassen:"T001226", KenmerkenVanHuishoudens:"1050010"}},
+  {sec:"s3", track:"buy", id:"86380NED", src:"CBS", title:"Household income by region (2026 boundaries), 2011–2025",
+   desc:"Average and median disposable and standardised income of private households per municipality, province and other regions, with the income distribution by decile. Filtered to all private households including students. Translated from Dutch.",
+   use:"<b>Use for:</b> the regional price-to-income map (combined with table 83625).",
+   filters:{Populatie:"1050010", KenmerkenVanHuishoudens:"1050010"}},
+  {sec:"s3", track:"buy", id:"EUROSTAT_HPI", kind:"eurostat", dataset:"prc_hpi_q", params:"unit=I15_Q&purchase=TOTAL", geos:["NL","BE","DE","FR","DK","SE","ES","IE","EU27_2020"], unit:"2015=100", timeLabel:"Quarter",
+   src:"Eurostat", title:"House price index across Europe, quarterly (2015=100)",
+   desc:"Eurostat's house price index (prc_hpi_q) for all purchases, quarterly, for the Netherlands, its neighbours and the EU average.",
+   use:"<b>Use for:</b> the bump chart \"The Netherlands in Europe\"."},
+  // ---------- 4. Social housing
+  {sec:"s4", track:"rent", id:"82900NED", src:"CBS", title:"Housing stock by ownership and type of landlord, by region",
+   desc:"Number of owner-occupied homes and rental homes, with rentals split into corporation-owned (mostly social housing), owned by other landlords, and unknown. Yearly per region since 2012. Filtered to all homes (occupied and unoccupied). Translated from Dutch.",
+   use:"<b>Use for:</b> how big the social (corporation) stock is and whether it is keeping pace. It also feeds the private-landlord story in chapter 05.",
+   filters:{StatusVanBewoning:"T001235"}},
+  // ---------- NEW: 1. Background
+  {sec:"s1", id:"82235NED", src:"CBS", title:"Housing stock since 1921: new construction, demolition, net change",
+   desc:"A hundred years of the Dutch housing stock: the stock at the start and end of each year, new construction, demolition and other additions or withdrawals, every year since 1921. Translated from Dutch.",
+   use:"<b>Use for:</b> the opening timeline: post-war building booms, the 1970s peak, and today's level in historical perspective."},
+  {sec:"s1", id:"80334ENG", src:"CBS", title:"Building costs of new homes since 1914 (output price index, 2000=100)",
+   desc:"How much it costs to build a new home, including overheads, profit and risk, as an index since 1914, with and without VAT. Yearly, and quarterly for recent years.",
+   use:"<b>Use for:</b> the \"why it's hard to build\" layer. Construction costs rose by 5.1% year-on-year in early 2026."},
+  {sec:"s1", id:"85728ENG", src:"CBS", title:"Building costs of new homes: wages vs. materials (input price index, monthly)",
+   desc:"Monthly input price index for building new homes since 2018, split into wage costs and building materials.",
+   use:"<b>Use for:</b> showing the 2022 materials shock next to steadily rising wages."},
+  {sec:"s1", id:"86084NED", src:"CBS", title:"New homes and conversions: size, type and tenure, per year",
+   desc:"Every home added since 2018 through new construction or conversion (e.g. offices or shops turned into homes), by floor area, dwelling type, rental vs. owner-occupied and WOZ value. Filtered to the Netherlands and all households. Translated from Dutch.",
+   use:"<b>Use for:</b> testing \"are new homes getting smaller?\", the shift to apartments, and the decline of office-to-home conversions.",
+   filters:{BewoningWoonruimte:"T001697", Huishoudenskenmerken:"10000", RegioS:"NL01"}},
+  // ---------- NEW: 2. Demand
+  {sec:"s2", id:"86030NED", src:"CBS", title:"Household forecast 2025–2070",
+   desc:"CBS forecast of the number of private households, single-person and multi-person households, couples, single parents and average household size, every year to 2070. Translated from Dutch.",
+   use:"<b>Use for:</b> who future homes are needed for: growth is driven mostly by single-person households.",
+   select:["Perioden","TotaalPersonenInHuishoudens_1","TotaalParticuliereHuishoudens_9","Eenpersoonshuishouden_10","TotaalMeerpersoonshuishoudens_11","Paar_12","Eenouderhuishouden_13","OverigHuishouden_14","GemiddeldeHuishoudensgrootte_22"]},
+  {sec:"s2", id:"86286NED", src:"CBS", title:"Vacant homes and ownership, by region (2021–2026)",
+   desc:"The housing stock split into occupied homes, homes with another use, and vacant homes, with the type of owner (individuals, corporations, companies), for the Netherlands, provinces and municipalities. Translated from Dutch.",
+   use:"<b>Use for:</b> answering \"but so many homes stand empty\". Vacancy is about 2% of the stock, and two thirds of it is short-term, between occupants.",
+   filters:{RegioS:["NL","PV","GM"]}},
+  {sec:"s2", id:"85616NED", src:"CBS", title:"Homeless people aged 18–65",
+   desc:"CBS estimate of the number of homeless people aged 18 to 65 on 1 January (registered plus an estimate of the unregistered), by sex, age, origin and whether they are registered in one of the four largest cities. Translated from Dutch.",
+   use:"<b>Use for:</b> the human end of the shortage: about 33,000 people, up from 27,000 in 2022."},
+  // ---------- NEW: 3. Buying
+  {sec:"s3", track:"buy", id:"ECB_MORTGAGE", kind:"ecb", src:"European Central Bank",
+   series:[["Netherlands","MIR.M.NL.B.A2C.A.R.A.2250.EUR.N"],["Euro area","MIR.M.U2.B.A2C.A.R.A.2250.EUR.N"]],
+   title:"Mortgage interest rates: new loans for house purchase, monthly",
+   desc:"Average interest rate on new bank loans to households for buying a home (all fixed-rate periods), the Netherlands vs. the euro area, monthly since 2000. Source: ECB MFI interest rate statistics, which DNB reports for the Netherlands.",
+   use:"<b>Use for:</b> explaining the 2022 dip in house prices, when rates jumped after the ECB started fighting inflation."},
+  // ---------- NEW: 5. Renting
+  {sec:"s5", track:"rent", id:"70675ENG", src:"CBS", title:"Average rent increase since 1959",
+   desc:"The average yearly rent increase for dwellings on 1 July, every year since 1959 (including harmonisation, the rise when a home gets a new tenant).",
+   use:"<b>Use for:</b> a long rent timeline next to the house price index and inflation."},
+  {sec:"s5", track:"rent", id:"83163ENG", src:"CBS", title:"Rent increase by type of rental (social, mid-tier, liberalised)",
+   desc:"Yearly rent increase since 2015, for regulated rentals of social and other landlords, mid-tier rentals and liberalised (free-sector) rentals.",
+   use:"<b>Use for:</b> splitting the renting track: how fast rents rise in social vs. private housing. This is official CBS data, unlike the Pararius asking prices."},
+  {sec:"s5", track:"rent", id:"83162ENG", src:"CBS", title:"Rent increase by region",
+   desc:"Yearly rent increase since 2015 for the Netherlands, its four parts, the provinces and the four largest cities.",
+   use:"<b>Use for:</b> a regional comparison of rent growth."},
+  {sec:"s5", track:"rent", id:"85949NED", src:"CBS", title:"Housing cost burden (woonquote): owners vs. renters, by household",
+   desc:"Housing costs (rent or mortgage plus energy and local taxes) in euros per month and as a share of disposable income, for owners, corporation tenants and private tenants, by household type, income group and years in the home. 2015–2024. Filtered to the Netherlands and all dwellings. Translated from Dutch.",
+   use:"<b>Use for:</b> the core affordability metric of the buy/rent fork. Private renters spend the largest share of their income on housing.",
+   filters:{Regiokenmerken:"NL01", Woningkenmerken:"T001100"}},
+  {sec:"s5", track:"rent", id:"85950NED", src:"CBS", title:"Housing cost burden (woonquote) by municipality",
+   desc:"Average and median housing costs and housing cost burden per municipality, for owners and renters, 2015–2024. Filtered to all households. Translated from Dutch.",
+   use:"<b>Use for:</b> a map of where housing eats the largest share of income.",
+   filters:{HuishoudensEnWoningkenmerken:"T001139", RegioS:["NL","GM"]},
+   select:["EigenaarHuurder","HuishoudensEnWoningkenmerken","RegioS","Perioden","AantalHuishoudens_1","TotaleWoonlasten_2","Woonquote_5","TotaleWoonlasten_6","Woonquote_9"]},
+  {sec:"s5", track:"rent", id:"EUROSTAT_OVERBURDEN", kind:"eurostat", dataset:"ilc_lvho07a", params:"unit=PC&age=TOTAL&sex=T&rskpovth=TOTAL",
+   geos:["NL","BE","DE","FR","DK","SE","ES","EU27_2020"], unit:"%", timeLabel:"Year",
+   src:"Eurostat", title:"Housing cost overburden rate across Europe",
+   desc:"Share of the population living in households that spend 40% or more of their disposable income on housing (EU-SILC survey), yearly, for the Netherlands, its neighbours and the EU average.",
+   use:"<b>Use for:</b> putting Dutch affordability in a European context."},
+  // ---------- NEW: 6. Forecasts
+  {sec:"s6", id:"86260NED", src:"CBS", title:"How long it takes to build a home (lead times)",
+   desc:"Time in months from permit to completion for new homes, per quarter since 2015: the median, the average and the 10th–90th percentiles, for single-family homes and apartments, by province. Filtered to dwellings. Translated from Dutch.",
+   use:"<b>Use for:</b> the barriers chapter. Building a home keeps taking longer.",
+   filters:{Gebruiksfunctie:"A045364"}}
+];
+
+/* Manual tables (status: to collect) */
+const MANUAL = [
+  {sec:"s2", title:"Student housing shortage (Landelijke Monitor Studentenhuisvesting)",
+   src:"Kences / Ministry of VRO, annual monitor", url:"https://www.rijksoverheid.nl/actueel/nieuws/2026/09/03/bijna-5.000-nieuwe-studentenwoningen-in-2025",
+   desc:"The national standard for student-housing figures, published every September: student numbers, how many live on their own, new student homes and the shortage.",
+   use:"<b>Use for:</b> a sub-story within the shortage. Students hit the rental crisis first.",
+   collect:"The shortage series 2016–2026 and the per-city figures (19 student cities) from the yearly PDF reports.",
+   cols:["Year","Shortage of student homes","New student homes built","Note"],
+   rows:[["2022","≈ 26,500","","Shortage +20% in one year"],["2025","≈ 21,000","≈ 5,000",""],["2026","≈ 20,200","≈ 5,000 (in 2025)","Barely lower despite new construction"]]},
+  {sec:"s3", title:"Who buys homes: first-time buyers and investors (Kadaster)",
+   src:"Kadaster quarterly housing-market and investor reports", url:"https://www.kadaster.nl/zakelijk/vastgoedinformatie/vastgoedcijfers",
+   desc:"Kadaster registers every transaction, so its quarterly reports show who buys: first-time buyers, people moving on, and private and institutional investors, plus investors' sales of rental homes.",
+   use:"<b>Use for:</b> the investor sell-off. Landlords sold rental homes after the 2024 rent law, and first-time buyers bought them.",
+   collect:"Quarterly series of transactions by buyer type (2018–2026) and investor purchases vs. sales, from the Kadaster PDF reports.",
+   cols:["Period","Transactions","Buyer profile","Note"],
+   rows:[["2020","","Investors bought ≈ 88,000 homes","Double the 2010 level"],["2025 Q4","67,200 (record)","Most buyers under 35","Investors selling rental homes"],["2026 Q2","≈ 77,000 (+4% YoY)","Growth among first-time buyers levels off","Fewer ex-rental homes on offer"]]},
+  {sec:"s6", title:"Grid congestion map (Netbeheer Nederland capacity map)",
+   src:"Netbeheer Nederland", url:"https://capaciteitskaart.netbeheernederland.nl/",
+   desc:"National map of electricity-grid capacity. Areas without transport capacity are marked red; new connections there go on a waiting list. The underlying data can be exported.",
+   use:"<b>Use for:</b> the barriers map. Grid congestion affects more than 30% of housing construction.",
+   collect:"Export of the congestion areas (offtake) as a map layer; optionally the waiting-list size per region.",
+   cols:["Indicator","Value","Source"],
+   rows:[["Share of housing construction affected by grid congestion","> 30%","IPO / VNG, 2026"],["Map layers","Total congestion, high-voltage grid, regional grids","Netbeheer Nederland"]]},
+  {sec:"s2", title:"\"Want to move but can't find a home\": WoON housing survey",
+   src:"CBS, WoonOnderzoek Nederland (WoON)", url:"https://www.cbs.nl/nl-nl/nieuws/2025/16/ruim-kwart-thuiswonende-jongeren-wil-uit-huis-maar-kan-geen-woning-vinden",
+   desc:"Share of all adults who want to move within two years but cannot find a home. The survey runs every three years (2024: about 40,000 respondents).",
+   use:"<b>Use for:</b> the 100-person unit chart. 1 in 10 adults overall; more than 1 in 4 young adults living with their parents.",
+   collect:"Breakdowns by age group and by province (CBS article tables), or your own cuts from the WoON microdata (request via DANS).",
+   cols:["Survey year","Share of adults who want to move but can't find a home (%)","Approx. number of people","Note"],
+   rows:[["2015",3.0,"","" ],["2018",4.0,"",""],["2021",6.5,"≈ 900,000",""],["2024",9.5,"≈ 1,400,000","Young adults living with parents: > 25%"]]},
+  {sec:"s2", title:"Statistical housing shortage (Primos)",
+   src:"ABF Research, Primos-prognose (via Ministry of VRO)", url:"https://www.volkshuisvestingnederland.nl/onderwerpen/aanpak-woningnood/berekening-woningbouwopgave",
+   desc:"The model-based shortage: households looking for a home minus available homes, as a share of the total stock. 2% is treated as a healthy market.",
+   use:"<b>Use for:</b> the \"ghost street\" (384 missing homes, each standing for 1,000).",
+   collect:"Regional and provincial shortage figures (Primos 2026 report, ch. 3.5). Earlier years (2015–2023) for a longer trend.",
+   cols:["Year","Shortage (homes)","Shortage (% of stock)","Home seekers","Available homes"],
+   rows:[["2024","≈ 401,000",4.9,"",""],["2025","≈ 396,000",4.8,"",""],["2026","384,000",4.6,"427,000","43,000"]]},
+  {sec:"s4", title:"Social housing allocation: waiting times and competition",
+   src:"Regional allocation reports (Amsterdam region / Ymere, Gemeente Amsterdam, Gemeente Utrecht, IJmond & Zuid-Kennemerland)",
+   url:"https://www.ymere.nl/media/2xge5fxb/pwnr-jaarrapportage-woonruimteverdeling-2024-def.pdf",
+   desc:"Figures from annual housing-allocation reports. There is no single national table: every region reports separately, and definitions differ (registration time vs. search time).",
+   use:"<b>Use for:</b> the \"crowd at the door\" (671 dots, one key) and the \"queue as long as a childhood\".",
+   collect:"Same indicators for other regions (Haaglanden, Rotterdam, Eindhoven…) and earlier years for a trend. Watch definitions: inschrijfduur = registration time, zoekduur = active search time.",
+   cols:["Region","Year","Social homes let","Avg. waiting time (years)","Responses per listing","Success rate"],
+   rows:[["Amsterdam region","2023","11,764","12.1","",""],["Amsterdam region","2024","12,851","10.7","",""],["Amsterdam (city)","2024","","9.8","",""],
+         ["Utrecht (city)","2024","≈ 2,750","","671","3% (2023: 4%)"],["IJmond & Zuid-Kennemerland","2020","","","0.5 million responses in total",""],["IJmond & Zuid-Kennemerland","2024","","","1.1 million responses in total",""]]},
+  {sec:"s4", title:"Field diary: responses on new listings (your own data)",
+   src:"To be collected by you", url:"",
+   desc:"An optional template for a small primary dataset: follow 20–30 new listings for a week and record what is publicly visible. Responses \"in the first hour\" are not published anywhere, and scraping platforms usually breaks their terms of use, so manual observation is the legitimate route.",
+   use:"<b>Use for:</b> a personal, journalistic layer next to the official figures.",
+   collect:"Everything: this table is a blank template.",
+   cols:["Date","Platform","Region","Segment (social / private)","Rent (€/month)","Size (m²)","Responses / position shown","Hours after posting"],
+   rows:[["","","","","","","",""]]},
+  {sec:"s5", title:"Pararius / Huurwoningen.nl Rent Monitor (unregulated sector)",
+   src:"Pararius press releases", url:"https://www.pararius.com/news/dutch-rental-prices-outpace-house-prices",
+   desc:"Quarterly figures on asking rents in the free sector. Since July 2024 the definition of the free sector has changed (it now starts at the liberalisation threshold, €1,228.07 in 2026), so the series is not directly comparable across that break. These are asking prices, not contract prices.",
+   use:"<b>Use for:</b> the rent ridgeline, the \"required income vs. median income\" bars, and the sell-off Sankey.",
+   collect:"The full quarterly series 2021–2026 (every Rent Monitor press release), the city-level tables, and the share of listings above €2,000 for each quarter.",
+   cols:["Quarter","Avg. rent (€/month)","Rent per m² (€)","YoY change per m²","New listings","Withdrawn","Responses per listing","Tightness indicator","Other"],
+   rows:[["2025 Q2","","20.06","+≈8%","","","57 (record)","","Required gross income ≈ €5,490"],
+         ["2025 Q4","","20.65","","","","","0.62","Listings ≤ €1,500: ~25% of supply, 40%+ of responses"],
+         ["2026 Q1","1,892","21.12","+7.3%","12,947","14,816","25","1.11","5.5% of for-sale listings were former rentals"],
+         ["2026 Q2","","","","11,389","12,150","","0.89","41% of listings above €2,000/month"],
+         ["2026 Q3","1,914","","","","","","","Listings ≤ €1,500: 20.1% of supply, 35.2% of responses"]]},
+  {sec:"s5", title:"NVM / VGM NL: rental transactions (actual contracts)",
+   src:"NVM & VGM NL quarterly rent analysis", url:"https://www.nvm.nl/media/2hsi0enf/20260730-analyse-nvm-vgmnl-huurontwikkelingen-q2-2026-def.pdf",
+   desc:"Rents actually agreed in free-sector contracts handled by NVM/VGM agents. This is a useful cross-check on Pararius, whose figures are asking prices.",
+   use:"<b>Use for:</b> the methodology box (asking vs. contract rents) and a second line on the rent chart.",
+   collect:"The quarterly series (from the PDFs), plus the number of viewing requests per home.",
+   cols:["Quarter","Transactions","Rent per m² (€)","YoY change","Note"],
+   rows:[["2025 Q4","","","","≈ 45 responses / viewing requests per home"],["2026 Q2","≈ 2,900","19.32","+9.4%","+15% transactions YoY"]]},
+  {sec:"s6", title:"Construction target vs. reality",
+   src:"Primos 2026, Ministry of VRO, CBS", url:"https://www.rijksoverheid.nl/actueel/nieuws/2026/07/01/prognose-100-000-woningen-binnen-bereik-in-2027",
+   desc:"The national target and what has actually been added. This answers \"how many times more do we need to build?\" (≈ 1.2× the current pace, not 10×).",
+   use:"<b>Use for:</b> the forecast fan chart and the opening of the slider.",
+   collect:"The full yearly Primos forecast series (stock, households, shortage up to 2040).",
+   cols:["Indicator","Value","Source"],
+   rows:[["Net additions to the housing stock, 2024","≈ 82,000","CBS"],["Target","100,000 per year","Government"],
+         ["Shortage reaches 2% (healthy market) at 100k/yr","≈ 2034","Primos 2026"],["Net growth of housing stock over the forecast horizon","1,034,000","Primos 2026"],
+         ["Build pace needed vs. current","≈ 1.2×","Derived: 100k / 82k"]]},
+  {sec:"s6", title:"Building progress by province (Woondeals)",
+   src:"Landelijke Monitor Voortgang Woningbouw (ABF), autumn 2025 / spring 2026", url:"https://zoek.officielebekendmakingen.nl/blg-1261339.pdf",
+   desc:"How far each province has come on its housing-deal target. Realised share = homes completed as a share of the target; pipeline ratio = permitted plus hard plan capacity relative to the remaining task.",
+   use:"<b>Use for:</b> the tile-grid map \"race of the provinces\".",
+   collect:"All 12 provinces, both indicators (report tables).",
+   cols:["Province","Realised share of target","Pipeline / plan capacity vs. task"],
+   rows:[["Limburg","57%","279%"],["Zuid-Holland","29%",""],["Flevoland","","98%"],["Other 9 provinces","to collect","to collect"]]},
+  {sec:"s6", title:"What is blocking construction",
+   src:"IPO, VNG, provinces of Noord-Holland and Noord-Brabant", url:"https://vng.nl/nieuws/impact-belemmeringen-woondeals-in-beeld-gebracht",
+   desc:"Barriers named by provinces and municipalities. These are the real bottlenecks, not land.",
+   use:"<b>Use for:</b> the final frame of the slider (the \"locks\" that hold building back).",
+   collect:"Comparable figures per province (the IPO inventory), and more recent numbers after July 2026, when new grid-capacity rules took effect.",
+   cols:["Barrier","Figure","Scope"],
+   rows:[["Grid congestion","> 30% of housing construction affected","Netherlands"],["Nitrogen permits","99.5% of housing projects affected","Noord-Holland"],
+         ["Nitrogen + grid","≥ 18,500 homes delayed, ≈ €410 million cost","Noord-Brabant"],["Other","Staff capacity at municipalities, zoning (spray zones, goat farms), corporation investment capacity","Netherlands"]]},
+  {sec:"s6", title:"Land use 2022, and how much land the shortage needs",
+   src:"CBS Bestand Bodemgebruik 2022 + own calculation", url:"https://www.cbs.nl/nl-nl/achtergrond/2026/10/zuid-holland-heeft-van-alle-provincies-grootste-deel-bebouwd-terrein",
+   desc:"National land use in 2022 (4.2 million ha of land and water), followed by a rough estimate of the land needed for the 384,000 missing homes under different density assumptions. The estimates are own calculations; housing stock ≈ 8.35 million.",
+   use:"<b>Use for:</b> the land-reclamation slider and its twist: the shortage fits on ≈ 0.4% of the country.",
+   collect:"Housing-only land area (woonterrein) for a sharper density; the municipal table 86211NED has it.",
+   cols:["Item","Hectares","Note"],
+   rows:[["Agricultural land","2,159,516","52%"],["Natural terrain","548,689",""],["Outer water","416,845","10%"],["Built-up land","392,557","9%"],
+         ["Inner water","374,892","9%"],["Recreational land","120,903",""],["Traffic land","103,568",""],["Semi-built-up land","37,368",""],
+         ["Residential land (woonterrein), part of built-up land","258,068","≈ 7.7% of land area (3,362,600 ha)"],
+         ["→ Land for 384k homes at residential-land density (≈32 homes/ha)","≈ 12,000","≈ 0.35% of land area: the most precise estimate"],
+         ["→ Land for 384k homes at national average density (≈2.5 homes/ha incl. farmland)","≈ 150,000","Misleading: about the size of Flevoland's land"],
+         ["→ Land for 384k homes at built-up density (≈21 homes/ha)","≈ 17,500–18,000","≈ 0.4% of the country"],
+         ["→ Land for 384k homes at new-district density (30–40 homes/ha)","≈ 10,000–13,000",""],
+         ["→ Land for +1,034,000 homes at built-up density","≈ 49,000","≈ 1.2% of the country"],
+         ["→ Land for +1,034,000 homes at residential-land density","≈ 32,000","≈ 1% of land area"]]}
+];
+
+/* ============================================================
+   DATA LOADING
+   ============================================================ */
+const API = "https://opendata.cbs.nl/ODataApi/OData/";
+const FEED = "https://opendata.cbs.nl/ODataFeed/odata/";
+const cache = {};
+async function getJSON(u){ const r = await fetch(u); if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200)); return r.json(); }
+
+async function loadCBS(ds, onProgress){
+  const isNL = ds.id.endsWith("NED");
+  const props = (await getJSON(API+ds.id+"/DataProperties")).value;
+  const info = (await getJSON(API+ds.id+"/TableInfos")).value[0];
+  const dims = props.filter(p=>p.Key && p.Type!=="Topic" && p.Type!=="TopicGroup");
+  const dimLabels = {};
+  for(const d of dims){
+    const v = (await getJSON(API+ds.id+"/"+d.Key+"?$select=Key,Title")).value;
+    dimLabels[d.Key] = Object.fromEntries(v.map(x=>[x.Key.trim(), tr(x.Title)]));
+  }
+  let topics = props.filter(p=>p.Type==="Topic");
+  if(ds.select) topics = topics.filter(t=>ds.select.includes(t.Key));
+  const nlmap = NL_COL[ds.id]||{};
+  const cols = [];
+  for(const d of dims){ if(ds.filters && ds.filters[d.Key] && !d.Key.startsWith("Wijken") && !Array.isArray(ds.filters[d.Key])) continue; cols.push({key:d.Key, label: isNL? (nlmap[d.Key]||tr(d.Title)): d.Title, dim:true}); }
+  for(const t of topics){
+    if(t.Key==="WijkenEnBuurten") continue;
+    const m = nlmap[t.Key];
+    const isStr = /String/.test(t.Datatype||"");
+    cols.push({key:t.Key, label: m? (Array.isArray(m)? m[0] : m) : (isNL? tr(t.Title) : t.Title.trim()), unit: Array.isArray(m)? m[1] : (isNL? tr(t.Unit||"") : (t.Unit||"").trim()), num:!isStr});
+  }
+  // build query
+  const q = [];
+  if(ds.filters){ q.push("$filter="+encodeURIComponent(Object.entries(ds.filters).map(([k,v])=>
+      Array.isArray(v)? "("+v.map(x=>`startswith(${k},'${x}')`).join(" or ")+")" : `startswith(${k},'${v}')`).join(" and "))); }
+  if(ds.select){ q.push("$select="+ds.select.join(",")); }
+  let rows=[], skip=0;
+  while(true){
+    const u = FEED+ds.id+"/TypedDataSet?$format=json&$top=10000&$skip="+skip+(q.length?"&"+q.join("&"):"");
+    const page = (await getJSON(u)).value;
+    rows = rows.concat(page); skip += page.length; onProgress && onProgress(rows.length);
+    if(page.length<10000) break;
+  }
+  if(ds.rowFilter) rows = rows.filter(ds.rowFilter);
+  // map rows
+  const out = rows.map(r=>cols.map(c=>{
+    let v = r[c.key];
+    if(c.dim){ const k=(v||"").trim(); return dimLabels[c.key]?.[k] ?? k; }
+    if(typeof v==="string") return isNL? tr(v): v.trim();
+    return v;
+  }));
+  const raw = rows.map(r=>{ const o={}; for(const k in r){ const v=r[k]; o[k]= typeof v==="string"? v.trim(): v; } return o; });
+  return {cols, rows:out, raw, title: info.Title, period: info.Period, modified: info.Modified, url:`https://opendata.cbs.nl/statline/#/CBS/en/dataset/${ds.id}/table`, dimLabels};
+}
+
+async function loadEurostat(ds){
+  const geos=ds.geos;
+  const u=`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${ds.dataset}?format=JSON&${ds.params}&`+geos.map(g=>"geo="+g).join("&");
+  const j = await getJSON(u);
+  const gIdx=j.dimension.geo.category.index, gLab=j.dimension.geo.category.label;
+  const tIdx=j.dimension.time.category.index;
+  const nT=Object.keys(tIdx).length;
+  const gPos=j.id.indexOf("geo"), tPos=j.id.indexOf("time");
+  const size=j.size, stride=size.map((_,i)=>size.slice(i+1).reduce((a,b)=>a*b,1));
+  const rows=[];
+  for(const [t,ti] of Object.entries(tIdx)){
+    const row=[t.replace("-Q"," Q")];
+    for(const g of geos){ const gi=gIdx[g]; if(gi==null){row.push(null);continue;} const flat=gi*stride[gPos]+ti*stride[tPos]; row.push(j.value[flat] ?? null); }
+    if(row.slice(1).some(v=>v!=null)) rows.push(row);
+  }
+  const labels=Object.fromEntries(geos.map(g=>[g, g==="EU27_2020"?"EU-27":(gLab[g]||g)]));
+  const cols=[{key:"time",label:ds.timeLabel||"Period",dim:true}].concat(geos.map(g=>({key:g,label:labels[g],unit:ds.unit||"",num:true})));
+  const euro = {geos, labels, times:rows.map(r=>r[0]), rows};
+  return {cols, rows, euro, title:j.label, period:`${rows[0][0]} – ${rows[rows.length-1][0]}`, modified:j.updated, url:`https://ec.europa.eu/eurostat/databrowser/view/${ds.dataset}/default/table`};
+}
+
+async function loadECB(ds){
+  const byMonth={}; const names=ds.series.map(s=>s[0]);
+  for(const [name,key] of ds.series){
+    const [flow,...rest]=key.split(".");
+    const r=await fetch(`https://data-api.ecb.europa.eu/service/data/${flow}/${rest.join(".")}?format=csvdata`);
+    if(!r.ok) throw new Error(r.status+" ECB");
+    const lines=(await r.text()).trim().split(/\r?\n/); const head=lines[0].split(",");
+    const ti=head.indexOf("TIME_PERIOD"), vi=head.indexOf("OBS_VALUE");
+    lines.slice(1).forEach(l=>{ const c=l.split(","); const t=c[ti], v=c[vi]===""?null:+c[vi]; (byMonth[t]=byMonth[t]||{})[name]=v; });
+  }
+  const months=Object.keys(byMonth).sort();
+  const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const lab=t=>{const [y,m]=t.split("-"); return `${y} ${MN[+m-1]}`;};
+  const rows=months.map(t=>[lab(t),...names.map(n=>byMonth[t][n]??null)]);
+  const cols=[{key:"month",label:"Month",dim:true}].concat(names.map(n=>({key:n,label:n,unit:"% per year",num:true})));
+  const ecb={names, pts:Object.fromEntries(names.map(n=>[n, months.filter(t=>byMonth[t][n]!=null).map(t=>{const [y,m]=t.split("-"); return [+y+(+m-0.5)/12, byMonth[t][n], lab(t)];})]))};
+  return {cols, rows, ecb, title:"MFI interest rates, loans to households for house purchase", period:`${lab(months[0])} – ${lab(months[months.length-1])}`, modified:"", url:"https://data.ecb.europa.eu/data/datasets/MIR"};
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = v => (v==null||v==="")? "" : (typeof v==="number"? v.toLocaleString("en-US",{maximumFractionDigits:2}) : esc(v));
+const trackOf = s => SECTIONS.find(x=>x.id===s)?.track;
+
+function renderNav(){
+  const nav=$("#nav");
+  nav.innerHTML = SECTIONS.map(s=>{
+    const nLive=DATASETS.filter(d=>d.sec===s.id).length, nMan=MANUAL.filter(d=>d.sec===s.id).length;
+    return `<button role="tab" data-s="${s.id}" aria-selected="false"><span class="n">${s.n}</span><span class="t">${s.title}</span><span class="c">${nLive} live · ${nMan} to collect</span></button>`;
+  }).join("");
+  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.s));
+}
+
+function show(sid){
+  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected", b.dataset.s===sid));
+  const s=SECTIONS.find(x=>x.id===sid);
+  const main=$("#main");
+  const todo = s.todo.length? `<div class="todo-box"><b>Still to collect in this chapter</b><ul>${s.todo.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>` : `<div class="todo-box" style="background:var(--livebg);border-color:#bfdcc8"><b style="color:var(--live)">Complete</b><br>Every dataset in this chapter loads live from an API.</div>`;
+  main.innerHTML = `<div class="sec-head"><div><div class="kicker">Chapter ${s.n}${s.track?` · ${s.track==="buy"?"Buying track":"Renting track"}`:""}</div><h2>${s.title}</h2><p>${esc(s.intro)}</p></div>${todo}</div><div id="cards"></div>`;
+  const wrap=$("#cards");
+  for(const ds of DATASETS.filter(d=>d.sec===sid)) wrap.appendChild(liveCard(ds));
+  for(const m of MANUAL.filter(d=>d.sec===sid)) wrap.appendChild(manualCard(m));
+  history.replaceState(null,"","#"+sid);
+}
+
+function cardShell(cls, badge, src, idTxt, title, desc, use, collect){
+  const el=document.createElement("section");
+  el.className="card "+(cls||"");
+  el.innerHTML=`<div class="card-top"><div class="meta">${badge}<span>${esc(src)}</span>${idTxt?`<span>· ${idTxt}</span>`:""}<span class="extra"></span></div>
+    <h3>${esc(title)}</h3><p class="desc">${esc(desc)}</p><p class="use">${use||""}</p>${collect?`<div class="collect"><b>To collect:</b> ${esc(collect)}</div>`:""}</div>
+    <div class="body"></div>`;
+  return el;
+}
+
+function liveCard(ds){
+  const tk = ds.track||trackOf(ds.sec);
+  const el = cardShell(tk, `<span class="badge live">Live</span>`, ds.src, ds.id, ds.title, ds.desc, ds.use);
+  const body=$(".body",el);
+  body.innerHTML=`<div class="status">Loading…</div>`;
+  const run = async ()=>{
+    try{
+      let data = cache[ds.id];
+      if(!data){
+        data = ds.kind==="eurostat"? await loadEurostat(ds) : ds.kind==="ecb"? await loadECB(ds) : await loadCBS(ds, n=>{$(".status",body).textContent=`Loading… ${n.toLocaleString("en-US")} rows`;});
+        cache[ds.id]=data;
+      }
+      $(".extra",el).innerHTML = `· ${esc(data.period||"")} · <a href="${data.url}" target="_blank" rel="noopener">open source table</a>`;
+      renderTable(body, data, ds);
+      if(CHARTS[ds.id]){
+        const btn=document.createElement("button"); btn.className="btn ghost chart-toggle"; btn.setAttribute("aria-expanded","false");
+        btn.innerHTML=`<span class="chev">▸</span> Show charts`;
+        $(".toolbar",body).prepend(btn);
+        let box=null;
+        btn.onclick=()=>{
+          const open=btn.getAttribute("aria-expanded")==="true";
+          if(!box){
+            box=document.createElement("div"); box.className="charts viz-root";
+            $(".toolbar",body).after(box);
+            try{ CHARTS[ds.id](data, box); }catch(err){ box.innerHTML=`<div class="status err">Chart error: ${esc(err.message)}</div>`; console.error(err); }
+            if(!box.children.length) box.innerHTML=`<div class="status">No chart could be drawn from this table.</div>`;
+          }
+          box.hidden=open; btn.setAttribute("aria-expanded", String(!open));
+          btn.innerHTML=`<span class="chev">${open?"▸":"▾"}</span> ${open?"Show charts":"Hide charts"} <span style="color:var(--muted)">(${box.querySelectorAll(".chart").length})</span>`;
+        };
+      }
+    }catch(e){
+      body.innerHTML=`<div class="status err">Could not load this table (${esc(e.message)}). Check your internet connection, then <button class="btn ghost">retry</button>.</div>`;
+      $("button",body).onclick=()=>{body.innerHTML=`<div class="status">Loading…</div>`;run();};
+    }
+  };
+  queue.push(run); pump();
+  return el;
+}
+const queue=[]; let running=0;
+function pump(){ while(running<3 && queue.length){ const f=queue.shift(); running++; f().finally(()=>{running--;pump();}); } }
+
+function renderTable(body, data, ds){
+  const state={page:0, per:100, q:"", f:{}};
+  const dimCols = data.cols.map((c,i)=>({c,i})).filter(x=>x.c.dim);
+  const filterUI = dimCols.map(({c,i})=>{
+    const vals=[...new Set(data.rows.map(r=>r[i]))];
+    if(vals.length<2 || vals.length>600) return "";
+    return `<label>${esc(c.label)} <select data-i="${i}"><option value="">All (${vals.length})</option>${vals.map(v=>`<option>${esc(v)}</option>`).join("")}</select></label>`;
+  }).join("");
+  body.innerHTML = `<div class="toolbar">${filterUI}<label>Search <input type="search" placeholder="e.g. Amsterdam, 2024"></label><span class="sp"></span><span class="cnt"></span><button class="btn csv">Download CSV</button></div>
+    <div class="tbl-wrap"><table><thead><tr>${data.cols.map(c=>`<th class="${c.num?"num":""}">${esc(c.label)}${c.unit?`<span class="u">${esc(c.unit)}</span>`:""}</th>`).join("")}</tr></thead><tbody></tbody></table></div>
+    <div class="pager"><button class="btn ghost prev">← Prev</button><span class="pg"></span><button class="btn ghost next">Next →</button></div>
+    <details class="cols"><summary>Column dictionary (${data.cols.length} columns)${data.modified?` · last updated by source: ${esc(String(data.modified).slice(0,10))}`:""}</summary><dl>${data.cols.map(c=>`<dt>${esc(c.key)}</dt><dd>${esc(c.label)}${c.unit?` (${esc(c.unit)})`:""}${c.dim?" · dimension":""}</dd>`).join("")}</dl></details>`;
+  const tbody=$("tbody",body);
+  const filtered=()=>data.rows.filter(r=>Object.entries(state.f).every(([i,v])=>!v||String(r[i])===v) && (!state.q || r.some(x=>String(x??"").toLowerCase().includes(state.q))));
+  const draw=()=>{
+    const rows=filtered(); const pages=Math.max(1,Math.ceil(rows.length/state.per)); state.page=Math.min(state.page,pages-1);
+    const slice=rows.slice(state.page*state.per,(state.page+1)*state.per);
+    tbody.innerHTML=slice.map(r=>`<tr>${r.map((v,i)=>`<td class="${data.cols[i].num?"num":""}">${fmt(v)}</td>`).join("")}</tr>`).join("");
+    $(".cnt",body).textContent=`${rows.length.toLocaleString("en-US")} of ${data.rows.length.toLocaleString("en-US")} rows`;
+    $(".pg",body).textContent=`Page ${state.page+1} of ${pages}`;
+    $(".prev",body).disabled=state.page===0; $(".next",body).disabled=state.page>=pages-1;
+  };
+  body.querySelectorAll("select").forEach(s=>s.onchange=()=>{state.f[s.dataset.i]=s.value;state.page=0;draw();});
+  $("input",body).oninput=e=>{state.q=e.target.value.toLowerCase().trim();state.page=0;draw();};
+  $(".prev",body).onclick=()=>{state.page--;draw();}; $(".next",body).onclick=()=>{state.page++;draw();};
+  $(".csv",body).onclick=()=>downloadCSV((ds.id||"table")+".csv", data.cols, filtered());
+  draw();
+}
+
+function manualCard(m){
+  const tk = trackOf(m.sec);
+  const el = cardShell(tk, `<span class="badge manual">To collect</span>`, m.src, m.url?`<a href="${m.url}" target="_blank" rel="noopener">source</a>`:"", m.title, m.desc, m.use, m.collect);
+  const body=$(".body",el);
+  const cols=m.cols.map(c=>({label:c,num:false}));
+  const isNum=(i)=>m.rows.every(r=>r[i]===""||typeof r[i]==="number");
+  cols.forEach((c,i)=>c.num=isNum(i));
+  body.innerHTML=`<div class="toolbar"><span class="sp"></span><span class="cnt">${m.rows.length} rows · manually compiled</span><button class="btn csv">Download CSV</button></div>
+    <div class="tbl-wrap"><table><thead><tr>${cols.map(c=>`<th class="${c.num?"num":""}">${esc(c.label)}</th>`).join("")}</tr></thead>
+    <tbody>${m.rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${cols[i].num?"num":""}">${v===""?'<span style="color:#c9bfa9">—</span>':fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  $(".csv",body).onclick=()=>downloadCSV(m.title.replace(/[^a-z0-9]+/gi,"_").toLowerCase()+".csv", cols, m.rows);
+  return el;
+}
+
+function downloadCSV(name, cols, rows){
+  const q=v=>{ if(v==null) return ""; const s=String(v); return /[",\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s; };
+  const head=cols.map(c=>q(c.label+(c.unit?` (${c.unit})`:""))).join(",");
+  const csv=[head].concat(rows.map(r=>r.map(q).join(","))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download=name; a.click();
+}
+
+/* ============================================================
+   CHARTS — small SVG engine (line + horizontal bar)
+   ============================================================ */
+const SERIES = ["var(--series-1)","var(--series-2)","var(--series-3)","var(--series-4)","var(--series-5)"];
+const SVGNS="http://www.w3.org/2000/svg";
+function niceTicks(min,max,n=5){
+  if(min===max){ max=min+1; }
+  const span=max-min, step0=span/n, mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>span/s<=n)||10*mag;
+  const lo=Math.floor(min/step)*step, hi=Math.ceil(max/step)*step, t=[];
+  for(let v=lo; v<=hi+step*1e-9; v+=step) t.push(+v.toFixed(10));
+  return t;
+}
+function compact(v,unit){
+  if(v==null||isNaN(v)) return "–";
+  const a=Math.abs(v); let s;
+  if(a>=1e6) s=(v/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,"")+"M";
+  else if(a>=1e4) s=(v/1e3).toFixed(0)+"K";
+  else s=v.toLocaleString("en-US",{maximumFractionDigits: a<10?1:0});
+  if(unit==="€") return (v<0?"−€":"€")+s.replace("-","");
+  if(unit==="%") return s+"%";
+  return s;
+}
+function full(v,unit,dec=1){
+  if(v==null||isNaN(v)) return "–";
+  const s=v.toLocaleString("en-US",{maximumFractionDigits:dec});
+  return unit==="€"? "€"+s : unit==="%"? s+"%" : unit? s+" "+unit : s;
+}
+function el(tag,attrs={},parent){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); parent&&parent.appendChild(e); return e; }
+function chartBox(host,title,sub){
+  const d=document.createElement("div"); d.className="chart";
+  d.innerHTML=`<h4>${esc(title)}</h4>${sub?`<p class="sub">${esc(sub)}</p>`:""}<div class="tip"></div>`;
+  host.appendChild(d); return d;
+}
+/* Line chart. series:[{name,pts:[[x,y,label]],color?,context?}] */
+function lineChart(host,{title,sub,series,yUnit="",xTitle="",yTitle="",zero=false,ref=null}){
+  series=series.filter(s=>s.pts.length);
+  if(!series.length) return;
+  const box=chartBox(host,title,sub);
+  const main=series.filter(s=>!s.context);
+  if(main.length>=2){ const lg=document.createElement("div"); lg.className="lgd";
+    lg.innerHTML=main.map((s,i)=>`<span><i style="background:${s.color||SERIES[i]}"></i>${esc(s.name)}</span>`).join("")+(series.some(s=>s.context)?`<span><i style="background:var(--context)"></i>Other countries</span>`:"");
+    box.insertBefore(lg, box.querySelector(".tip")); }
+  const W=520,H=270,m={l:68,r:main.length<=4?96:18,t:12,b:44};
+  const xs=series.flatMap(s=>s.pts.map(p=>p[0])), ys=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);
+  const xMin=Math.min(...xs), xMax=Math.max(...xs);
+  let yMin=Math.min(...ys), yMax=Math.max(...ys); if(zero) yMin=Math.min(0,yMin); if(ref!=null){yMin=Math.min(yMin,ref);yMax=Math.max(yMax,ref);}
+  const yt=niceTicks(yMin,yMax,5); yMin=yt[0]; yMax=yt[yt.length-1];
+  const X=v=>m.l+(v-xMin)/((xMax-xMin)||1)*(W-m.l-m.r), Y=v=>H-m.b-(v-yMin)/((yMax-yMin)||1)*(H-m.t-m.b);
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":title},null); box.insertBefore(svg, box.querySelector(".tip"));
+  yt.forEach(v=>{ el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v===0?"var(--axis)":"var(--grid)","stroke-width":1},svg);
+    const t=el("text",{x:m.l-8,y:Y(v)+4,"text-anchor":"end"},svg); t.textContent=compact(v,yUnit); });
+  if(ref!=null){ el("line",{x1:m.l,x2:W-m.r,y1:Y(ref),y2:Y(ref),stroke:"var(--axis)","stroke-width":1},svg); }
+  let xt=niceTicks(xMin,xMax,6).filter(v=>v>=xMin-1e-9&&v<=xMax+1e-9&&Number.isInteger(v)); if(xt.length<2) xt=[Math.ceil(xMin),Math.floor(xMax)];
+  xt.forEach(v=>{ const t=el("text",{x:X(v),y:H-m.b+16,"text-anchor":"middle"},svg); t.textContent=Number.isInteger(v)? v: v.toFixed(1); });
+  el("line",{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:"var(--axis)","stroke-width":1},svg);
+  if(xTitle){ const t=el("text",{x:(m.l+W-m.r)/2,y:H-6,"text-anchor":"middle",class:"axt"},svg); t.textContent=xTitle; }
+  if(yTitle){ const t=el("text",{x:-(m.t+(H-m.b))/2,y:12,transform:"rotate(-90)","text-anchor":"middle",class:"axt"},svg); t.textContent=yTitle; }
+  const ordered=[...series.filter(s=>s.context),...series.filter(s=>!s.context)];
+  ordered.forEach(s=>{ const i=main.indexOf(s); const c=s.context?"var(--context)":(s.color||SERIES[i]);
+    let d="", pen=false; s.pts.forEach(p=>{ if(p[1]==null){pen=false;return;} d+=(pen?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1); pen=true; });
+    el("path",{d,fill:"none",stroke:c,"stroke-width":s.context?1.25:2,"stroke-linejoin":"round","stroke-linecap":"round"},svg); });
+  // end dots + direct labels (≤4 main series, collision-aware: drop labels that would collide)
+  if(main.length<=4){
+    const ends=main.map((s,i)=>{ const last=[...s.pts].reverse().find(p=>p[1]!=null); return {s,i,x:X(last[0]),y:Y(last[1]),v:last[1]}; }).sort((a,b)=>a.y-b.y);
+    let prevY=-99;
+    ends.forEach(e=>{ el("circle",{cx:e.x,cy:e.y,r:4,fill:e.s.color||SERIES[e.i],stroke:"var(--surface-1)","stroke-width":2},svg);
+      if(e.y-prevY>=13){ const t=el("text",{x:e.x+8,y:e.y+4,class:"lbl"},svg); t.textContent=(main.length>1? (e.s.short || (e.s.name.length<=10? e.s.name : e.s.name.split(" ")[0]))+" ":"")+compact(e.v,yUnit); prevY=e.y; } });
+  }
+  // hover crosshair
+  const tip=box.querySelector(".tip"); const cross=el("line",{y1:m.t,y2:H-m.b,stroke:"var(--axis)","stroke-width":1,opacity:0},svg);
+  const ov=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"},svg);
+  const allX=[...new Set(main.flatMap(s=>s.pts.map(p=>p[0])))].sort((a,b)=>a-b);
+  ov.addEventListener("mousemove",ev=>{
+    const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)/r.width*W;
+    const xv=xMin+(sx-m.l)/(W-m.l-m.r)*(xMax-xMin); const near=allX.reduce((a,b)=>Math.abs(b-xv)<Math.abs(a-xv)?b:a,allX[0]);
+    cross.setAttribute("x1",X(near)); cross.setAttribute("x2",X(near)); cross.setAttribute("opacity",1);
+    const lines=main.map((s,i)=>{ const p=s.pts.find(p=>p[0]===near); return p&&p[1]!=null?`<div><i style="background:${s.color||SERIES[i]}"></i>${esc(s.name)}: <b>${full(p[1],yUnit)}</b></div>`:""; }).join("");
+    const lab=(main[0].pts.find(p=>p[0]===near)||[])[2]||near;
+    tip.innerHTML=`<div style="opacity:.75;margin-bottom:2px">${esc(lab)}</div>${lines}`; tip.style.opacity=1;
+    const bx=box.getBoundingClientRect(); let left=ev.clientX-bx.left+14; if(left+tip.offsetWidth>bx.width) left=ev.clientX-bx.left-tip.offsetWidth-14;
+    tip.style.left=left+"px"; tip.style.top=(ev.clientY-bx.top-10)+"px";
+  });
+  ov.addEventListener("mouseleave",()=>{tip.style.opacity=0;cross.setAttribute("opacity",0);});
+}
+/* Horizontal bar chart. items:[{label,value,hi?}] */
+function barChart(host,{title,sub,items,unit="",xTitle="",dec=1}){
+  items=items.filter(d=>d.value!=null&&!isNaN(d.value)); if(!items.length) return;
+  const box=chartBox(host,title,sub);
+  const rowH=22, W=520, m={l:196,r:58,t:4,b:34}, H=m.t+m.b+items.length*rowH;
+  const vals=items.map(d=>d.value); const lo=Math.min(0,...vals), hi=Math.max(0,...vals);
+  const xt=niceTicks(lo,hi,4); const x0=xt[0], x1=xt[xt.length-1];
+  const X=v=>m.l+(v-x0)/((x1-x0)||1)*(W-m.l-m.r);
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":title},null); box.insertBefore(svg, box.querySelector(".tip"));
+  xt.forEach(v=>{ el("line",{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:v===0?"var(--axis)":"var(--grid)","stroke-width":1},svg);
+    const t=el("text",{x:X(v),y:H-m.b+14,"text-anchor":"middle"},svg); t.textContent=compact(v,unit); });
+  if(xTitle){ const t=el("text",{x:(m.l+W-m.r)/2,y:H-4,"text-anchor":"middle",class:"axt"},svg); t.textContent=xTitle; }
+  const tip=box.querySelector(".tip");
+  items.forEach((d,i)=>{
+    const y=m.t+i*rowH, bh=14, by=y+(rowH-bh)/2, xa=X(Math.min(0,d.value)), xb=X(Math.max(0,d.value)), w=Math.max(1,xb-xa);
+    const r=Math.min(4,w/2), pos=d.value>=0;
+    // square at baseline, 4px rounded data-end
+    const path = pos
+      ? `M${xa},${by}H${xb-r}Q${xb},${by} ${xb},${by+r}V${by+bh-r}Q${xb},${by+bh} ${xb-r},${by+bh}H${xa}Z`
+      : `M${xb},${by}H${xa+r}Q${xa},${by} ${xa},${by+r}V${by+bh-r}Q${xa},${by+bh} ${xa+r},${by+bh}H${xb}Z`;
+    const g=el("g",{},svg);
+    el("rect",{x:0,y,width:W,height:rowH,fill:"transparent"},g);
+    el("path",{d:path,fill:d.hi?"var(--series-2)":"var(--series-1)"},g);
+    const lab=el("text",{x:m.l-8,y:y+rowH/2+4,"text-anchor":"end",class:"lbl"},g); lab.textContent=d.label.length>33? d.label.slice(0,32)+"…" : d.label;
+    const val=el("text",{x:pos?xb+5:xa-5,y:y+rowH/2+4,"text-anchor":pos?"start":"end"},g); val.textContent=compact(d.value,unit);
+    g.addEventListener("mousemove",ev=>{ tip.innerHTML=`<b>${esc(d.label)}</b><br>${full(d.value,unit,dec)}`; tip.style.opacity=1;
+      const bx=box.getBoundingClientRect(); tip.style.left=(ev.clientX-bx.left+12)+"px"; tip.style.top=(ev.clientY-bx.top-10)+"px"; });
+    g.addEventListener("mouseleave",()=>tip.style.opacity=0);
+  });
+}
+
+/* ---------- helpers on CBS raw rows ---------- */
+function per(k){ // "2025JJ00" | "2025MM03" | "2025KW02"
+  const y=+k.slice(0,4), t=k.slice(4,6), n=+k.slice(6,8);
+  if(t==="JJ") return {x:y,type:"Y"}; if(t==="MM") return {x:y+(n-0.5)/12,type:"M"}; if(t==="KW") return {x:y+(n-0.5)/4,type:"Q"};
+  return {x:y,type:"?"};
+}
+const timeDim = D => Object.keys(D.dimLabels).find(k=>/^(Periods?|Perioden)$/.test(k));
+const geoDim  = D => Object.keys(D.dimLabels).find(k=>/^(Regions?|RegioS|WijkenEnBuurten|AlleRegioIndelingen)$/.test(k));
+const label = (D,dim,key) => (D.dimLabels[dim]||{})[key] ?? key;
+function seriesOf(D, field, type, filt=()=>true){
+  const td=timeDim(D);
+  return D.raw.filter(r=>filt(r) && per(r[td]).type===type && r[field]!=null)
+    .map(r=>[per(r[td]).x, r[field], label(D,td,r[td])]).sort((a,b)=>a[0]-b[0]);
+}
+function latestKey(D, field, type, filt=()=>true){
+  const td=timeDim(D); let best=null;
+  D.raw.forEach(r=>{ if(filt(r)&&r[field]!=null&&per(r[td]).type===type&&(!best||r[td]>best)) best=r[td]; });
+  return best;
+}
+const fieldLike = (D,re) => Object.keys(D.raw[0]||{}).find(k=>re.test(k));
+function euroPts(E,g){ const i=E.geos.indexOf(g)+1;
+  return E.rows.map(r=>{ const [y,q]=String(r[0]).split(" Q"); return [ q? +y+(+q-0.5)/4 : +y, r[i], r[0] ]; }).filter(p=>p[1]!=null); }
+const cleanRegion = s => String(s).replace(/\s*\((PV|province|CR|COROP|LD|region|municipality|gemeente)\)\s*$/i,"").trim();
+
+/* ---------- chart definitions per dataset (≤3 each, the essentials only) ---------- */
+const CHARTS = {
+  "86098ENG": (D,h)=>{
+    lineChart(h,{title:"New homes completed vs. demolished",sub:"Netherlands, dwellings per year",yUnit:"",yTitle:"Dwellings",zero:true,
+      series:[{name:"Completed",pts:seriesOf(D,"NewConstructionTotal_6","Y")},{name:"Demolished",pts:seriesOf(D,"Demolition_15","Y")}]});
+    lineChart(h,{title:"The pipeline: permits, starts, completions",sub:"Netherlands, dwellings per year",yTitle:"Dwellings",zero:true,
+      series:[{name:"Permits",pts:seriesOf(D,"BuildingPermitsNewConstruction_2","Y")},{name:"Started",pts:seriesOf(D,"ConstructionStarted_3","Y")},{name:"Completed",pts:seriesOf(D,"NewConstructionTotal_6","Y")}]});
+    lineChart(h,{title:"Net growth of the housing stock",sub:"Netherlands, stock balance per year (all additions minus all removals)",yTitle:"Dwellings",zero:true,
+      series:[{name:"Net growth",pts:seriesOf(D,"StockBalance_21","Y")}]});
+  },
+  "37105ENG": (D,h)=>{
+    const gd=geoDim(D), tot=fieldLike(D,/^TotalSurface/), bu=fieldLike(D,/^BuiltUpAreaTotal/), res=fieldLike(D,/^Residential/), agr=fieldLike(D,/^Agricultur/i);
+    const nl=Object.keys(D.dimLabels[gd]).find(k=>/^NL/.test(k));
+    const share=(f)=>seriesOf(D,f,"Y",r=>r[gd]===nl).map(p=>{ const row=D.raw.find(r=>r[gd]===nl&&per(r[timeDim(D)]).x===p[0]); return [p[0], row&&row[tot]? +(p[1]/row[tot]*100).toFixed(2):null, p[2]]; });
+    lineChart(h,{title:"How much of the country is built on",sub:"Netherlands, % of total surface (land + water)",yUnit:"%",yTitle:"% of total surface",zero:true,
+      series:[{name:"Built-up land",pts:share(bu)},{name:"Of which residential",short:"Residential",pts:share(res)}]});
+    if(agr) lineChart(h,{title:"Farmland, for scale",sub:"Netherlands, % of total surface",yUnit:"%",yTitle:"% of total surface",zero:true,series:[{name:"Agricultural land",pts:share(agr)}]});
+    const lk=latestKey(D,bu,"Y",r=>/^PV/.test(r[gd]));
+    barChart(h,{title:`Built-up share by province, ${label(D,timeDim(D),lk)}`,sub:"% of each province's total surface",unit:"%",xTitle:"% built up",
+      items:D.raw.filter(r=>/^PV/.test(r[gd])&&r[timeDim(D)]===lk&&r[bu]!=null&&r[tot]).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r[bu]/r[tot]*100})).sort((a,b)=>b.value-a.value)});
+  },
+  "86211NED": (D,h)=>{
+    const gd=geoDim(D), nl=D.raw.find(r=>/^NL/.test(r[gd]));
+    if(nl){ const L=nl.TotaalLand_5, pct=v=>v/L*100;
+      barChart(h,{title:"What Dutch land is used for, 2022",sub:"% of total land area (excl. water). Residential land highlighted.",unit:"%",xTitle:"% of land area",
+        items:[["Agricultural land","TotaalAgrarischTerrein_33"],["Natural terrain","TotaalNatuurlijkTerrein_38"],["Residential land","Woonterrein_15"],["Recreational land","TotaalRecreatiefTerrein_27"],
+               ["Traffic land","TotaalVerkeersterrein_9"],["Business parks","Bedrijfsterrein_19"],["Semi-built-up land","TotaalSemiBebouwdTerrein_20"],["Building sites","Bouwterrein_24"]]
+          .map(([l,k])=>({label:l,value:pct(nl[k]),hi:k==="Woonterrein_15"})).sort((a,b)=>b.value-a.value)}); }
+    barChart(h,{title:"Residential land by province, 2022",sub:"% of each province's land area used for housing",unit:"%",xTitle:"% of land area",
+      items:D.raw.filter(r=>/^PV/.test(r[gd])&&r.TotaalLand_5).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r.Woonterrein_15/r.TotaalLand_5*100})).sort((a,b)=>b.value-a.value)});
+  },
+  "86165NED": (D,h)=>{
+    const gd="WijkenEnBuurten", nm=r=>label(D,gd,r[gd]);
+    const gap=D.raw.filter(r=>r.HuishoudensTotaal_29!=null&&r.Woningvoorraad_35!=null).map(r=>({label:nm(r),value:r.HuishoudensTotaal_29-r.Woningvoorraad_35})).sort((a,b)=>b.value-a.value).slice(0,12);
+    barChart(h,{title:"More households than homes",sub:"Households minus dwellings, top 12 municipalities, 2025. A rough indicator: shared and student housing count too.",xTitle:"Households − dwellings",dec:0,items:gap});
+    barChart(h,{title:"Highest average WOZ value",sub:"Average WOZ (property tax) value of homes, top 12 municipalities, 2025",unit:"€",xTitle:"Average WOZ value (€)",dec:0,
+      items:D.raw.filter(r=>r.GemiddeldeWOZWaardeVanWoningen_39!=null).map(r=>({label:nm(r),value:r.GemiddeldeWOZWaardeVanWoningen_39*1000})).sort((a,b)=>b.value-a.value).slice(0,12)});
+    barChart(h,{title:"Where housing corporations own the most",sub:"% of homes owned by a housing corporation, top 12 municipalities, 2025",unit:"%",xTitle:"% of homes",dec:0,
+      items:D.raw.filter(r=>r.InBezitWoningcorporatie_49!=null).map(r=>({label:nm(r),value:r.InBezitWoningcorporatie_49})).sort((a,b)=>b.value-a.value).slice(0,12)});
+  },
+  "85773ENG": (D,h)=>{
+    lineChart(h,{title:"House price index, monthly",sub:"Existing owner-occupied homes, Netherlands (2020 = 100)",yTitle:"Index, 2020 = 100",ref:100,
+      series:[{name:"Price index",pts:seriesOf(D,"PriceIndexSellingPrices_1","M")}]});
+    lineChart(h,{title:"Average purchase price",sub:"Existing owner-occupied homes, Netherlands, per year",yUnit:"€",yTitle:"Average price (€)",zero:true,
+      series:[{name:"Average price",pts:seriesOf(D,"AveragePurchasePrice_7","Y")}]});
+    lineChart(h,{title:"Homes sold per year",sub:"Existing owner-occupied homes, Netherlands",yTitle:"Homes sold",zero:true,
+      series:[{name:"Homes sold",pts:seriesOf(D,"SoldHomes_4","Y")}]});
+  },
+  "85822ENG": (D,h)=>{
+    const dd="TypeOfDwelling", keys=Object.keys(D.dimLabels[dd]||{});
+    lineChart(h,{title:"Price index: new-build vs. existing",sub:"Netherlands, quarterly (2020 = 100)",yTitle:"Index, 2020 = 100",ref:100,
+      series:keys.map(k=>({name:label(D,dd,k),pts:seriesOf(D,"PriceIndex_1","Q",r=>r[dd]===k)}))});
+    lineChart(h,{title:"Average purchase price: new-build vs. existing",sub:"Netherlands, quarterly",yUnit:"€",yTitle:"Average price (€)",
+      series:keys.map(k=>({name:label(D,dd,k),pts:seriesOf(D,"AveragePurchasePrice_7","Q",r=>r[dd]===k)}))});
+  },
+  "83625ENG": (D,h)=>{
+    const gd=geoDim(D), td=timeDim(D), f="AveragePurchasePrice_1";
+    lineChart(h,{title:"Average purchase price, 1995–today",sub:"Existing owner-occupied homes, Netherlands, per year",yUnit:"€",yTitle:"Average price (€)",zero:true,
+      series:[{name:"Netherlands",pts:seriesOf(D,f,"Y",r=>/^NL/.test(r[gd]))}]});
+    const lk=latestKey(D,f,"Y",r=>/^PV/.test(r[gd]));
+    barChart(h,{title:`Average price by province, ${label(D,td,lk)}`,sub:"Existing owner-occupied homes",unit:"€",xTitle:"Average price (€)",dec:0,
+      items:D.raw.filter(r=>/^PV/.test(r[gd])&&r[td]===lk).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r[f]})).sort((a,b)=>b.value-a.value)});
+    const lg=latestKey(D,f,"Y",r=>/^GM/.test(r[gd]));
+    barChart(h,{title:`Most expensive municipalities, ${label(D,td,lg)}`,sub:"Average purchase price, top 12",unit:"€",xTitle:"Average price (€)",dec:0,
+      items:D.raw.filter(r=>/^GM/.test(r[gd])&&r[td]===lg&&r[f]!=null).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r[f]})).sort((a,b)=>b.value-a.value).slice(0,12)});
+  },
+  "85792ENG": (D,h)=>{
+    const gd=geoDim(D), td=timeDim(D), f="PriceIndexPurchasePrices_1", yoy=fieldLike(D,/^ChangesComparedToOneYearEarlier/);
+    const pick=["NL01","GM0363","GM0599","GM0518","GM0344"].filter(k=>D.dimLabels[gd][k]);
+    lineChart(h,{title:"Price index: the four largest cities vs. the Netherlands",sub:"Existing owner-occupied homes, quarterly (2020 = 100)",yTitle:"Index, 2020 = 100",ref:100,
+      series:pick.map(k=>({name:cleanRegion(label(D,gd,k)),pts:seriesOf(D,f,"Q",r=>r[gd]===k).filter(p=>p[0]>=2010)}))});
+    const lk=latestKey(D,yoy,"Q");
+    barChart(h,{title:`Price change vs. a year earlier, ${label(D,td,lk)}`,sub:"By region, % change in the price index. Netherlands highlighted.",unit:"%",xTitle:"% change year-on-year",
+      items:D.raw.filter(r=>r[td]===lk&&r[yoy]!=null).map(r=>({label:cleanRegion(label(D,gd,r[gd]))+(/^GM/.test(r[gd])?" (city)":""),value:r[yoy],hi:/^NL/.test(r[gd])})).sort((a,b)=>b.value-a.value)});
+  },
+  "83131ENG": (D,h)=>{
+    lineChart(h,{title:"Consumer price index",sub:"All items, Netherlands, yearly (2015 = 100)",yTitle:"Index, 2015 = 100",ref:100,series:[{name:"CPI",pts:seriesOf(D,"CPI_1","Y")}]});
+    lineChart(h,{title:"Inflation",sub:"Year-on-year change in the CPI, Netherlands",yUnit:"%",yTitle:"% change",zero:true,series:[{name:"Inflation",pts:seriesOf(D,"YearOnYearChangeCPI_5","Y")}]});
+  },
+  "83932NED": (D,h)=>{
+    lineChart(h,{title:"Disposable household income: average vs. median",sub:"All private households, Netherlands, per year (× €1,000)",yUnit:"",yTitle:"× €1,000 per year",zero:true,
+      series:[{name:"Average",pts:seriesOf(D,"GemiddeldInkomen_4","Y")},{name:"Median",pts:seriesOf(D,"MediaanInkomen_5","Y")}]});
+  },
+  "86380NED": (D,h)=>{
+    const gd=geoDim(D), td=timeDim(D), f="MediaanBesteedbaarInkomen_6";
+    lineChart(h,{title:"Median disposable household income",sub:"Netherlands, per year (× €1,000)",yTitle:"× €1,000 per year",zero:true,
+      series:[{name:"Median income",pts:seriesOf(D,f,"Y",r=>/^NL/.test(r[gd]))}]});
+    const lk=latestKey(D,f,"Y",r=>/^PV/.test(r[gd]));
+    barChart(h,{title:`Median disposable income by province, ${label(D,td,lk)}`,sub:"Private households incl. students (× €1,000)",xTitle:"× €1,000 per year",
+      items:D.raw.filter(r=>/^PV/.test(r[gd])&&r[td]===lk&&r[f]!=null).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r[f]})).sort((a,b)=>b.value-a.value)});
+    const lg=latestKey(D,f,"Y",r=>/^GM/.test(r[gd]));
+    barChart(h,{title:`Lowest median income, municipalities, ${label(D,td,lg)}`,sub:"Bottom 12. These are the places where a home costs the most years of income.",xTitle:"× €1,000 per year",
+      items:D.raw.filter(r=>/^GM/.test(r[gd])&&r[td]===lg&&r[f]!=null).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r[f]})).sort((a,b)=>a.value-b.value).slice(0,12)});
+  },
+  "EUROSTAT_HPI": (D,h)=>{
+    const E=D.euro, idx=g=>E.geos.indexOf(g)+1, pts=g=>euroPts(E,g);
+    lineChart(h,{title:"House prices: the Netherlands vs. Europe",sub:"House price index, all purchases, quarterly (2015 = 100)",yTitle:"Index, 2015 = 100",ref:100,
+      series:[...E.geos.filter(g=>g!=="NL"&&g!=="EU27_2020").map(g=>({name:E.labels[g],pts:pts(g),context:true})),
+              {name:"Netherlands",pts:pts("NL")},{name:"EU-27",pts:pts("EU27_2020")}]});
+    const last=E.rows.length-1;
+    barChart(h,{title:`Price growth since 2015, ${E.rows[last][0]}`,sub:"Index points above 2015 = 100. Netherlands highlighted.",xTitle:"Index − 100",
+      items:E.geos.map(g=>{ let i=last; while(i>0&&E.rows[i][idx(g)]==null) i--; return {label:E.labels[g],value:E.rows[i][idx(g)]-100,hi:g==="NL"}; }).sort((a,b)=>b.value-a.value)});
+  },
+
+  /* ---------- new datasets ---------- */
+  "82235NED": (D,h)=>{
+    lineChart(h,{title:"A century of housing stock",sub:"Netherlands, dwellings at the end of each year, 1921–today",yTitle:"Dwellings",zero:true,
+      series:[{name:"Housing stock",pts:seriesOf(D,"EindstandVoorraad_9","Y").map(p=>[p[0],p[1]*1000,p[2]])}]});
+    lineChart(h,{title:"Building and demolition since 1921",sub:"Netherlands, dwellings per year",yTitle:"Dwellings per year",zero:true,
+      series:[{name:"New construction",short:"Built",pts:seriesOf(D,"Nieuwbouw_2","Y")},{name:"Demolition",pts:seriesOf(D,"Sloop_6","Y")}]});
+  },
+  "80334ENG": (D,h)=>{
+    const f=fieldLike(D,/^Indices_1/), yoy=fieldLike(D,/^ChangesComparedToOneYearEarlier_2/);
+    lineChart(h,{title:"What it costs to build a home, since 1914",sub:"Output price index of new dwellings incl. VAT (2000 = 100), yearly",yTitle:"Index, 2000 = 100",zero:true,ref:100,
+      series:[{name:"Building costs",pts:seriesOf(D,f,"Y")}]});
+    lineChart(h,{title:"Building costs: change per year, since 1990",sub:"% change vs. one year earlier (incl. VAT)",yUnit:"%",yTitle:"% change",zero:true,
+      series:[{name:"Change",pts:seriesOf(D,yoy,"Y").filter(p=>p[0]>=1990)}]});
+  },
+  "85728ENG": (D,h)=>{
+    const dd="CostComponents", keys=Object.keys(D.dimLabels[dd]||{});
+    lineChart(h,{title:"Building costs: wages vs. materials",sub:"Input price index of new dwellings, monthly (2021 = 100)",yTitle:"Index, 2021 = 100",ref:100,
+      series:keys.map(k=>({name:label(D,dd,k),short:label(D,dd,k).split(" ")[0],pts:seriesOf(D,"InputPriceIndices_1","M",r=>r[dd]===k)}))});
+  },
+  "86084NED": (D,h)=>{
+    const wk="Woningkenmerken", get=(k,f)=>seriesOf(D,f,"Y",r=>r[wk]===k), tot=get("T001258","Nieuwbouw_1");
+    const share=(keys,name,short)=>({name,short,pts:tot.map(p=>{ const v=keys.reduce((s,k)=>{const q=get(k,"Nieuwbouw_1").find(x=>x[0]===p[0]); return s+(q?q[1]:0);},0); return [p[0], p[1]? +(v/p[1]*100).toFixed(1):null, p[2]]; })});
+    lineChart(h,{title:"Are new homes getting smaller?",sub:"Share of newly built homes by floor area, Netherlands",yUnit:"%",yTitle:"% of new homes",zero:true,
+      series:[share(["A050300"],"Under 50 m²","<50 m²"),share(["A025408"],"50–75 m²"),share(["A025409"],"75–100 m²"),share(["A025410"],"100–150 m²"),share(["A025411","A050301"],"150 m² or more","150+ m²")]});
+    lineChart(h,{title:"Apartments' share of new homes",sub:"Share of newly built homes that are apartments (multi-family), Netherlands",yUnit:"%",yTitle:"% of new homes",zero:true,
+      series:[share(["ZW10340"],"Apartments")]});
+    lineChart(h,{title:"New construction vs. conversions",sub:"Homes added per year, Netherlands. Conversions = e.g. offices or shops turned into homes",yTitle:"Homes per year",zero:true,
+      series:[{name:"New construction",short:"New",pts:tot},{name:"Conversions",pts:get("T001258","Woningtransformatie_2")}]});
+  },
+  "86030NED": (D,h)=>{
+    lineChart(h,{title:"Households to 2070: growth comes from people living alone",sub:"CBS household forecast, Netherlands",yTitle:"Households",zero:true,
+      series:[{name:"All households",short:"All",pts:seriesOf(D,"TotaalParticuliereHuishoudens_9","Y")},{name:"Single-person",short:"Single",pts:seriesOf(D,"Eenpersoonshuishouden_10","Y")},{name:"Couples",pts:seriesOf(D,"Paar_12","Y")}]});
+    lineChart(h,{title:"Average household size",sub:"Persons per private household, forecast",yTitle:"Persons",
+      series:[{name:"Household size",pts:seriesOf(D,"GemiddeldeHuishoudensgrootte_22","Y")}]});
+  },
+  "86286NED": (D,h)=>{
+    const gd=geoDim(D), td=timeDim(D), st="StatusVanBewoning";
+    lineChart(h,{title:"Vacant homes in the Netherlands",sub:"Homes with nobody registered and no other use found",yTitle:"Dwellings",zero:true,
+      series:[{name:"Vacant homes",pts:seriesOf(D,"TotaleWoningvoorraad_1","Y",r=>/^NL/.test(r[gd])&&r[st]==="A059383")}]});
+    const lk=latestKey(D,"TotaleWoningvoorraad_1","Y",r=>/^GM/.test(r[gd])&&r[st]==="A059383");
+    const tot={}; D.raw.forEach(r=>{ if(r[td]===lk&&r[st]==="T001742") tot[r[gd]]=r.TotaleWoningvoorraad_1; });
+    barChart(h,{title:`Highest vacancy rates, municipalities, ${label(D,td,lk)}`,sub:"Vacant homes as % of all homes, top 12. Mostly short-term vacancy between occupants.",unit:"%",xTitle:"% of homes vacant",
+      items:D.raw.filter(r=>/^GM/.test(r[gd])&&r[td]===lk&&r[st]==="A059383"&&tot[r[gd]]>=1000).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r.TotaleWoningvoorraad_1/tot[r[gd]]*100})).sort((a,b)=>b.value-a.value).slice(0,12)});
+  },
+  "85616NED": (D,h)=>{
+    const pk="Persoonskenmerken", td=timeDim(D);
+    lineChart(h,{title:"Homeless people aged 18–65",sub:"CBS estimate on 1 January (registered + unregistered)",yTitle:"People",zero:true,
+      series:[{name:"Homeless",pts:seriesOf(D,"DaklozeMensen_1","Y",r=>r[pk]==="T009002").map(p=>[p[0],p[1]*1000,p[2]])}]});
+    const lk=latestKey(D,"DaklozeMensen_1","Y");
+    barChart(h,{title:`Who is homeless, ${label(D,td,lk)}`,sub:"Number of homeless people per group. Groups overlap (sex, age, origin, city)",xTitle:"People",dec:0,
+      items:D.raw.filter(r=>r[td]===lk&&r[pk]!=="T009002"&&r.DaklozeMensen_1!=null).map(r=>({label:label(D,pk,r[pk]).replace(/^(Sex|Age|Origin|Country of origin): /,""),value:r.DaklozeMensen_1*1000}))});
+  },
+  "ECB_MORTGAGE": (D,h)=>{
+    const E=D.ecb;
+    lineChart(h,{title:"Mortgage rates: the Netherlands vs. the euro area",sub:"Interest rate on new bank loans for house purchase, % per year, monthly",yUnit:"%",yTitle:"% per year",zero:true,
+      series:E.names.map(n=>({name:n,pts:E.pts[n]}))});
+  },
+  "70675ENG": (D,h)=>{
+    lineChart(h,{title:"Average rent increase since 1959",sub:"Yearly rent increase on 1 July, all rented dwellings",yUnit:"%",yTitle:"% increase",zero:true,
+      series:[{name:"Rent increase",pts:seriesOf(D,"RentIncrease_1","Y")}]});
+  },
+  "83163ENG": (D,h)=>{
+    const dd="TypeOfRental", f=fieldLike(D,/^RentIncreaseIncludingHarmonisation/);
+    const pick=[["A049498","Social landlords (regulated)","Social"],["A053178","Mid-tier rental","Mid-tier"],["A048269","Liberalised (free sector)","Free"],["T001549","All rentals","All"]].filter(([k])=>D.dimLabels[dd][k]);
+    lineChart(h,{title:"Rent increase by type of rental",sub:"Yearly rent increase incl. harmonisation (new tenants)",yUnit:"%",yTitle:"% increase",zero:true,
+      series:pick.map(([k,n,s])=>({name:n,short:s,pts:seriesOf(D,f,"Y",r=>r[dd]===k)}))});
+  },
+  "83162ENG": (D,h)=>{
+    const gd=geoDim(D), td=timeDim(D), f=fieldLike(D,/^RentIncreaseIncludingHarmonisation/), lk=latestKey(D,f,"Y");
+    barChart(h,{title:`Rent increase by region, ${label(D,td,lk)}`,sub:"Incl. harmonisation. Netherlands highlighted.",unit:"%",xTitle:"% increase",
+      items:D.raw.filter(r=>r[td]===lk&&r[f]!=null).map(r=>({label:cleanRegion(label(D,gd,r[gd]))+(/^GM/.test(r[gd])?" (city)":""),value:r[f],hi:/^NL/.test(r[gd])})).sort((a,b)=>b.value-a.value)});
+  },
+  "85949NED": (D,h)=>{
+    const eh="EigenaarHuurder", hh="Huishoudenskenmerken", td=timeDim(D), all=r=>r[hh]==="T001139";
+    lineChart(h,{title:"Housing cost burden: owners vs. renters",sub:"Median share of disposable income spent on housing, Netherlands",yUnit:"%",yTitle:"% of income",zero:true,
+      series:[["A047048","Private renters","Private"],["A047047","Corporation renters","Corporation"],["A025403","Owners","Owners"]].map(([k,n,s])=>({name:n,short:s,pts:seriesOf(D,"Woonquote_9","Y",r=>r[eh]===k&&all(r))}))});
+    const lk=latestKey(D,"Woonquote_9","Y",r=>r[eh]==="A025404");
+    barChart(h,{title:`Renters: who pays the most, ${label(D,td,lk)}`,sub:"Median housing cost burden of renters by household type, income group and years in the home",unit:"%",xTitle:"% of income",
+      items:D.raw.filter(r=>r[eh]==="A025404"&&r[td]===lk&&!all(r)&&r.Woonquote_9!=null).map(r=>({label:label(D,hh,r[hh]),value:r.Woonquote_9})).sort((a,b)=>b.value-a.value).slice(0,12)});
+  },
+  "85950NED": (D,h)=>{
+    const eh="EigenaarHuurder", gd=geoDim(D), td=timeDim(D), lk=latestKey(D,"Woonquote_9","Y",r=>/^GM/.test(r[gd])&&r[eh]==="A025404");
+    barChart(h,{title:`Where renters spend the largest share of income, ${label(D,td,lk)}`,sub:"Median housing cost burden of renters, top 12 municipalities",unit:"%",xTitle:"% of income",
+      items:D.raw.filter(r=>/^GM/.test(r[gd])&&r[td]===lk&&r[eh]==="A025404"&&r.Woonquote_9!=null).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r.Woonquote_9})).sort((a,b)=>b.value-a.value).slice(0,12)});
+    barChart(h,{title:`Where owners spend the largest share of income, ${label(D,td,lk)}`,sub:"Median housing cost burden of owners, top 12 municipalities",unit:"%",xTitle:"% of income",
+      items:D.raw.filter(r=>/^GM/.test(r[gd])&&r[td]===lk&&r[eh]==="A025403"&&r.Woonquote_9!=null).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r.Woonquote_9})).sort((a,b)=>b.value-a.value).slice(0,12)});
+  },
+  "EUROSTAT_OVERBURDEN": (D,h)=>{
+    const E=D.euro, idx=g=>E.geos.indexOf(g)+1;
+    lineChart(h,{title:"Housing cost overburden: the Netherlands vs. Europe",sub:"% of people in households spending 40%+ of income on housing",yUnit:"%",yTitle:"% of population",zero:true,
+      series:[...E.geos.filter(g=>g!=="NL"&&g!=="EU27_2020").map(g=>({name:E.labels[g],pts:euroPts(E,g),context:true})),{name:"Netherlands",pts:euroPts(E,"NL")},{name:"EU-27",pts:euroPts(E,"EU27_2020")}]});
+    const last=E.rows.length-1;
+    barChart(h,{title:`Overburden rate, ${E.rows[last][0]}`,sub:"Netherlands highlighted",unit:"%",xTitle:"% of population",
+      items:E.geos.map(g=>{ let i=last; while(i>0&&E.rows[i][idx(g)]==null) i--; return {label:E.labels[g],value:E.rows[i][idx(g)],hi:g==="NL"}; }).sort((a,b)=>b.value-a.value)});
+  },
+  "86260NED": (D,h)=>{
+    const wt="Woningtype", gd=geoDim(D)||"Regiokenmerken", td=timeDim(D);
+    const reg = D.dimLabels.Regiokenmerken ? "Regiokenmerken" : gd;
+    lineChart(h,{title:"How long it takes to build a home",sub:"Median months from permit to completion, Netherlands, quarterly",yTitle:"Months",zero:true,
+      series:[["ZW10290","Single-family homes","Single-family"],["ZW10340","Apartments","Apartments"]].map(([k,n,s])=>({name:n,short:s,pts:seriesOf(D,"MediaanDoorlooptijdMaanden_4","Q",r=>r[wt]===k&&/^NL/.test(r[reg]))}))});
+    const lk=latestKey(D,"MediaanDoorlooptijdMaanden_4","Q",r=>/^PV/.test(r[reg]));
+    barChart(h,{title:`Median lead time by province, ${label(D,td,lk)}`,sub:"All new homes, months from permit to completion",xTitle:"Months",
+      items:D.raw.filter(r=>/^PV/.test(r[reg])&&r[td]===lk&&r[wt]==="T001100"&&r.MediaanDoorlooptijdMaanden_4!=null).map(r=>({label:cleanRegion(label(D,reg,r[reg])),value:r.MediaanDoorlooptijdMaanden_4})).sort((a,b)=>b.value-a.value)});
+  },
+  "82900NED": (D,h)=>{
+    const gd=geoDim(D), td=timeDim(D), nl=r=>/^NL/.test(r[gd]);
+    lineChart(h,{title:"Who owns the homes",sub:"Netherlands, number of dwellings by owner, per year",yTitle:"Dwellings",zero:true,
+      series:[{name:"Owner-occupied",short:"Owners",pts:seriesOf(D,"Koopwoningen_2","Y",nl)},{name:"Housing corporation",short:"Corporation",pts:seriesOf(D,"EigendomWoningcorporatie_4","Y",nl)},{name:"Other landlords",short:"Landlords",pts:seriesOf(D,"EigendomOverigeVerhuurders_5","Y",nl)}]});
+    const lk=latestKey(D,"EigendomWoningcorporatie_4","Y",r=>/^PV/.test(r[gd]));
+    barChart(h,{title:`Corporation-owned share by province, ${label(D,td,lk)}`,sub:"% of all dwellings owned by a housing corporation",unit:"%",xTitle:"% of dwellings",
+      items:D.raw.filter(r=>/^PV/.test(r[gd])&&r[td]===lk&&r.TotaleWoningvoorraad_1).map(r=>({label:cleanRegion(label(D,gd,r[gd])),value:r.EigendomWoningcorporatie_4/r.TotaleWoningvoorraad_1*100})).sort((a,b)=>b.value-a.value)});
+  }
+};
+
+renderNav();
+{ const h=(location.hash||"").slice(1); show(/^s[1-6]$/.test(h)? h : "s1"); }
+</script>
+</body>
+</html>

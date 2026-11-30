@@ -1,0 +1,9 @@
+node_modules
+dist
+
+# macOS metadata (external drive)
+._*
+.DS_Store
+
+# local env
+.env*

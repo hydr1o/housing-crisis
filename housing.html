@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ran Out of Room</title>
+    <meta name="description" content="Mock editorial feature on the Dutch housing crisis, with illustrative data." />
+    <link rel="stylesheet" href="/src/housing/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    />
+  </head>
+  <body>
+    <div class="folio">
+      <span>The Housing Issue</span>
+      <span>Winter 2026</span>
+      <span class="mock">Mock · all figures illustrative</span>
+    </div>
+
+    <header class="masthead">
+      <p class="kicker">The Netherlands</p>
+      <h1>The Country That Ran Out of Room</h1>
+      <p class="dek">
+        For a generation, the Dutch added people faster than they added homes. Prices did the rest.
+      </p>
+      <p class="byline">By <strong>Author Name</strong> and <strong>Graphics Editor</strong> · Nov. 22, 2026</p>
+    </header>
+
+    <main>
+      <!-- 1. prices vs incomes -->
+      <section class="spread">
+        <div class="text">
+          <p class="dropcap">
+            Twenty years ago, a nurse and a teacher in Utrecht could buy a terraced house with a little over five
+            years of their combined income. Today the same house costs closer to ten.
+            <span class="ref" data-ref="prices">House prices have more than quadrupled since 1995</span>;
+            <span class="ref" data-ref="incomes">incomes have grown by about three-quarters</span>.
+          </p>
+          <p>
+            The climb was not a straight line. After the financial crisis,
+            <span class="ref" data-ref="crisis">prices fell for five straight years</span>, and for a while it looked as
+            if the market had found its floor. Then mortgage rates sank to almost nothing, and buyers who could borrow
+            more simply did. By <span class="ref" data-ref="peak">the summer of 2022</span>, the average Dutch home was
+            selling well above its asking price.
+          </p>
+          <p>
+            What remains is <span class="ref" data-ref="gap">a gap that wages cannot close</span>: not in a decade, and
+            perhaps not in a generation. A modest rise in pay does little when the thing you are saving for runs away
+            from you at four times the speed.
+          </p>
+          <p>
+            Economists argue about the causes in the usual order: cheap credit, generous tax breaks for owners, a
+            growing and ageing population living in smaller households. On one point they agree. The country did not
+            build enough.
+          </p>
+        </div>
+        <figure class="figure">
+          <figcaption>
+            <p class="fig-title">Prices left incomes behind</p>
+            <p class="fig-sub">Average house price and median household income, indexed to 1995 = 100</p>
+          </figcaption>
+          <div class="legend" aria-hidden="true">
+            <span><i class="key-line bg-price"></i>House prices</span>
+            <span><i class="key-line bg-income"></i>Incomes</span>
+          </div>
+          <div class="chart" id="chart-affordability"></div>
+          <p class="fig-source">Source: invented data for layout purposes</p>
+        </figure>
+      </section>
+
+      <!-- interlude -->
+      <section class="interlude" aria-label="Key figure">
+        <div>
+          <span class="stat-value">401,000</span>
+          <p class="stat-label">homes the country is short, by one (invented) estimate: roughly one for every 20 households.</p>
+        </div>
+        <div>
+          <blockquote>
+            “We built as if the population would stop growing. It never did.”
+            <cite>A housing economist (placeholder quote)</cite>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- 2. completions -->
+      <section class="spread spread--flip">
+        <div class="text">
+          <span class="section-no">Part one</span>
+          <h2>Building, but never enough</h2>
+          <p>
+            The government’s answer has been a number:
+            <span class="ref" data-ref="target">100,000 new homes a year</span>. It has not been reached once.
+          </p>
+          <p>
+            Completions bottomed out <span class="ref" data-ref="low2014">in 2014, at about 45,000</span>, when builders
+            were still recovering from the crash. Even the strongest year in this series,
+            <span class="ref" data-ref="y2024">2024</span>, fell nearly a fifth short of the goal.
+          </p>
+          <p>
+            Developers cite the familiar obstacles: scarce land, nitrogen rules that froze permits, rising
+            construction costs and too few workers. Each delay compounds the last, and
+            <span class="ref" data-ref="recent">every year since the target was set</span> has added to the backlog
+            rather than eating into it.
+          </p>
+        </div>
+        <figure class="figure">
+          <figcaption>
+            <p class="fig-title">The target keeps moving away</p>
+            <p class="fig-sub">New homes completed each year, in thousands</p>
+          </figcaption>
+          <div class="legend" aria-hidden="true">
+            <span><i class="key-block bg-muted"></i>Before the target</span>
+            <span><i class="key-block bg-income"></i>Since the target (2022)</span>
+            <span><i class="key-line bg-price"></i>Target</span>
+          </div>
+          <div class="chart" id="chart-completions"></div>
+          <p class="fig-source">Source: invented data for layout purposes</p>
+        </figure>
+      </section>
+
+      <!-- 3. map -->
+      <section class="spread">
+        <div class="text">
+          <span class="section-no">Part two</span>
+          <h2>A crisis with a postcode</h2>
+          <p>
+            The squeeze is tightest where the jobs are. In <span class="ref" data-ref="randstad">the Randstad</span>, the
+            ring of cities from Amsterdam to Rotterdam, an average home now costs between eight and twelve years of a
+            typical household’s income.
+          </p>
+          <p>
+            <span class="ref" data-ref="amsterdam">Amsterdam</span> is the extreme, at almost twelve.
+            <span class="ref" data-ref="utrecht">Utrecht</span> and <span class="ref" data-ref="haarlem">Haarlem</span>
+            are not far behind. Even <span class="ref" data-ref="almere">Almere</span>, built on reclaimed land in the
+            1970s precisely to take the capital’s overflow, now asks nearly nine.
+          </p>
+          <p>
+            Further out, the numbers ease. In <span class="ref" data-ref="groningen">Groningen</span> and
+            <span class="ref" data-ref="heerlen">Heerlen</span>, a home is still within reach of a single salary, though
+            <span class="ref" data-ref="periphery">the periphery</span> is catching up as remote workers and priced-out
+            families move in.
+          </p>
+        </div>
+        <figure class="figure">
+          <figcaption>
+            <p class="fig-title">Where a home costs the most years of income</p>
+            <p class="fig-sub">Years of median household income needed to buy the average home, 2025. Circles sized by population.</p>
+          </figcaption>
+          <div class="legend" aria-hidden="true">
+            <span class="stack">
+              <span class="key-ramp"><i class="bg-r1"></i><i class="bg-r2"></i><i class="bg-r3"></i><i class="bg-r4"></i><i class="bg-r5"></i></span>
+              <span class="ramp-labels"><i>&lt;6</i><i>6</i><i>7.5</i><i>9</i><i>10.5+</i></span>
+            </span>
+            <span>years of income</span>
+          </div>
+          <div class="chart" id="chart-map"></div>
+          <p class="fig-source">Source: invented data for layout purposes · Boundaries: Eurostat country outlines (1:20M)</p>
+        </figure>
+      </section>
+
+      <!-- 4. before / after -->
+      <section class="spread spread--flip">
+        <div class="text">
+          <span class="section-no">Part three</span>
+          <h2>Everywhere, the ladder got taller</h2>
+          <p>
+            Measured in years of income, <span class="ref" data-ref="all">every city in this sample</span> is less
+            affordable than it was in 2010. The steepest climb came in <span class="ref" data-ref="almere">Almere</span>,
+            which went from one of the cheapest commuter towns in the country to one of its dearer ones.
+          </p>
+          <p>
+            Only in a few places, <span class="ref" data-ref="enschede">Enschede</span> and
+            <span class="ref" data-ref="heerlen">Heerlen</span> among them, has the rise been gentle enough that a
+            first-time buyer on a median wage might still manage on their own.
+          </p>
+          <p>
+            For everyone else, the deposit has become the wall. Parents help where they can, which means the
+            market now passes advantage down the generations more efficiently than any inheritance tax could undo.
+          </p>
+        </div>
+        <figure class="figure">
+          <figcaption>
+            <p class="fig-title">Fifteen years of slipping out of reach</p>
+            <p class="fig-sub">Years of median household income to buy the average home</p>
+          </figcaption>
+          <div class="legend" aria-hidden="true">
+            <span><i class="key-dot bg-muted"></i>2010</span>
+            <span><i class="key-dot bg-price"></i>2025</span>
+          </div>
+          <div class="chart" id="chart-ladder"></div>
+          <p class="fig-source">Source: invented data for layout purposes</p>
+        </figure>
+      </section>
+
+      <!-- 5. tenure -->
+      <section class="wide">
+        <div class="wide-head">
+          <span class="section-no">Part four</span>
+          <h2>Who gets a home</h2>
+        </div>
+        <figure class="figure">
+          <figcaption>
+            <p class="fig-title">Social housing shrinks, private renting grows</p>
+            <p class="fig-sub">Share of all homes by tenure</p>
+          </figcaption>
+          <div class="legend" aria-hidden="true">
+            <span><i class="key-block bg-income"></i>Owner-occupied</span>
+            <span><i class="key-block bg-price"></i>Social rent</span>
+            <span><i class="key-block bg-private"></i>Private rent</span>
+          </div>
+          <div class="chart" id="chart-tenure"></div>
+          <p class="fig-source">Source: invented data for layout purposes</p>
+        </figure>
+        <div class="columns">
+          <p>
+            For most of the 20th century, the Netherlands solved housing with
+            <span class="ref" data-ref="social">social rent</span>: cheap, secure homes owned by non-profit housing
+            associations, open to nurses and bus drivers as much as to the poor. Their share has been shrinking for
+            thirty years, sold off or simply never replaced.
+          </p>
+          <p>
+            <span class="ref" data-ref="owner">Owning</span> grew to fill the space, helped along by one of the most
+            generous mortgage-interest deductions in Europe. The tax break inflated prices as quickly as it made them
+            bearable.
+          </p>
+          <p>
+            Lately it is <span class="ref" data-ref="private">private renting</span> that has expanded: the most
+            expensive and least secure way to live, and increasingly the only door left open to the young.
+          </p>
+          <p>
+            The waiting list for a social home in the big cities is now measured in years, not months. Those who
+            cannot wait, and cannot buy, pay whatever the private market asks.
+          </p>
+        </div>
+      </section>
+
+      <section class="coda">
+        <p>
+          None of this is a secret in The Hague. Every recent coalition has promised more homes, faster permits and
+          fairer rents. The charts above suggest the problem is less a lack of plans than a lack of time: a shortage
+          built up over two decades will not be built away in two years.
+        </p>
+        <p class="end">
+          For now, the quickest way to find a home in the Netherlands is still the oldest one: be born to parents
+          who already own one.
+        </p>
+        <p class="note">
+          <strong>About this mock.</strong> Every number on this page is invented to test the layout and the
+          graphics; the shapes are plausible, not accurate. Replace them with real sources (for example CBS, Kadaster
+          and the housing ministry) before publication. Highlighted phrases point at the charts: hover or tab to them.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/housing/main.ts"></script>
+  </body>
+</html>

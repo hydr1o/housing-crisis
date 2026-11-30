@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where people move: the Dutch housing network, 2025</title>
+<style>
+  :root{
+    --bg:#08080c; --ink:#ecebf2; --muted:#a3a1b3; --rule:#26252f; --panel:rgba(12,12,18,.86);
+    --loss:#ff4d5e; --gain:#2fdc86;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair}
+  aside{position:fixed;top:20px;left:20px;bottom:20px;width:360px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:10px;padding:22px 22px 18px;overflow:auto;z-index:2}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.12;margin:6px 0 10px}
+  .lede{color:#cfcddb;margin:0 0 14px}
+  .lede b{color:var(--ink)}
+  .loss{color:var(--loss)} .gain{color:var(--gain)}
+  .finding{border-top:1px solid var(--rule);padding:12px 0 10px}
+  .finding h2{font-family:var(--serif);font-weight:600;font-size:17px;line-height:1.25;margin:0 0 4px}
+  .finding p{margin:0;color:#c3c1cf;font-size:13px}
+  .finding button,.seg button{font:inherit;font-size:12.5px;cursor:pointer;border-radius:6px}
+  .finding button{margin-top:8px;background:transparent;color:var(--ink);border:1px solid #4a4858;padding:4px 10px}
+  .finding button:hover{border-color:var(--ink)}
+  .finding.warn h2{color:#ffbf4d}
+  .controls{border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:10px;font-size:12.5px;color:var(--muted)}
+  .seg{display:inline-flex;border:1px solid #4a4858;border-radius:6px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:5px 10px}
+  .seg button+button{border-left:1px solid #4a4858}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .row label{min-width:72px}
+  input[type=range]{flex:1;accent-color:var(--ink)}
+  input[type=search]{flex:1;font:inherit;font-size:12.5px;background:#14141c;color:var(--ink);border:1px solid #4a4858;border-radius:6px;padding:5px 8px}
+  .chk{display:flex;gap:8px;align-items:flex-start;color:#c3c1cf}
+  .legend{position:fixed;right:20px;bottom:20px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:12px;color:#c3c1cf;z-index:2;max-width:300px}
+  .legend .bar{height:8px;border-radius:4px;margin:6px 0 4px;background:linear-gradient(90deg,var(--loss),var(--gain))}
+  .legend .ends{display:flex;justify-content:space-between;gap:12px}
+  .legend .sw{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:6px}
+  .legend .sw span{display:flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+  .tip{position:fixed;pointer-events:none;background:rgba(14,14,20,.95);border:1px solid #3a3946;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.45;z-index:3;opacity:0;transition:opacity .08s;max-width:300px}
+  .tip b{font-family:var(--serif);font-size:16px;font-weight:600}
+  .tip .k{color:var(--muted)}
+  .tip .neg{color:var(--loss)} .tip .pos{color:var(--gain)}
+  .src{border-top:1px solid var(--rule);margin-top:12px;padding-top:10px;font-size:12.5px;color:var(--muted)}
+  .status{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);z-index:1}
+  :focus-visible{outline:2px solid #8fb8ff;outline-offset:2px}
+  @media (max-width:760px){aside{top:auto;bottom:0;left:0;right:0;width:auto;height:46vh;border-radius:12px 12px 0 0}.legend{top:12px;bottom:auto;right:12px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Network of moves between Dutch municipalities in 2025"></canvas>
+<div class="status" id="status">Loading 52,000 routes…</div>
+
+<aside>
+  <div class="kicker">Housing crisis · 2025</div>
+  <h1>Where people move when they can't stay</h1>
+  <p class="lede" id="lede">Loading…</p>
+
+  <div class="finding">
+    <h2 id="f1h">The country splits into housing regions</h2>
+    <p id="f1p"></p>
+    <button data-act="regions">Colour by region</button>
+  </div>
+  <div class="finding">
+    <h2 id="f2h">Amsterdam pushes people out</h2>
+    <p id="f2p"></p>
+    <button data-act="ams">Show Amsterdam's routes</button>
+  </div>
+  <div class="finding">
+    <h2 id="f3h">But nationally it's not one-way</h2>
+    <p id="f3p"></p>
+    <button data-act="dir">Colour by direction</button>
+  </div>
+  <div class="finding warn">
+    <h2>Not every route is the housing market</h2>
+    <p id="f4p"></p>
+  </div>
+
+  <div class="controls">
+    <div class="row"><label>Layout</label><span class="seg" id="layout"><button data-v="force" aria-pressed="true">Flow network</button><button data-v="map" aria-pressed="false">Map</button></span></div>
+    <div class="row"><label>Colour</label><span class="seg" id="colour"><button data-v="dir" aria-pressed="true">Direction</button><button data-v="region" aria-pressed="false">Region</button></span></div>
+    <div class="row"><label for="min">Min. movers</label><input type="range" id="min" min="0" max="100" value="0"><span id="minv">1</span></div>
+    <div class="row"><label for="q">Find</label><input type="search" id="q" list="names" placeholder="e.g. Utrecht"><datalist id="names"></datalist></div>
+    <label class="chk"><input type="checkbox" id="rec"> Show moves out of asylum reception centres</label>
+  </div>
+  <div class="src">Source: CBS StatLine 81734NED (moves between municipalities, 2025), 83625NED (average sale price 2025), 86165NED (population). Moves to and from abroad are not included. Regions: Louvain community detection on the move counts. Hover a dot for details; click to pin.</div>
+</aside>
+
+<div class="legend" id="legend"></div>
+<div class="tip" id="tip"></div>
+
+<script>
+(async()=>{
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d"), tip=document.getElementById("tip");
+const fmt=v=>Math.round(v).toLocaleString("en-US"), eur=v=>"€"+Math.round(v/1000).toLocaleString("en-US")+"k";
+const D=await (await fetch("/moves/moves-2025.json")).json();
+document.getElementById("status").remove();
+const N=D.nodes, F=D.facts, E=[]; for(let i=0;i<D.edges.length;i+=3) E.push({a:D.edges[i],b:D.edges[i+1],n:D.edges[i+2]});
+E.sort((x,y)=>x.n-y.n);  // small first, big on top
+const REG=["#ff4f9a","#45c9ff","#ffc04d","#9d7bff","#5fe0a8","#ff8a3d","#e2e2ee","#ff6f6f"];
+const byName=Object.fromEntries(N.map((n,i)=>[n.n.toLowerCase(),i]));
+const AMS=N.findIndex(n=>n.c==="GM0363");
+
+/* ---------- story text from data ---------- */
+const pct=v=>Math.round(v*100)+"%";
+document.getElementById("lede").innerHTML=`In 2025, <b>${fmt(F.total)} people</b> moved from one Dutch municipality to another. Every arc is a route between two of the ${N.length} municipalities: it starts <b class="loss">red</b> where people left and turns <b class="gain">green</b> where they arrived. Brighter arcs carry more people: ${fmt(F.edges)} routes in all.`;
+const C=F.communities;
+document.getElementById("f1p").textContent=`Given nothing but who moved where, the network splits into ${C.length} regions: around ${C.slice(0,6).map(c=>c.top[0]).join(", ")} and more. ${pct(F.internalShare)} of all moves stay inside their own region. A housing crisis in Amsterdam spills into Almere, not into Eindhoven.`;
+document.getElementById("f2h").textContent=`Amsterdam lost ${fmt(-F.ams.net)} people to the rest of the country`;
+document.getElementById("f2p").textContent=`${fmt(N[AMS].out)} people left Amsterdam for another Dutch municipality and ${fmt(N[AMS].in)} came in. ${pct(F.ams.cheapShare)} of those who left went somewhere cheaper: their new towns average ${eur(F.ams.avgDestPrice)} per home, against ${eur(F.ams.price)} in Amsterdam. (Amsterdam still grows, through arrivals from abroad.)`;
+document.getElementById("f3p").textContent=`Across the whole country, ${fmt(F.cheaper)} people moved somewhere at least 5% cheaper and ${fmt(F.pricier)} somewhere at least 5% pricier: almost a tie. Being pushed down the price ladder is a big-city story, not a national one. Students moving into Utrecht or Groningen, for instance, move up it.`;
+document.getElementById("f4p").textContent=`Three small municipalities, ${F.reception.names.join(", ")}, lose 27–54% of their population in net moves in a single year. They are home to asylum reception centres (Ter Apel is in Westerwolde): these ${fmt(F.reception.out)} moves are refugees with a residence permit being housed elsewhere. They are hidden by default so they don't drown out the rest.`;
+const dl=document.getElementById("names"); dl.innerHTML=N.map(n=>`<option value="${n.n.replace(/"/g,"&quot;")}">`).join("");
+
+/* ---------- state ---------- */
+const S={layout:"force", t:1, colour:"dir", min:1, rec:false, focus:-1, pinned:-1};
+let W=0,H=0,DPR=1, P=N.map(n=>({x:0,y:0}));
+function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; draw(); }
+function frame(){ // panel-aware fit
+  const side = W>760 ? 400 : 0, bottom = W>760 ? 0 : H*0.46;
+  const cx = side+(W-side)/2, cy=(H-bottom)/2, s=Math.min(W-side-60, H-bottom-60)/2;
+  return {cx,cy,s};
+}
+function positions(){
+  const {cx,cy,s}=frame(), k=S.t;  // t: 0 = map, 1 = force
+  N.forEach((n,i)=>{ const x=n.mx*(1-k)+n.fx*k, y=n.my*(1-k)+n.fy*k; P[i].x=cx+x*s; P[i].y=cy+y*s; });
+}
+/* direction colours: each arc is cut into SEG pieces running from red (left) to green (arrived) */
+const LOSS=[255,77,94], GAIN=[47,220,134], SEG=4;
+const DIR=Array.from({length:SEG},(_,k)=>{ const f=k/(SEG-1); return LOSS.map((v,i)=>Math.round(v+(GAIN[i]-v)*f)); });
+function hexRGB(h){ return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); }
+const visible=e=> e.n>=S.min && (S.rec || (!N[e.a].flag && !N[e.b].flag));
+
+/* ---------- draw ---------- */
+function draw(){
+  if(!W) return; positions();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.globalCompositeOperation="source-over"; ctx.fillStyle="#08080c"; ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation="lighter"; ctx.lineCap="round";
+  const f = S.pinned>=0? S.pinned : S.focus;
+  const buckets=new Map();
+  const bucket=(rgb,alpha,width)=>{ const key=rgb.join(",")+"|"+Math.round(alpha*40)+"|"+Math.round(width*4);
+    let bk=buckets.get(key); if(!bk){ bk={rgb,alpha:Math.round(alpha*40)/40,width:Math.round(width*4)/4,p:new Path2D()}; buckets.set(key,bk); } return bk.p; };
+  const maxL=Math.log10(5000);
+  for(const e of E){
+    if(!visible(e)) continue;
+    const mine = f>=0 && (e.a===f||e.b===f);
+    const L=Math.log10(e.n+1)/maxL; // 0..1
+    let alpha = (S.t>0.5? 0.018 : 0.03)+0.42*L*L; let width = 0.4+2.2*L*L;
+    if(f>=0){ if(mine){ alpha=Math.min(1,alpha*2.2+0.12); width+=0.4; } else alpha*=0.12; }
+    const A=P[e.a], B=P[e.b], dx=B.x-A.x, dy=B.y-A.y;
+    // bend to the right of travel direction, so A→B and B→A separate
+    const qx=(A.x+B.x)/2 - dy*0.22, qy=(A.y+B.y)/2 + dx*0.22;
+    if(S.colour==="region"){
+      const p=bucket(N[e.a].com>=0? hexRGB(REG[N[e.a].com%REG.length]) : [200,200,200], alpha, width);
+      p.moveTo(A.x,A.y); p.quadraticCurveTo(qx,qy,B.x,B.y);
+    } else {
+      // split the quadratic curve into SEG pieces (blossoming): piece k runs t0..t1
+      for(let k=0;k<SEG;k++){
+        const t0=k/SEG, t1=(k+1)/SEG, u0=1-t0, u1=1-t1;
+        const sx=u0*u0*A.x+2*u0*t0*qx+t0*t0*B.x, sy=u0*u0*A.y+2*u0*t0*qy+t0*t0*B.y;
+        const cx=u0*u1*A.x+(u0*t1+t0*u1)*qx+t0*t1*B.x, cy=u0*u1*A.y+(u0*t1+t0*u1)*qy+t0*t1*B.y;
+        const ex=u1*u1*A.x+2*u1*t1*qx+t1*t1*B.x, ey=u1*u1*A.y+2*u1*t1*qy+t1*t1*B.y;
+        const p=bucket(DIR[k],alpha,width); p.moveTo(sx,sy); p.quadraticCurveTo(cx,cy,ex,ey);
+      }
+    }
+  }
+  for(const bk of buckets.values()){ ctx.strokeStyle=`rgba(${bk.rgb.join(",")},${bk.alpha})`; ctx.lineWidth=bk.width; ctx.stroke(bk.p); }
+  // nodes
+  ctx.globalCompositeOperation="source-over";
+  N.forEach((n,i)=>{ if(n.flag&&!S.rec) return; const r=1+Math.sqrt(n.pop)/110; const p=P[i];
+    ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fillStyle = i===f? "#fff" : f>=0? "rgba(236,235,242,.35)" : "rgba(236,235,242,.8)"; ctx.fill(); });
+  // labels: biggest first; skip labels that would collide with one already placed
+  ctx.font="600 12px -apple-system,Segoe UI,Helvetica,Arial,sans-serif"; ctx.textAlign="left";
+  const lab=(f>=0? [f] : N.map((n,i)=>i).filter(i=>N[i].pop>120000)).sort((x,y)=>N[y].pop-N[x].pop);
+  const placed=[];
+  lab.forEach(i=>{ const p=P[i]; const r=1+Math.sqrt(N[i].pop)/110; const w=ctx.measureText(N[i].n).width;
+    const bx={x:p.x+r+4,y:p.y-8,w,h:14}; if(placed.some(o=>bx.x<o.x+o.w+4&&o.x<bx.x+bx.w+4&&bx.y<o.y+o.h&&o.y<bx.y+bx.h)) return; placed.push(bx);
+    ctx.lineWidth=3; ctx.strokeStyle="rgba(8,8,12,.85)"; ctx.strokeText(N[i].n,bx.x,p.y+4); ctx.fillStyle="#fff"; ctx.fillText(N[i].n,bx.x,p.y+4); });
+}
+function legend(){
+  const el=document.getElementById("legend");
+  el.innerHTML = S.colour==="dir"
+    ? `<b>Arc colour: direction of the move</b><div class="bar"></div><div class="ends"><span class="loss">left from</span><span class="gain">arrived in</span></div><div style="margin-top:6px">Each arc starts red at the municipality people left and ends green where they arrived. Brighter and thicker = more people. Arcs bend to the right of the direction of travel, so the two directions between a pair stay apart.</div>`
+    : `<b>Arc colour: region of origin</b><div class="sw">${C.map(c=>`<span><i style="background:${REG[c.i%REG.length]}"></i>${c.top[0]} region</span>`).join("")}</div>`;
+}
+
+/* ---------- interaction ---------- */
+function nearest(mx,my){ let best=-1,bd=14*14; N.forEach((n,i)=>{ if(n.flag&&!S.rec) return; const dx=P[i].x-mx, dy=P[i].y-my, d=dx*dx+dy*dy; if(d<bd){bd=d;best=i;} }); return best; }
+function showTip(i,x,y){
+  if(i<0){ tip.style.opacity=0; return; }
+  const n=N[i]; const outs=E.filter(e=>e.a===i).sort((a,b)=>b.n-a.n).slice(0,3), ins=E.filter(e=>e.b===i).sort((a,b)=>b.n-a.n).slice(0,3);
+  const net=n.in-n.out;
+  tip.innerHTML=`<b>${n.n}</b><br><span class="k">${fmt(n.pop)} residents · avg. home ${n.price?eur(n.price):"–"}</span><br>
+  <span class="pos">Arrived ${fmt(n.in)}</span> · <span class="neg">left ${fmt(n.out)}</span> · net <span class="${net<0?"neg":"pos"}">${net>0?"+":""}${fmt(net)}</span>
+  <div style="margin-top:6px"><span class="k">Most left for</span> ${outs.map(e=>`${N[e.b].n} (${fmt(e.n)})`).join(", ")}</div>
+  <div><span class="k">Most came from</span> ${ins.map(e=>`${N[e.a].n} (${fmt(e.n)})`).join(", ")}</div>
+  ${n.flag?`<div style="margin-top:6px;color:#ffbf4d">Asylum reception centre: outflow is mainly refugees being housed elsewhere.</div>`:""}`;
+  tip.style.opacity=1; const w=tip.offsetWidth, h=tip.offsetHeight;
+  tip.style.left=Math.min(x+16, innerWidth-w-10)+"px"; tip.style.top=Math.min(y+16, innerHeight-h-10)+"px";
+}
+let raf=0;
+cv.addEventListener("mousemove",ev=>{ const i=nearest(ev.clientX,ev.clientY); if(S.pinned<0 && i!==S.focus){ S.focus=i; cancelAnimationFrame(raf); raf=requestAnimationFrame(draw); }
+  showTip(S.pinned>=0? S.pinned : i, ev.clientX, ev.clientY); cv.style.cursor=i>=0?"pointer":"crosshair"; });
+cv.addEventListener("mouseleave",()=>{ if(S.pinned<0){ S.focus=-1; draw(); tip.style.opacity=0; } });
+cv.addEventListener("click",ev=>{ const i=nearest(ev.clientX,ev.clientY); S.pinned = (i===S.pinned)? -1 : i; S.focus=i; draw(); showTip(S.pinned,ev.clientX,ev.clientY); if(S.pinned<0) tip.style.opacity=0; });
+function pin(i){ S.pinned=i; S.focus=i; draw(); if(i>=0){ const p=P[i]; showTip(i,p.x,p.y); } }
+
+function animateTo(target){
+  const from=S.t, to=target==="force"?1:0, t0=performance.now(), dur=1100;
+  S.layout=target;
+  const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; S.t=from+(to-from)*e; draw(); if(k<1) requestAnimationFrame(step); else if(S.pinned>=0) pin(S.pinned); };
+  requestAnimationFrame(step);
+}
+function seg(id,cb){ const g=document.getElementById(id); g.querySelectorAll("button").forEach(b=>b.onclick=()=>{ g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); cb(b.dataset.v); }); return v=>g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===v))); }
+const setLayout=seg("layout",v=>animateTo(v));
+const setColour=seg("colour",v=>{ S.colour=v; legend(); draw(); });
+const minEl=document.getElementById("min");
+minEl.oninput=()=>{ S.min=Math.max(1,Math.round(Math.pow(10,minEl.value/100*Math.log10(500)))); document.getElementById("minv").textContent=S.min; draw(); };
+document.getElementById("rec").onchange=e=>{ S.rec=e.target.checked; draw(); };
+document.getElementById("q").addEventListener("change",e=>{ const i=byName[e.target.value.trim().toLowerCase()]; if(i!=null) pin(i); });
+document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+  const a=b.dataset.act;
+  if(a==="regions"){ S.colour="region"; setColour("region"); legend(); pin(-1); }
+  if(a==="dir"){ S.colour="dir"; setColour("dir"); legend(); pin(-1); }
+  if(a==="ams"){ S.colour="dir"; setColour("dir"); legend(); if(S.layout!=="map"){ setLayout("map"); animateTo("map"); setTimeout(()=>pin(AMS),1150); } else pin(AMS); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ pin(-1); tip.style.opacity=0; } });
+addEventListener("resize",resize);
+legend(); resize();
+})();
+</script>
+</body>
+</html>
