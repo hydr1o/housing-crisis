@@ -131,3 +131,19 @@ export interface V5 {
   burdenYear: number
   sources: Record<string, unknown>
 }
+
+/** Visual 10, forecast (scripts/data/spreads/v10.mjs). */
+export interface V10 {
+  completions: { year: number; homes: number }[]
+  target: number
+  leadTime: { quarter: string; median: number }[]
+  leadFirst: number
+  leadFirstYear: number
+  leadLast: number
+  leadLastYear: number
+  households: { year: number; single: number; multi: number }[]
+  singleShareOfGrowth: { from: number; to: number; share: number; added: number }
+  endRange: ManualFigure
+  needed2031: ManualFigure
+  sources: Record<string, unknown>
+}

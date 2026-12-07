@@ -9,8 +9,9 @@ import { drawV6 } from './v6'
 import { drawV7 } from './v7'
 import { drawV8, drawV8Text } from './v8'
 import { drawV9 } from './v9'
+import { drawV10 } from './v10'
 import { drawV11 } from './v11'
-import type { Affordability, Building, Europe, Geo, MapData, Moves, Tenure, V1, V2, V5, V6, V7, V8, V9, V11 } from './types'
+import type { Affordability, Building, Europe, Geo, MapData, Moves, Tenure, V1, V2, V5, V6, V7, V8, V9, V10, V11 } from './types'
 
 const BASE = import.meta.env.BASE_URL
 // a visual's own file joins this list in the task that builds it, so a missing file is a real error
@@ -30,6 +31,7 @@ const FILES = {
   v7: 'data/v7.json',
   v8: 'data/v8.json',
   v9: 'data/v9.json',
+  v10: 'data/v10.json',
   v11: 'data/v11.json',
 } as const
 type Name = keyof typeof FILES
@@ -50,6 +52,7 @@ export interface Data {
   v7: V7
   v8: V8
   v9: V9
+  v10: V10
   v11: V11
 }
 
@@ -64,6 +67,7 @@ const VISUALS: [string, (d: Partial<Data>) => void][] = [
   ['v8', drawV8],
   ['v8c', drawV8Text],
   ['v9', drawV9],
+  ['v10', drawV10],
   ['v11', drawV11],
 ]
 

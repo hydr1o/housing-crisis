@@ -897,6 +897,84 @@
         </div>
       </section>
 
+      <!-- 10. forecast -->
+      <section class="sp" id="v10" data-chapter="What now" data-title="Forecast" aria-labelledby="v10-h">
+        <div class="page page--text text">
+          <p class="runhead">What now, 10</p>
+          <h2 id="v10-h">The road to 2%</h2>
+          <p>
+            The target is 100,000 new homes a year. Since it was set the country has not reached it once, and each home takes
+            longer: the median time from permit to completion rose from <b data-fact="v10:leadFirst" data-fmt="1"></b> months
+            in <span data-fact="v10:leadFirstYear"></span> to <b data-fact="v10:leadLast" data-fmt="1"></b> in
+            <span data-fact="v10:leadLastYear"></span>.
+          </p>
+          <p>
+            Demand keeps growing. CBS expects <span data-fact="v10:singleShareOfGrowth.added" data-fmt="int"></span> more
+            households by 2050, and <b data-fact="v10:singleShareOfGrowth.share" data-fmt="pct"></b> of them will be one
+            person living alone.
+          </p>
+          <p>
+            Primos, the forecast the ministry uses, expects the shortage to reach a healthy 2% in the course of
+            <b data-fact="v10:endRange"></b> if about 100,000 homes are built each year; reaching it by 2031 would take
+            <span data-fact="v10:needed2031" data-fmt="int"></span> a year. This edition draws no end date of its own: the
+            scenario model follows in the next pass.
+          </p>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v10-completions" data-gaze="fig-v10-completions">
+            <figcaption>
+              <span class="viz-no">Figure 10.1, bars</span>
+              <p class="fig-title">Not once at 100,000</p>
+              <p class="fig-sub">New-build homes completed per year since 2015, against the national target</p>
+            </figcaption>
+            <div class="chart" id="chart-v10-completions"></div>
+            <p class="fig-source">Source: CBS StatLine 82235NED (housing stock and flows). Target: Nationale Woonagenda 2022 to 2030.</p>
+            <div class="notes" data-for="fig-v10-completions">
+              <div class="tabs" role="tablist" aria-label="Figure 10.1 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">New construction per year as in figure 2.1, from 2015.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One bar per year, the target as a line.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The target has applied since 2022; the earlier years show the pace the target set out to double.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v10-lead" data-gaze="fig-v10-lead">
+            <figcaption>
+              <span class="viz-no">Figure 10.2, line</span>
+              <p class="fig-title">A new home takes longer</p>
+              <p class="fig-sub">Median months from building permit to completion of a new home, per quarter</p>
+            </figcaption>
+            <div class="chart" id="chart-v10-lead"></div>
+            <p class="fig-source">Source: CBS StatLine 86260NED (lead time of new-build homes).</p>
+            <div class="notes" data-for="fig-v10-lead">
+              <div class="tabs" role="tablist" aria-label="Figure 10.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS follows each new home from its permit to its completion and reports the median number of months for the homes completed in a quarter.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One line, the latest quarter labelled.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Longer lead times mean a permit today is a home in two years or more: any rise in building shows up late.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v10-households" data-gaze="fig-v10-households">
+            <figcaption>
+              <span class="viz-no">Figure 10.3, lines</span>
+              <p class="fig-title">Most new households will be one person</p>
+              <p class="fig-sub">Private households by size, CBS forecast to 2050</p>
+            </figcaption>
+            <div class="chart" id="chart-v10-households"></div>
+            <p class="fig-source">Source: CBS StatLine 86030NED (household forecast).</p>
+            <div class="notes" data-for="fig-v10-households">
+              <div class="tabs" role="tablist" aria-label="Figure 10.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS’s household forecast: private households with one person and with two or more, on 1 January of each year.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two lines on one axis; single-person households in purple.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A forecast, not a count: it rests on assumptions about migration, births and how people live together. Smaller households need more homes for the same population.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
       <!-- 11. where would the homes go -->
       <section class="sp" id="v11" data-chapter="What now" data-title="Where would 384,000 homes go?" aria-labelledby="v11-h">
         <div class="page page--text text">
