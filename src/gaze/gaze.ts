@@ -1,5 +1,6 @@
 import type { GazeResult, WebcamClient as Webcam, WebEyeTrackProxy as Proxy } from 'webeyetrack'
-import { focus } from './housing/canvas/focus'
+import './gaze.css'
+import { OneEuro } from './oneEuro'
 
 /**
  * Eye tracking with WebEyeTrack (RedForestAI, MIT; vendored in /vendor/webeyetrack, built from
@@ -9,7 +10,8 @@ import { focus } from './housing/canvas/focus'
  *
  * The gaze point drives the same linking as the pointer: a phrase, a bar, an area, a province.
  * Webcam gaze is still rough (a couple of centimetres on screen at best), so state changes slowly:
- *  - the point is smoothed, and targets reach `ENTER_PX` past their marks;
+ *  - the point is smoothed by a One Euro filter whose settings come from the noise measured in
+ *    the accuracy check (see oneEuro.ts), and targets reach `ENTER_PX` past their marks;
  *  - a new target wins only when it holds most of the last `ENTER_MS` of samples;
  *  - the current target is dropped only after `LEAVE_MS` mostly spent on nothing.
  *
@@ -18,14 +20,25 @@ import { focus } from './housing/canvas/focus'
  * steady look.
  */
 
-export interface GazeHost {
-  /** The target around a viewport point, reaching `slackPx` screen pixels past its marks. */
-  targetAt(x: number, y: number, slackPx: number): { id: string; keys: string[] } | null
+export interface GazeTarget {
+  id: string
+  keys: string[]
 }
 
-const ENTER_PX = 80
-const ENTER_MS = 450
-const LEAVE_MS = 900
+export interface GazeHost {
+  /** The target around a viewport point, reaching `slackPx` screen pixels past its marks. */
+  targetAt(x: number, y: number, slackPx: number): GazeTarget | null
+  /** The eyes settled on a target (or left every target: `null`). */
+  onTarget(target: GazeTarget | null): void
+  /** A target that is gathering looks but has not won yet, with its share of the needed dwell. */
+  onPending?(id: string | null, progress: number): void
+  /** Replaces the first paragraph of the calibration card (plain text). */
+  intro?: string
+}
+
+let ENTER_PX = 80
+let ENTER_MS = 450
+let LEAVE_MS = 900
 /** a dot can be clicked once the eyes have rested on it this long (and the library's 1 s debounce has passed) */
 const ARM_MS = 1300
 /** waiting for the first prediction (camera, face model download, network weights) */
@@ -52,7 +65,11 @@ const POINTS: [number, number][] = [
 ]
 const CHECK: [number, number] = [50, 26]
 
-export function setupGaze(host: GazeHost) {
+export function setupGaze(host: GazeHost, timing: { enterPx?: number; enterMs?: number; leaveMs?: number } = {}) {
+  ENTER_PX = timing.enterPx ?? ENTER_PX
+  ENTER_MS = timing.enterMs ?? ENTER_MS
+  LEAVE_MS = timing.leaveMs ?? LEAVE_MS
+  const filter = new OneEuro()
   let state: State = 'off'
   let showDot = true
   let webcam: Webcam | null = null
@@ -88,7 +105,7 @@ export function setupGaze(host: GazeHost) {
   const card = html('div', 'gaze-card')
   card.innerHTML = `
     <h2 id="gaze-title">Read with your eyes</h2>
-    <p>Your webcam estimates where you are looking. Highlighted phrases light up as you read them, and charts answer your gaze: a bar you look at is selected, an area deepens and explains itself.</p>
+    <p class="gaze-intro"></p>
     <p class="gaze-fine">The video stays in this browser. The face model (a few MB) downloads from Google’s and jsDelivr’s servers the first time. Your browser will ask for the camera.</p>
     <ol class="gaze-steps"><li>Sit about an arm’s length away, face lit from the front.</li><li>Look at each dot until its ring fills, then click it.</li><li>Look at the last dot for three seconds.</li></ol>`
   const actions = html('div', 'gaze-actions')
@@ -97,6 +114,9 @@ export function setupGaze(host: GazeHost) {
   for (const b of [startBtn, cancelBtn]) b.type = 'button'
   actions.append(startBtn, cancelBtn)
   card.append(actions)
+  card.querySelector('.gaze-intro')!.textContent =
+    host.intro ??
+    'Your webcam estimates where you are looking. Highlighted phrases light up as you read them, and charts answer your gaze: a bar you look at is selected, an area deepens and explains itself.'
   const status = html('p', 'gaze-status')
   status.setAttribute('aria-live', 'polite')
   const video = document.createElement('video')
@@ -153,10 +173,15 @@ export function setupGaze(host: GazeHost) {
       return fail('The camera could not start. Check the browser’s camera permission, then try again.')
     }
     status.textContent = 'Loading the eye model…'
-    const { WebcamClient, WebEyeTrackProxy } = await import('webeyetrack')
-    video.hidden = false
-    webcam = new WebcamClient(video.id)
-    proxy = new WebEyeTrackProxy(webcam)
+    try {
+      const { WebcamClient, WebEyeTrackProxy } = await import('webeyetrack')
+      video.hidden = false
+      webcam = new WebcamClient(video.id)
+      proxy = new WebEyeTrackProxy(webcam)
+    } catch (err) {
+      console.error(err)
+      return fail('The eye-tracking library is not built in this copy of the site (see the README, "Eye tracking"). The tabs still work with mouse and keyboard.')
+    }
     proxy.onGazeResults = onGaze
     // wait for the first prediction: the face model and weights have to arrive first
     const first = new Promise<boolean>((resolve) => {
@@ -222,7 +247,7 @@ export function setupGaze(host: GazeHost) {
   })
 
   // accuracy: three seconds on a point the model was not trained on
-  let samples: { x: number; y: number }[] = []
+  let samples: { x: number; y: number; t: number }[] = []
   function measure() {
     setState('measuring')
     place(target, CHECK)
@@ -237,6 +262,10 @@ export function setupGaze(host: GazeHost) {
       const cy = (CHECK[1] / 100) * innerHeight
       const errors = samples.map((p) => Math.hypot(p.x - cx, p.y - cy)).sort((a, b) => a - b)
       const median = errors.length ? Math.round(errors[Math.floor(errors.length / 2)]) : NaN
+      // the spread around the dot is the tracker's noise: set the smoothing from it, skipping the
+      // first half second while the eyes travel to the dot
+      const settled = samples.filter((p) => p.t - (samples[0]?.t ?? 0) > 0.5)
+      const tuned = filter.tuneFrom([settled])
       target.classList.remove('check')
       target.hidden = true
       status.innerHTML = ''
@@ -247,7 +276,7 @@ export function setupGaze(host: GazeHost) {
           : seen.closed >= seen.noFace
             ? `Your eyes read as closed in ${seen.closed} of ${total} frames. Raise the screen or sit a little higher so you look straight at it, then recalibrate.`
             : `No face in ${seen.noFace} of ${total} frames. Move into the camera’s view with light on your face, then recalibrate.`
-        : `Typical error about ${median} px (${seen.open} readings in three seconds). ${median <= 160 ? 'Good enough to read with: targets are generous.' : 'That is rough; recalibrating with steady light usually helps.'}`
+        : `Typical error about ${median} px (${seen.open} readings in three seconds${tuned ? `; jitter about ${Math.round((filter.sigma[0] + filter.sigma[1]) / 2)} px, smoothing set to match` : ''}). ${median <= 160 ? 'Good enough to read with: targets are generous.' : 'That is rough; recalibrating with steady light usually helps.'}`
       const p = html('p', '', verdict)
       const row = html('div', 'gaze-actions')
       const go = html('button', 'primary', 'Start reading') as HTMLButtonElement
@@ -304,9 +333,10 @@ export function setupGaze(host: GazeHost) {
   function clearTarget() {
     history = []
     dot.classList.remove('locked')
+    host.onPending?.(null, 0)
     if (current) {
       current = null
-      focus.set(null)
+      host.onTarget(null)
     }
   }
 
@@ -344,13 +374,12 @@ export function setupGaze(host: GazeHost) {
   }
 
   function feed(x: number, y: number) {
-    if (state === 'measuring') samples.push({ x, y })
+    const now = performance.now()
+    if (state === 'measuring') samples.push({ x, y, t: now / 1000 })
     if (state !== 'on') return
-    sx += (x - sx) * 0.35
-    sy += (y - sy) * 0.35
+    ;[sx, sy] = filter.step(x, y, now / 1000)
     dot.style.transform = `translate(${sx}px, ${sy}px)`
 
-    const now = performance.now()
     const hit = host.targetAt(sx, sy, ENTER_PX)
     history.push({ t: now, id: hit?.id ?? null, keys: hit?.keys })
     history = history.filter((h) => now - h.t <= LEAVE_MS)
@@ -365,10 +394,13 @@ export function setupGaze(host: GazeHost) {
       for (const [id, c] of counts) if (c > n) [best, n] = [id, c]
       if (best && best !== current?.id && n / recent.length >= 0.6) {
         current = { id: best, keys: recent.find((h) => h.id === best)!.keys! }
-        focus.set(current.keys)
+        host.onPending?.(null, 0)
+        host.onTarget(current)
         dot.classList.add('locked')
         return
       }
+      // feedback while a new target gathers looks: its share of the 60% it needs
+      host.onPending?.(best && best !== current?.id ? best : null, best ? Math.min(1, n / recent.length / 0.6) : 0)
     }
     // let go: the eyes have mostly been on nothing for the whole leave window
     if (current && history.length >= 6 && now - history[0].t >= LEAVE_MS * 0.8) {
@@ -376,7 +408,7 @@ export function setupGaze(host: GazeHost) {
       const none = history.filter((h) => !h.id).length
       if (on / history.length < 0.15 && none / history.length > 0.6) {
         current = null
-        focus.set(null)
+        host.onTarget(null)
         dot.classList.remove('locked')
       }
     }
@@ -424,6 +456,7 @@ export function setupGaze(host: GazeHost) {
       if (state !== 'on') setState('on')
       feed(x, y)
     }
+    ;(window as unknown as { __gazeFilter: OneEuro }).__gazeFilter = filter
     w.__gazeCalibrate = calibrate
   }
 

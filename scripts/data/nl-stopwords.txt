@@ -1,0 +1,41 @@
+# Dutch stopword list for the Tweede Kamer text network.
+# Origin: hand-assembled by the project team in the style of the public NLTK and Snowball
+# Dutch stopword lists (function words: articles, pronouns, prepositions, conjunctions,
+# auxiliary verbs), plus a short domain section for words that are boilerplate in
+# parliamentary motion summaries. Lines starting with # are comments.
+
+# --- function words ---
+de het een en van ik te dat die in er zijn is dit op aan met als voor had maar om hem dan zou
+of wat mijn men dit zo door over ze zich bij ook tot je mij uit der daar haar naar heb hoe heeft
+hebben deze u want nog zal me zij nu ge geen omdat iets worden toch al waren veel meer doen toen
+moet ben zonder kan hun dus alles onder ja eens hier wie werd altijd doch wordt wezen kunnen ons
+zelf tegen na reeds wil kon niets uw iemand geweest andere
+bij binnen boven buiten door langs na naast rond tijdens tussen uit via volgens vanaf vanuit
+waar waarbij waarin waarvan waarvoor welke welk wel wij we ze zij zijn onze
+mogelijk moeten moeten kunnen willen worden wordt werden zullen zouden
+te ten ter tot aan af per
+eigen enkele alle alles elk elke iedere sommige verschillende beide
+om zodat zodra terwijl indien tenzij hoewel
+hierbij hiervan hiervoor hierover daarbij daarvan daarvoor daarover daarmee daarin daaruit daarna
+niet geen niets
+ook nog wel al reeds even vooral
+
+# --- parliamentary motion boilerplate (summaries are formulaic) ---
+# "kamer" (room) and "tweede" (as in second homes) are deliberately kept: they carry housing meaning.
+motie moties leden lid kamerleden
+regering kabinet minister staatssecretaris
+verzoekt verzoeken verzoek verzoeke
+uitspraak uitspreken
+komen komt gaan gaat
+maken maakt maak
+stellen stelt stel
+nemen neemt
+
+# --- generic motion phrasing added after reading the most frequent corpus terms ---
+# Words that recur in the formulaic "verzoekt de regering ..." register and say little about housing.
+onderzoek onderzoeken laten brengen geven houden halen opnemen mogelijkheid extra aantal jaar kaart
+plaats deel gebruik nodig pas aandacht gesprek bijdrage effect gevolg koste kosten zetten inzet
+voorkomen voldoende meer minder beter goed snel zo
+mogelijkheden maatregel maatregelen middel inzetten probleem bestaande bijdragen lager recht overleg maximaal financiële
+zorgen
+minst twee krijgen

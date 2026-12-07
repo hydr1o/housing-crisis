@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>The Housing Issue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=block"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <span class="brand">The Housing Issue</span>
+    </header>
+    <main class="scene" id="scene" aria-label="The Housing Issue, an interactive magazine"></main>
+    <div class="controls" role="toolbar" aria-label="Magazine controls">
+      <button id="prev" type="button" aria-label="Previous page">←</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <span id="zoom-level" class="level" aria-live="polite">100%</span>
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button id="fit" type="button" class="text" aria-label="Fit pages to the window">Fit</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="next" type="button" aria-label="Next page">→</button>
+    </div>
+    <p id="hint" class="hint" aria-live="polite">Preparing the issue…</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

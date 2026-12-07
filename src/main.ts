@@ -1,7 +1,8 @@
 import { LeafThroughObject, withSoftBasicShadows } from 'leafthrough'
 import { refinePaper, shadowFocus } from './page/paperDetail'
 import * as THREE from 'three'
-import { setupGaze } from './gaze'
+import { setupGaze } from './gaze/gaze'
+import { focus } from './housing/canvas/focus'
 import { buildHousingIssue, coverTitle } from './housing/magazine'
 import { createIntro } from './intro'
 import { PAGE_H, PAGE_W, type PageCanvas } from './page/PageCanvas'
@@ -310,6 +311,7 @@ async function start() {
       const unitsPerPx = PAGE_W / (fit * view.z)
       return hit.page.gazeTarget(hit.x, hit.y, slackPx * unitsPerPx)
     },
+    onTarget: (t) => focus.set(t?.keys ?? null),
   })
 
   // development only: where a page point lands on screen (to aim synthetic gaze in tests)

@@ -1,0 +1,142 @@
+{
+  "cbs-85773ENG-house-prices": {
+    "file": "data/raw/cbs-85773ENG-house-prices.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/85773ENG/TypedDataSet?%24format=json&%24filter=endswith%28Periods%2C%27JJ00%27%29&%24select=Periods%2CPriceIndexSellingPrices_1%2CAveragePurchasePrice_7%2CSoldHomes_4",
+    "retrieved": "2026-12-07T14:49:09.477Z",
+    "rows": 31,
+    "bytes": 3381,
+    "sha256": "feb81d874f5a0805a0764992deff3b2b3624cac221f64141b8a16dff52507efc"
+  },
+  "cbs-83131ENG-cpi": {
+    "file": "data/raw/cbs-83131ENG-cpi.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83131ENG/TypedDataSet?%24format=json&%24filter=startswith%28ExpenditureCategories%2C%27T001112%27%29+and+endswith%28Periods%2C%27JJ00%27%29&%24select=Periods%2CCPI_1",
+    "retrieved": "2026-12-07T14:50:33.509Z",
+    "rows": 30,
+    "bytes": 1115,
+    "sha256": "352b51369437a3bf052bf6c9661ae88ac9387680aec8e3b8d1e05dd62bf49692"
+  },
+  "cbs-85663NED-cao-wages": {
+    "file": "data/raw/cbs-85663NED-cao-wages.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/85663NED/TypedDataSet?%24format=json&%24filter=startswith%28CaoSectoren%2C%27T001020%27%29+and+startswith%28BedrijfstakkenBranchesSBI2008%2C%27T001081%27%29+and+startswith%28Versie%2C%27A045600%27%29+and+endswith%28Perioden%2C%27JJ00%27%29&%24select=Perioden%2CCaoLonenPerMaandInclBijzBeloningen_2%2CCaoLonenPerUurInclBijzBeloningen_4",
+    "retrieved": "2026-12-07T14:50:33.794Z",
+    "rows": 54,
+    "bytes": 5919,
+    "sha256": "778f7b677638cce05913c381e436367f4ec0111ac661250851256edf11c1f56d"
+  },
+  "cbs-83932NED-income-nl": {
+    "file": "data/raw/cbs-83932NED-income-nl.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83932NED/TypedDataSet?%24format=json&%24filter=Inkomensbegrippen+eq+%27A043966%27+and+Inkomensklassen+eq+%27T001226%27+and+KenmerkenVanHuishoudens+eq+%271050010%27&%24select=Perioden%2CParticuliereHuishoudens_1%2CGemiddeldInkomen_4%2CMediaanInkomen_5",
+    "retrieved": "2026-12-07T14:49:09.641Z",
+    "rows": 15,
+    "bytes": 1630,
+    "sha256": "0ce37d91386e37cb392227a9f8073f28fcb1287a696dae012d932324baf95631"
+  },
+  "cbs-82235NED-stock-flows": {
+    "file": "data/raw/cbs-82235NED-stock-flows.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/82235NED/TypedDataSet?%24format=json",
+    "retrieved": "2026-12-07T14:49:09.695Z",
+    "rows": 105,
+    "bytes": 25351,
+    "sha256": "06c1c40696ccf185c51fc465a7a898c091597018ec5f1b0b420b010cec043dba"
+  },
+  "cbs-83625NED-price-region": {
+    "file": "data/raw/cbs-83625NED-price-region.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83625NED/TypedDataSet?%24format=json&%24filter=%28startswith%28RegioS%2C%27GM%27%29+or+startswith%28RegioS%2C%27PV%27%29+or+startswith%28RegioS%2C%27NL%27%29%29+and+Perioden+ge+%272011JJ00%27",
+    "retrieved": "2026-12-07T14:49:10.522Z",
+    "rows": 11115,
+    "bytes": 950839,
+    "sha256": "8ee2eea96a5867225585b8af45bc45daff53bb5fadec00696fc94cea047fea7b"
+  },
+  "cbs-83625NED-regions": {
+    "file": "data/raw/cbs-83625NED-regions.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83625NED/RegioS?%24format=json&%24select=Key%2CTitle",
+    "retrieved": "2026-12-07T14:49:10.564Z",
+    "rows": 745,
+    "bytes": 28172,
+    "sha256": "e2868c10e6947778228511d64860c0c8ebcf1f003c58a56b063ad933a77af795"
+  },
+  "cbs-86380NED-income-region": {
+    "file": "data/raw/cbs-86380NED-income-region.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86380NED/TypedDataSet?%24format=json&%24filter=Populatie+eq+%271050010%27+and+KenmerkenVanHuishoudens+eq+%271050010%27+and+%28startswith%28RegioS%2C%27GM%27%29+or+startswith%28RegioS%2C%27PV%27%29+or+startswith%28RegioS%2C%27NL%27%29%29&%24select=RegioS%2CPerioden%2CParticuliereHuishoudens_1%2CGemiddeldBesteedbaarInkomen_5%2CMediaanBesteedbaarInkomen_6",
+    "retrieved": "2026-12-07T14:49:11.303Z",
+    "rows": 5325,
+    "bytes": 778050,
+    "sha256": "72e0c87d948f2770a1619db3fb3be6ef57d212d199fcc9c729e0d7b0c0752522"
+  },
+  "cbs-86380NED-regions": {
+    "file": "data/raw/cbs-86380NED-regions.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86380NED/RegioS?%24format=json&%24select=Key%2CTitle",
+    "retrieved": "2026-12-07T14:49:11.342Z",
+    "rows": 434,
+    "bytes": 17116,
+    "sha256": "658f1bfc8a571145024fa31dfe51344aac700ecc62191b447b7fe11fd0d0e02f"
+  },
+  "geo-cartomap-gemeente-2025": {
+    "file": "data/raw/geo-cartomap-gemeente-2025.json",
+    "source": "https://cartomap.github.io/nl/wgs84/gemeente_2025.geojson",
+    "retrieved": "2026-12-07T14:49:11.409Z",
+    "bytes": 168950,
+    "sha256": "2ba26e3bc5bfe33c3812e4620ed98d9c5b7756901d64a73a59950c1b7ebeb0ec"
+  },
+  "geo-cartomap-provincie-2025": {
+    "file": "data/raw/geo-cartomap-provincie-2025.json",
+    "source": "https://cartomap.github.io/nl/wgs84/provincie_2025.geojson",
+    "retrieved": "2026-12-07T14:49:11.548Z",
+    "bytes": 26333,
+    "sha256": "37ac3e150fe19a44ff943d8f97f157d2e4bad14a2954edfd4fffd1e884a11c0e"
+  },
+  "cbs-82900NED-stock-owner": {
+    "file": "data/raw/cbs-82900NED-stock-owner.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/82900NED/TypedDataSet?%24format=json&%24filter=StatusVanBewoning+eq+%27T001235%27+and+%28startswith%28RegioS%2C%27PV%27%29+or+startswith%28RegioS%2C%27NL%27%29%29",
+    "retrieved": "2026-12-07T14:49:11.596Z",
+    "rows": 182,
+    "bytes": 48031,
+    "sha256": "2f55ee7c9c15e70efcdedfcb9d3d0a0294bc88c0a7913bf15e3fb592ca194c42"
+  },
+  "cbs-82900NED-regions": {
+    "file": "data/raw/cbs-82900NED-regions.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/82900NED/RegioS?%24format=json&%24select=Key%2CTitle",
+    "retrieved": "2026-12-07T14:49:11.634Z",
+    "rows": 498,
+    "bytes": 19327,
+    "sha256": "5ba8736e09070b9143cb68de6bbb12a8e832d069beec38134bbefa30947c2f8e"
+  },
+  "eurostat-prc_hpi_a": {
+    "file": "data/raw/eurostat-prc_hpi_a.json",
+    "source": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hpi_a?format=JSON&lang=EN&purchase=TOTAL&unit=I15_A_AVG",
+    "retrieved": "2026-12-07T14:49:11.739Z",
+    "bytes": 14272,
+    "sha256": "b0c17b41603ec5626df8ba5b56078a28e6fc10371d1a3e3cb011238bfd047a5a"
+  },
+  "eurostat-ilc_lvho07c": {
+    "file": "data/raw/eurostat-ilc_lvho07c.json",
+    "source": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvho07c?format=JSON&lang=EN&unit=PC",
+    "retrieved": "2026-12-07T14:49:11.881Z",
+    "bytes": 53623,
+    "sha256": "28c5d1241f470dcea654ba51be00d36ce0c7e6e93f0daee4226e228d90b8688e"
+  },
+  "cbs-81734NED-moves-2025": {
+    "file": "data/raw/cbs-81734NED-moves-2025.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/81734NED/TypedDataSet?%24format=json&%24filter=Perioden+eq+%272025JJ00%27+and+startswith%28RegioVanVestiging%2C%27GM%27%29+and+startswith%28RegioVanVertrek%2C%27GM%27%29&%24select=RegioVanVertrek%2CRegioVanVestiging%2CTussenGemeentenVerhuisdePersonen_1",
+    "retrieved": "2026-12-07T14:50:49.145Z",
+    "rows": 52135,
+    "bytes": 1159779,
+    "sha256": "ed63627f232b31f6543934d6105a88de4ace4e1ef435d4578de5e99ffb5c403b"
+  },
+  "cbs-81734NED-regions-moves": {
+    "file": "data/raw/cbs-81734NED-regions-moves.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/81734NED/RegioVanVertrek?%24format=json&%24select=Key%2CTitle",
+    "retrieved": "2026-12-07T14:49:27.499Z",
+    "rows": 502,
+    "bytes": 19481,
+    "sha256": "39c009be6fdd9b50358eb8129d7a468d4891a100988448746bd10351e8e3fda7"
+  },
+  "cbs-86165NED-key-figures-gm": {
+    "file": "data/raw/cbs-86165NED-key-figures-gm.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86165NED/TypedDataSet?%24format=json&%24filter=startswith%28WijkenEnBuurten%2C%27GM%27%29&%24select=WijkenEnBuurten%2CAantalInwoners_5%2CWoningvoorraad_35%2CHuishoudensTotaal_29",
+    "retrieved": "2026-12-07T14:49:27.659Z",
+    "rows": 342,
+    "bytes": 37130,
+    "sha256": "cf1edc1cc9586683fdc9667df102c47528d1de82bd58b78bd980b40dadb77159"
+  }
+}

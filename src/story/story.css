@@ -1,0 +1,205 @@
+/* The story page: base.css gives the editorial tokens and chart marks; this file adds the
+   figure notes that open under the reader's gaze, the controls, and the marks base.css lacks. */
+
+:root {
+  --glass: rgba(252, 250, 246, 0.86);
+  --muted: var(--ink-3);
+  --dwell: 0;
+}
+
+a { color: var(--income); text-underline-offset: 2px; }
+.more { font: 600 14px/1.4 var(--sans); }
+
+.reading-mode {
+  max-width: 640px;
+  margin: 0 auto 8px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--price);
+  background: var(--land-other);
+  font: 400 14px/1.55 var(--sans);
+  color: var(--ink-2);
+}
+.reading-mode p { margin: 0; }
+.reading-mode strong { color: var(--ink); }
+
+/* --- figures ---------------------------------------------------------------------------- */
+
+.viz { margin: 0; min-width: 0; }
+.viz-no {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 11px/1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.chart { margin-top: 6px; }
+.chart--small { margin-top: 18px; }
+.chart--canvas canvas { display: block; touch-action: none; }
+
+/* figure under the gaze: a quiet rule on the left, no movement */
+.viz { position: relative; }
+.viz::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -14px;
+  width: 2px;
+  background: var(--price);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.viz.is-gazed::before { opacity: 1; }
+
+/* --- notes: tab strip always visible, panel opens while looked at or pinned -------------- */
+
+.notes { margin-top: 14px; border-top: 1px solid var(--ink); }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  font: 600 12px/1 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.tabs button + button { border-left: 1px solid var(--rule); }
+.tabs button:hover { color: var(--ink); background: var(--land-other); }
+.tabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.notes.is-open .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--price); box-shadow: inset 0 -2px 0 var(--price); }
+.notes.is-pinned .tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--price);
+}
+/* dwell feedback: a bar that fills while the eyes gather on a target */
+.tabs button::before,
+.viz > .dwell {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: calc(var(--dwell) * 100%);
+  background: var(--income);
+  transition: width 0.12s linear;
+}
+.viz > .dwell { top: -6px; bottom: auto; pointer-events: none; }
+
+.panels {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+.panels > div { overflow: hidden; min-height: 0; }
+.notes.is-open .panels { grid-template-rows: 1fr; }
+.tabpanel {
+  padding: 14px 2px 4px;
+  font: 400 14px/1.6 var(--sans);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.tabpanel b, .tabpanel strong { color: var(--ink); }
+.tabpanel ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* --- segmented control ------------------------------------------------------------------- */
+
+.seg { display: inline-flex; margin: 12px 0 4px; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; }
+.seg button {
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  font: 600 12px/1 var(--sans);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--axis); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:focus-visible { outline: 2px solid var(--price); outline-offset: -2px; }
+
+/* --- tooltip -------------------------------------------------------------------------------- */
+
+.tip {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  top: 0;
+  max-width: 300px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 13px/1.45 var(--sans);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.tip.is-on { opacity: 1; }
+.tip b { font-weight: 600; }
+.tip .k { color: #cfc8bc; }
+
+/* --- marks base.css does not have ------------------------------------------------------- */
+
+.key-dash { width: 18px; height: 0; border-top: 2px dashed var(--ink-3); }
+.bg-ink { background: var(--ink); }
+.bg-none { background: var(--land); box-shadow: inset 0 0 0 1px var(--land-edge); }
+
+.chart .line.cpi { stroke: var(--ink-3); stroke-dasharray: 5 4; }
+.chart .line.ink { stroke: var(--ink); }
+.chart .fill-ink { fill: var(--ink); }
+.chart .bar.over { fill: var(--income); }
+.chart .bar.target-era { fill: var(--price); }
+.chart .muni { stroke: var(--paper); stroke-width: 0.5; }
+.chart .muni.is-hover { stroke: var(--ink); stroke-width: 1.5; }
+.chart .none { fill: var(--land); }
+.chart .anchor { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
+.chart .cell { stroke: var(--paper); stroke-width: 2; }
+.chart .seg-unknown { fill: var(--muted-mark); }
+.chart .seg-value { font-weight: 400; font-size: 12px; }
+.chart .dot.eu { fill: var(--ink); }
+.chart .dot.c { cursor: default; }
+.chart .row { cursor: default; }
+
+/* --- text network (figure 5) ------------------------------------------------------------ */
+
+.chart .tn-link { stroke: var(--axis); stroke-opacity: 0.55; fill: none; }
+.chart .tn-node { stroke: var(--paper); stroke-width: 1.5; }
+.chart .tn-label { font-size: 11.5px; fill: var(--ink); pointer-events: none; }
+.chart .tn-label.big { font-size: 13px; font-weight: 600; }
+.chart.is-focusing .tn-node:not(.is-on),
+.chart.is-focusing .tn-label:not(.is-on) { opacity: 0.18; }
+.chart.is-focusing .tn-link:not(.is-on) { stroke-opacity: 0.08; }
+.chart .tn-link.is-on { stroke: var(--ink-2); stroke-opacity: 0.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .panels, .viz::before, .tabs button::before, .viz > .dwell, .tip { transition: none; }
+}
+
+@media (max-width: 900px) {
+  .viz::before { left: -10px; }
+}
+
+@media print {
+  .gaze-control, .tip, .seg, .reading-mode { display: none !important; }
+  .panels { grid-template-rows: 1fr; }
+  .tabpanel[hidden] { display: block; }
+  .tabs { display: none; }
+  .spread { break-inside: avoid; }
+}
+
+/* map legend: room for "9–10" on one line */
+.key-ramp i, .ramp-labels i { width: 32px; }
+
+/* the eye-tracking control sits bottom right, clear of the figure titles */
+body .gaze-control { top: auto; bottom: 16px; right: 16px; }
+body .gaze-control .gaze-menu { top: auto; bottom: 40px; }

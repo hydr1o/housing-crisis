@@ -1,0 +1,12 @@
+{
+  "data/raw/tk-motions.json": {
+    "description": "Tweede Kamer motions (Zaak, Soort=Motie, not deleted, GestartOp >= 2012-01-01) whose summary contains a broad housing-related stem; with submitters (Indiener, Medeindiener party) and decision types.",
+    "source": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak",
+    "requestUrl": "https://gegevensmagazijn.tweedekamer.nl/OData/v4/2.0/Zaak?%24filter=Soort+eq+%27Motie%27+and+Verwijderd+eq+false+and+GestartOp+ge+2012-01-01T00%3A00%3A00Z+and+%28contains%28tolower%28Onderwerp%29%2C%27won%27%29+or+contains%28tolower%28Onderwerp%29%2C%27huur%27%29+or+contains%28tolower%28Onderwerp%29%2C%27bouw%27%29+or+contains%28tolower%28Onderwerp%29%2C%27hypothe%27%29+or+contains%28tolower%28Onderwerp%29%2C%27starter%27%29+or+contains%28tolower%28Onderwerp%29%2C%27daklo%27%29+or+contains%28tolower%28Onderwerp%29%2C%27huisvest%27%29+or+contains%28tolower%28Onderwerp%29%2C%27corporatie%27%29+or+contains%28tolower%28Onderwerp%29%2C%27verhuur%27%29+or+contains%28tolower%28Onderwerp%29%2C%27leegstand%27%29+or+contains%28tolower%28Onderwerp%29%2C%27woz%27%29+or+contains%28tolower%28Onderwerp%29%2C%27erfpacht%27%29+or+contains%28tolower%28Onderwerp%29%2C%27kraak%27%29%29&%24select=Id%2CNummer%2CTitel%2COnderwerp%2CGestartOp%2CVergaderjaar&%24expand=ZaakActor%28%24filter%3D%28Relatie+eq+%27Indiener%27+or+Relatie+eq+%27Medeindiener%27%29+and+Verwijderd+eq+false%3B%24select%3DActorFractie%2CRelatie%29%2CBesluit%28%24filter%3DVerwijderd+eq+false%3B%24select%3DBesluitSoort%29&%24orderby=GestartOp%2CId",
+    "pagination": "server-driven paging via @odata.nextLink (250 rows per page)",
+    "licence": "Tweede Kamer open data; terms at https://opendata.tweedekamer.nl",
+    "retrievedAtUtc": "2026-12-07T14:57:35.297Z",
+    "rowCount": 3630,
+    "sha256": "23da8acbc39ca0ba903c1cb08a3e7ede52cc8d09f0852ad17e59c11e0bc22fb7"
+  }
+}

@@ -1,3 +1,5 @@
+> **Superseded.** `scripts/data/moves-build.mjs` now builds the moves network from the checksummed snapshots in `data/raw` (run `npm run data:build`) and reproduces this script's output exactly. These files are kept for the record.
+
 # moves.html data
 
 Builds `public/moves/moves-2025.json` for `moves.html`.
