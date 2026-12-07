@@ -385,6 +385,20 @@
             <span data-fact="tenure:facts.first.private" data-fmt="1"></span>%. The social share shrinks while private
             renting, the dearest and least secure way to live, grows. Owning barely moved.
           </p>
+          <p>
+            Since <span data-fact="tenure:facts.first.year"></span> the country added
+            <span data-fact="v7:corporations.added" data-fmt="int"></span> homes, and housing associations own only
+            <b data-fact="v7:corporations.addedByCorporations" data-fmt="int"></b> more than they did then. From 2013 to
+            2022 they paid a landlord levy, a tax on every regulated home they let.
+          </p>
+          <p>
+            A social home has a capped rent: in 2026 at most €<span data-fact="v7:socialCap" data-fmt="2"></span> a month.
+            Getting one is a matter of time, because it goes to whoever has been registered longest. In the Amsterdam
+            region the average wait was <b data-fact="v7:waitLatest" data-fmt="1"></b> years in
+            <span data-fact="v7:waitLatest.period"></span>; in the city of Utrecht each advertised home drew
+            <b data-fact="v7:responses" data-fmt="int"></b> responses. Few homes come free: in 2024 only
+            <span data-fact="v7:turnover" data-fmt="1"></span> of every 100 association homes got a new tenant.
+          </p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v7-tree" data-gaze="fig-v7-tree">
@@ -420,6 +434,23 @@
                 below it. Treemaps make small categories almost invisible: the 0.1% of homes with an unknown owner are
                 left out of the drawing.
               </div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v7-queue" data-gaze="fig-v7-queue">
+            <figcaption>
+              <span class="viz-no">Figure 7.2, pictogram</span>
+              <p class="fig-title">A decade in line</p>
+              <p class="fig-sub">One figure per year of the average wait for a housing association home, Amsterdam region</p>
+            </figcaption>
+            <div class="chart" id="chart-v7-queue"></div>
+            <p class="fig-source">Source: Woonruimteverdeling in de regio Amsterdam, Jaarrapportage 2024 (PWNR and AFWC), p. 49.</p>
+            <div class="notes" data-for="fig-v7-queue">
+              <div class="tabs" role="tablist" aria-label="Figure 7.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">The average registration time of people who were offered an association home in the Amsterdam region in 2024, urgent cases left out. In 2023 it was 12.1 years.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One figure per year, rounded up; the last one is drawn faint for the part of a year. Figures grow from a child to an adult because many register young and are offered a home years later.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>An average hides a spread: some get a home sooner through urgency or luck in a lottery, others wait far longer for a family home. Waiting times elsewhere are shorter, but rarely short.</div>
             </div>
           </figure>
         </div>

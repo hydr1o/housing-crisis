@@ -32,3 +32,15 @@ export interface V6 {
   oecd: { country: string; series: { year: number; value: number }[] }[] | null
   sources: Record<string, unknown>
 }
+
+/** Visual 7, social housing (scripts/data/spreads/v7.mjs). */
+export interface V7 {
+  corporations: { share2012: number; shareLast: number; added: number; addedByCorporations: number; lastYear: number }
+  wait: ManualFigure
+  waitLatest: ManualFigure & { value: number; period: string }
+  responses: ManualFigure
+  turnover: ManualFigure
+  socialCap: ManualFigure
+  threshold: ManualFigure
+  sources: Record<string, unknown>
+}
