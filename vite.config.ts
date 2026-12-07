@@ -26,7 +26,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        story: resolve(__dirname, 'index.html'),
+        spreads: resolve(__dirname, 'index.html'),
+        story: resolve(__dirname, 'story.html'),
         magazine: resolve(__dirname, 'magazine.html'),
         datasets: resolve(__dirname, 'datasets.html'),
         moves: resolve(__dirname, 'moves.html'),

@@ -16,7 +16,7 @@ export function showTip(html: string, x: number, y: number) {
 }
 export const hideTip = () => tip().classList.remove('is-on')
 
-function frame(el: HTMLElement, height: number, m = { t: 16, r: 92, b: 26, l: 40 }) {
+export function frame(el: HTMLElement, height: number, m = { t: 16, r: 92, b: 26, l: 40 }) {
   el.replaceChildren()
   const width = Math.max(280, el.clientWidth)
   const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img')
@@ -24,7 +24,7 @@ function frame(el: HTMLElement, height: number, m = { t: 16, r: 92, b: 26, l: 40
 }
 
 /** End labels that keep at least `gap` px apart, nudged in order. */
-function spread(ys: number[], gap: number) {
+export function spread(ys: number[], gap: number) {
   const order = ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0])
   for (let k = 1; k < order.length; k++) if (order[k][0] - order[k - 1][0] < gap) order[k][0] = order[k - 1][0] + gap
   const out = [...ys]

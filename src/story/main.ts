@@ -1,5 +1,6 @@
 import { drawBuilding, drawEurope, drawMap, drawPrices, drawProvinces, drawRatio, drawShares, drawTreemap } from './charts'
 import { drawNetwork } from './network'
+import { fillFacts } from './facts'
 import { setupTabs } from './tabs'
 import { drawTextNet, textNetText, type TextNet } from './textnet'
 import type { Affordability, Building, Europe, Geo, MapData, Moves, Tenure } from './types'
@@ -28,33 +29,7 @@ interface Data {
   'text-network': TextNet
 }
 
-const ORD = (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n % 100 >> 3 ^ 1 && n % 10 < 4 ? n % 10 : 0] ?? 'th'}`
-const FMT: Record<string, (v: number) => string> = {
-  '0': (v) => Math.round(v).toLocaleString('en-GB'),
-  '1': (v) => v.toFixed(1),
-  '2': (v) => v.toFixed(2),
-  int: (v) => Math.round(v).toLocaleString('en-GB'),
-  abs: (v) => Math.abs(Math.round(v)).toLocaleString('en-GB'),
-  pct: (v) => `${Math.round(v * 100)}%`,
-  ord: ORD,
-}
-
 const $ = (id: string) => document.getElementById(id) as HTMLElement
-
-/** Numbers in the text come from the same files as the charts: `data-fact="file:path.to.value"`. */
-function fillFacts(data: Partial<Data>) {
-  for (const el of document.querySelectorAll<HTMLElement>('[data-fact]')) {
-    const [file, path] = el.dataset.fact!.split(':')
-    let v: unknown = data[file as Name]
-    for (const k of path.split('.')) v = v == null ? undefined : (v as Record<string, unknown>)[k]
-    if (v == null) {
-      el.textContent = '?'
-      console.warn('missing fact', el.dataset.fact)
-      continue
-    }
-    el.textContent = typeof v === 'number' ? (FMT[el.dataset.fmt ?? ''] ?? String)(v) : String(v)
-  }
-}
 
 function draw(d: Partial<Data>) {
   const jobs: [string, () => void][] = [
@@ -90,7 +65,7 @@ async function main() {
     }),
   )
   const data = Object.fromEntries(entries) as Partial<Data>
-  fillFacts(data)
+  fillFacts(data as Record<string, unknown>)
   if (data['text-network'])
     textNetText($('text-5'), { data: $('notes-5-data'), method: $('notes-5-method'), reading: $('notes-5-reading') }, data['text-network'])
 
