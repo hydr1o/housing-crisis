@@ -36,7 +36,7 @@ export function drawCompletions(el: HTMLElement, d: V10) {
 export function drawLeadTime(el: HTMLElement, d: V10) {
   const s = d.leadTime
   const t = (q: string) => Number(q.slice(0, 4)) + (Number(q.slice(-1)) - 1) / 4
-  const { svg, g, iw, ih } = plot(el, 200, { t: 20, r: 70, b: 26, l: 34 })
+  const { svg, g, iw, ih } = plot(el, 200, { t: 20, r: 84, b: 26, l: 34 })
   const x = d3.scaleLinear().domain([t(s[0].quarter), t(s.at(-1)!.quarter)]).range([0, iw])
   const y = d3.scaleLinear().domain([0, d3.max(s, (r) => r.median)! * 1.15]).nice().range([ih, 0])
   svg.attr('aria-label', `Median time from building permit to completion of a new home: ${d.leadFirst} months in ${d.leadFirstYear}, ${d.leadLast} in ${d.leadLastYear}.`)

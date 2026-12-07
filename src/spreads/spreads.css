@@ -1,3 +1,9 @@
+/* Hallmark · shape: two-page spreads, a text page beside a visual page, one spread per screen · genre: atmospheric · theme: custom (the night tokens) · redesign: restyle · job: read the Dutch housing crisis in eleven visuals · idea: "the country after dark: a grey night ledger where purple marks only what to look at, the series each figure argues from and the reader's own gaze" · vibe: "nocturnal, exact, documentary, quiet, close"
+ * paper: oklch(0.14 0.010 300) · accent: oklch(0.70 0.13 300) · display: Newsreader · body: Archivo · hero: the contents spread, the title beside the eleven visuals in four chapters · nav: the contents spread and the folio strip · footer: coda and method note · imagery: the eleven visuals and two line drawings (a ship, a nitrogen atom), no photographs · signature: the dwell line that fills purple under a figure while the eyes rest on it
+ * axes: dark/roman-serif/chromatic-violet · posture: Restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · waive 80 · div.art holds two line drawings, the ship on v1 at 16% opacity behind the text and the nitrogen atom plate above figure 3.1, neither carrying a figure · the editor's plan asks for both: the land won from the sea and a scientific plate for nitrogen */
+/* Hallmark · waive 82 · the 27 marks are one dot per EU country in figure 1.2's dot plot, each placed by its own value; the 100 marks are figure 5.1's people grid, its share also set in type beside it · the editor's plan asks for the people grid, and a dot plot needs one dot per country */
+/* Hallmark · dropped /src/story/main.ts, 52,135, 65% · index.html is now the spreads edition, run by /src/spreads/main.ts; the seven-figure story, its script, figures and ids moved unchanged to story.html */
 /* Spreads: the edition as full-screen two-page spreads, text page left and visual page right. The
    night theme (night.css) and the figure furniture (base.css, story.css) carry over; this file only
    lays the pages out and adds what the spreads alone need. */
@@ -65,7 +71,9 @@
   .sp {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    min-height: 100vh;
+    min-height: 100svh;
+    max-width: 1520px;
+    margin-inline: auto;
     scroll-snap-align: start;
   }
   .sp--wide { grid-template-columns: minmax(0, 1fr); }
@@ -124,3 +132,8 @@
 
 /* a named gap in the data: what no one counts */
 .gap-note { border-left: 2px solid var(--price); padding-left: var(--space-sm); }
+
+/* --- states: a focus ring at full strength, a press that answers at once ----------------------- */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:where(a, button):active { opacity: 0.72; }
+.sp h1, .sp h2 { text-wrap: balance; }

@@ -139,7 +139,7 @@ export function drawRatio(el: HTMLElement, d: Affordability) {
 /* Fig. 2: a century of building ---------------------------------------------------------------- */
 
 export function drawBuilding(el: HTMLElement, d: Building) {
-  const { svg, iw, ih, m } = frame(el, 340, { t: 30, r: 12, b: 26, l: 46 })
+  const { svg, iw, ih, m } = frame(el, 340, { t: 30, r: 16, b: 26, l: 46 })
   const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`)
   const s = d.series.filter((r) => r.year >= 1926)
   const x = d3.scaleBand<number>().domain(s.map((r) => r.year)).range([0, iw]).paddingInner(0.18)
@@ -409,5 +409,8 @@ export function drawEurope(el: HTMLElement, d: Europe) {
   const jump = path.find((p, i) => i > 0 && p.overburdenMarketRent - path[i - 1].overburdenMarketRent > 10)
   g.append('text').attr('class', 'label-strong halo').attr('x', x(first.hpiGrowth) + 8).attr('y', y(first.overburdenMarketRent) + 14).text(`NL ${first.year}`)
   g.append('text').attr('class', 'label-strong halo').attr('x', x(last.hpiGrowth) + 10).attr('y', y(last.overburdenMarketRent) - 10).text(`Netherlands ${last.year}`)
-  if (jump) g.append('text').attr('class', 'note-text halo').attr('x', x(jump.hpiGrowth) - 10).attr('y', y(jump.overburdenMarketRent) + 4).attr('text-anchor', 'end').text(`${jump.year}: step in the series`)
+  // the label sits left of its dot, unless the dot is too near the left edge for it to fit
+  const jx = jump ? x(jump.hpiGrowth) : 0
+  const flip = jx < 140
+  if (jump) g.append('text').attr('class', 'note-text halo').attr('x', flip ? jx + 10 : jx - 10).attr('y', y(jump.overburdenMarketRent) + 4).attr('text-anchor', flip ? 'start' : 'end').text(`${jump.year}: step in the series`)
 }

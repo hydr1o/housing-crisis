@@ -52,7 +52,7 @@ export function drawRentIndex(el: HTMLElement, d: V8) {
 /** Yearly rent increase by type of rental since 2015. */
 export function drawRentByType(el: HTMLElement, d: V8) {
   const s = d.byType
-  const { svg, g, iw, ih } = plot(el, 200, { t: 16, r: 142, b: 26, l: 48 })
+  const { svg, g, iw, ih } = plot(el, 200, { t: 16, r: 152, b: 26, l: 48 })
   const x = d3.scaleLinear().domain(d3.extent(s, (r) => r.year) as [number, number]).range([0, iw])
   const keys = [
     { key: 'social', label: 'Housing associations', colour: 'var(--muted-mark)' },

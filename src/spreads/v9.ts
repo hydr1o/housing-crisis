@@ -53,7 +53,7 @@ export function drawPriceMultiples(el: HTMLElement, legendEl: HTMLElement, d: V9
 /** The latest yearly rent increase per province and big city, sorted, against the national figure. */
 export function drawRentRegions(el: HTMLElement, d: V9) {
   const s = d.rent
-  const { svg, g, iw } = plot(el, s.length * 22 + 36, { t: 26, r: 40, b: 10, l: 118 })
+  const { svg, g, iw } = plot(el, s.length * 22 + 48, { t: 26, r: 40, b: 22, l: 118 })
   const lo = d3.min(s, (r) => r.increase) as number
   const hi = d3.max(s, (r) => r.increase) as number
   const x = d3.scaleLinear().domain([lo - 0.3, hi + 0.2]).range([0, iw])

@@ -40,7 +40,8 @@
 
   /* chart series: the accent leads, the rest are grey steps */
   --color-price: var(--color-accent);
-  --color-income: #87858b;      /* oklch(0.62 0.010 300), wages and the 100,000+ years */
+  --color-income: #85887e;      /* oklch(0.62 0.015 120), wages and the 100,000+ years; a faint warm grey, so it
+                                   clears the accent and the context grey by OKLab ΔE 15 (the hue-300 grey reached 14.5) */
   --color-cpi: #5e5c63;         /* oklch(0.48 0.010 300), dashed */
   --color-mark: #59575d;        /* oklch(0.46 0.010 300), context bars and dots */
   --color-owner: #5e5c64;       /* oklch(0.48 0.012 300), owner-occupied, ink label */
