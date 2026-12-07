@@ -136,6 +136,7 @@ export interface V5 {
 export interface V10 {
   completions: { year: number; homes: number }[]
   target: number
+  pace: { from: number; to: number; mean: number; ratio: number }
   leadTime: { quarter: string; median: number }[]
   leadFirst: number
   leadFirstYear: number
@@ -162,6 +163,7 @@ export interface V3 {
 }
 
 export interface V4 {
+  facts: { queueLatest: ManualFigure; queueFirst: ManualFigure; waitingAtLeast: ManualFigure }
   queue: { period: string; requests: number }[]
   queueStatus: string
   connections: { yearly: ManualFigure; firstHalf2026: ManualFigure }

@@ -2,6 +2,7 @@
 import * as d3 from 'd3'
 import { drawPrices, drawRatio } from '../story/charts'
 import { endLabels, plot, tip, xTicks, yGrid } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V6 } from './types'
 
@@ -11,10 +12,12 @@ const monthName = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice
 const euro = (v: number) => `€${Math.round(v / 1000)}k`
 
 export function drawV6(d: Partial<Data>) {
-  drawPrices($('chart-v6-prices'), d.affordability!)
-  drawRatio($('chart-v6-ratio'), d.affordability!)
-  drawRates($('chart-v6-rates'), d.v6!)
-  drawProvinceSlope($('chart-v6-provinces'), d.v6!)
+  each({
+    prices: () => drawPrices($('chart-v6-prices'), d.affordability!),
+    ratio: () => drawRatio($('chart-v6-ratio'), d.affordability!),
+    rates: () => drawRates($('chart-v6-rates'), d.v6!),
+    provinces: () => drawProvinceSlope($('chart-v6-provinces'), d.v6!),
+  })
 }
 
 /** New-mortgage rates per month, the Netherlands against the euro area. */

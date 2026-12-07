@@ -1,6 +1,7 @@
 // Visual 3, nitrogen: the atom, the scale of the deposition rules, and the rulings on the pipeline.
 import * as d3 from 'd3'
 import { plot, tip } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V3 } from './types'
 import { drawPipeline } from './v2'
@@ -11,9 +12,11 @@ const $ = (id: string) => document.getElementById(id) as HTMLElement
 export function drawV3(d: Partial<Data>) {
   const art = document.getElementById('art-v3')
   if (art && !art.firstChild) art.innerHTML = atom
-  drawScaleRuler($('chart-v3-ruler'), d.v3!)
-  drawPipeline($('chart-v3-pipeline'), d.v2!, d.v3!.marks)
-  listTimeline($('timeline-v3'), d.v3!.timeline)
+  each({
+    ruler: () => drawScaleRuler($('chart-v3-ruler'), d.v3!),
+    pipeline: () => drawPipeline($('chart-v3-pipeline'), d.v2!, d.v3!.marks),
+    timeline: () => listTimeline($('timeline-v3'), d.v3!.timeline),
+  })
 }
 
 /** The timeline from the manual file, as a list; events whose source is unchecked are marked. */

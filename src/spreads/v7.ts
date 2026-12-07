@@ -2,15 +2,18 @@
 import * as d3 from 'd3'
 import { drawShares, drawTreemap } from '../story/charts'
 import { plot, tip } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V7 } from './types'
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement
 
 export function drawV7(d: Partial<Data>) {
-  drawTreemap($('chart-v7-tree'), d.tenure!)
-  drawShares($('chart-v7-shares'), d.tenure!)
-  drawDoorQueue($('chart-v7-queue'), d.v7!)
+  each({
+    tree: () => drawTreemap($('chart-v7-tree'), d.tenure!),
+    shares: () => drawShares($('chart-v7-shares'), d.tenure!),
+    queue: () => drawDoorQueue($('chart-v7-queue'), d.v7!),
+  })
 }
 
 /** One figure per year of waiting, growing from a child to an adult, in line for one door. */

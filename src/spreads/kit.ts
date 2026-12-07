@@ -23,9 +23,11 @@ export function yGrid(g: G, y: d3.ScaleLinear<number, number>, iw: number, ticks
   g.append('g').selectAll('text').data(ticks).join('text').attr('class', 'tick').attr('x', -8).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text(label)
 }
 
-/** Year (or other) labels under the plot. */
-export function xTicks(g: G, at: (v: number) => number, ih: number, values: number[], label: (v: number) => string = String) {
-  g.append('g').selectAll('text').data(values).join('text').attr('class', 'tick').attr('x', at).attr('y', ih + 18).attr('text-anchor', 'middle').text(label)
+/** Year (or other) labels under the plot; a label too close to the next one is dropped, the last always kept. */
+export function xTicks(g: G, at: (v: number) => number, ih: number, values: number[], label: (v: number) => string = String, gap = 34) {
+  const kept: number[] = []
+  for (const v of [...values].reverse()) if (!kept.length || at(kept[0]) - at(v) >= gap) kept.unshift(v)
+  g.append('g').selectAll('text').data(kept).join('text').attr('class', 'tick').attr('x', at).attr('y', ih + 18).attr('text-anchor', 'middle').text(label)
 }
 
 /** Direct labels at the right end of lines, nudged apart so none overlap. */

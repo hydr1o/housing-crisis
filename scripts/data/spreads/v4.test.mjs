@@ -10,3 +10,7 @@ test('at least this many homes wait: Enexis waiting plus Stedin waiting', () => 
 test('every operator figure is labelled trade press', () =>
   assert.ok(d.operators.length === 2 && d.operators.every((o) => o.label === 'trade press')))
 test('both timelines come from the manual files', () => assert.ok(d.tracks.nitrogen.length > 0 && d.tracks.grid.length > 0))
+test('the text-page numbers from the pending LAN and trade-press figures stay pending', () => {
+  assert.deepEqual([d.facts.queueLatest.value, d.facts.queueFirst.value, d.facts.waitingAtLeast.value], [15498, 668, 110400])
+  assert.ok(['queueLatest', 'queueFirst', 'waitingAtLeast'].every((k) => d.facts[k].status === 'pending'))
+})

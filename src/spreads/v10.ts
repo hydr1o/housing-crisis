@@ -1,6 +1,7 @@
 // Visual 10, forecast: completions against the target, the time a new home takes, households to 2050.
 import * as d3 from 'd3'
 import { endLabels, fmt, plot, tip, xTicks, yGrid } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V10 } from './types'
 
@@ -8,10 +9,11 @@ const $ = (id: string) => document.getElementById(id) as HTMLElement
 const k = (v: number) => (v ? `${v / 1000}k` : '0')
 
 export function drawV10(d: Partial<Data>) {
-  const v = d.v10!
-  drawCompletions($('chart-v10-completions'), v)
-  drawLeadTime($('chart-v10-lead'), v)
-  drawHouseholds($('chart-v10-households'), v)
+  each({
+    completions: () => drawCompletions($('chart-v10-completions'), d.v10!),
+    lead: () => drawLeadTime($('chart-v10-lead'), d.v10!),
+    households: () => drawHouseholds($('chart-v10-households'), d.v10!),
+  })
 }
 
 /** New homes completed per year since 2015 against the 100,000 target. */

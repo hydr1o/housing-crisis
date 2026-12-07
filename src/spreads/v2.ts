@@ -3,6 +3,7 @@
 import * as d3 from 'd3'
 import { drawBuilding } from '../story/charts'
 import { cssVar, endLabels, fmt, minus, pct1, plot, tip, xTicks, yGrid } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V2 } from './types'
 
@@ -11,12 +12,13 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const monthName = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`
 
 export function drawV2(d: Partial<Data>) {
-  drawBuilding($('chart-v2-built'), d.building!)
-  const v = d.v2!
-  drawPipeline($('chart-v2-pipeline'), v)
-  drawCostStrips($('chart-v2-costs'), v)
-  drawLag($('chart-v2-lag'), v)
-  drawSizes($('chart-v2-sizes'), v)
+  each({
+    built: () => drawBuilding($('chart-v2-built'), d.building!),
+    pipeline: () => drawPipeline($('chart-v2-pipeline'), d.v2!),
+    costs: () => drawCostStrips($('chart-v2-costs'), d.v2!),
+    lag: () => drawLag($('chart-v2-lag'), d.v2!),
+    sizes: () => drawSizes($('chart-v2-sizes'), d.v2!),
+  })
 }
 
 /** Permits, starts and completions per year; reused by visual 3 with dated marks. */
@@ -60,7 +62,7 @@ export function drawPipeline(el: HTMLElement, d: V2, marks: { date: string; labe
 /** Two one-row heatmaps on one monthly axis: year-on-year change in material and wage costs. */
 export function drawCostStrips(el: HTMLElement, d: V2) {
   const s = d.costs.filter((r) => r.materialsYoY != null && r.wagesYoY != null)
-  const { svg, g, iw } = plot(el, 168, { t: 34, r: 16, b: 46, l: 78 })
+  const { svg, g, iw } = plot(el, 182, { t: 34, r: 16, b: 60, l: 78 })
   const row = 34
   const x = d3.scaleBand<string>().domain(s.map((r) => r.month)).range([0, iw]).paddingInner(0)
   const max = d3.max(s, (r) => Math.max(Math.abs(r.materialsYoY!), Math.abs(r.wagesYoY!))) as number
@@ -84,11 +86,12 @@ export function drawCostStrips(el: HTMLElement, d: V2) {
   const years = [...new Set(s.map((r) => r.month.slice(0, 4)))].filter((yr) => s.some((r) => r.month === `${yr}-01`))
   xTicks(g, (v) => x(`${v}-01`)! + 2, row * 2 + 6, years.map(Number).filter((yr, i) => iw > 420 || i % 2 === 0))
   const mx = (m: string) => x(m)! + x.bandwidth() / 2
-  g.append('text').attr('class', 'note-text halo').attr('x', mx(pm.month)).attr('y', -8).attr('text-anchor', 'middle').text(`${monthName(pm.month)}: ${pct1(pm.materialsYoY!)}`)
+  // on a narrow page the two peak labels take a row each
+  g.append('text').attr('class', 'note-text halo').attr('x', mx(pm.month)).attr('y', iw < 420 ? -22 : -8).attr('text-anchor', 'middle').text(`${monthName(pm.month)}: ${pct1(pm.materialsYoY!)}`)
   g.append('text').attr('class', 'note-text halo').attr('x', Math.min(mx(pw.month), iw - 4)).attr('y', -8).attr('text-anchor', 'end').text(`wages ${monthName(pw.month)}: ${pct1(pw.wagesYoY!)}`)
   // the colour key, drawn from the same scale
   const kw = Math.min(180, iw * 0.45)
-  const key = g.append('g').attr('transform', `translate(${iw - kw},${row * 2 + 34})`)
+  const key = g.append('g').attr('transform', `translate(${iw - kw},${row * 2 + 48})`)
   const steps = d3.range(-1, 1.0001, 0.05)
   key.selectAll('rect').data(steps).join('rect').attr('x', (t) => ((t + 1) / 2) * kw).attr('width', kw / steps.length + 0.5).attr('height', 6).attr('fill', (t) => colour(t * max))
   for (const [t, label] of [[-1, `falling`], [0, '0'], [1, `rising`]] as const)
@@ -156,6 +159,9 @@ export function drawSizes(el: HTMLElement, d: V2) {
     )
   }
   endLabels(g, iw, labels.map((l) => ({ y: y(share(lastYr, l)), text: l, strong: small.has(l) })), 14)
-  if (over)
-    g.append('text').attr('class', 'note-text halo').attr('x', x(over) - 6).attr('y', y(share(over, '50 to 75 m²')) - 10).attr('text-anchor', 'end').text(`${over}: 50 to 75 m² overtakes 100 to 150 m²`)
+  if (over) {
+    // one line on a wide page, two on a narrow one, so it stays clear of the axis labels
+    const lines = iw < 360 ? [`${over}: 50 to 75 m²`, 'overtakes 100 to 150 m²'] : [`${over}: 50 to 75 m² overtakes 100 to 150 m²`]
+    lines.forEach((t, i) => g.append('text').attr('class', 'note-text halo').attr('x', x(over) - 6).attr('y', y(share(over, '50 to 75 m²')) - 10 - (lines.length - 1 - i) * 14).attr('text-anchor', 'end').text(t))
+  }
 }

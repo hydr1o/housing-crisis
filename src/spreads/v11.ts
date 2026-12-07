@@ -2,6 +2,7 @@
 // province's land mix, and where such a city would rank.
 import * as d3 from 'd3'
 import { fmt, plot, tip } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V11 } from './types'
 
@@ -10,10 +11,11 @@ const SHADES = ['var(--r5)', 'var(--r4)', 'var(--r3)', 'var(--r2)', 'var(--r1)',
 const cityName = (n: string) => (n === "'s-Gravenhage" ? 'The Hague' : n)
 
 export function drawV11(d: Partial<Data>) {
-  const v = d.v11!
-  drawAreaCompare($('chart-v11-area'), v)
-  drawCityRanking($('chart-v11-cities'), v)
-  drawLandMix($('chart-v11-mix'), v)
+  each({
+    area: () => drawAreaCompare($('chart-v11-area'), d.v11!),
+    cities: () => drawCityRanking($('chart-v11-cities'), d.v11!),
+    mix: () => drawLandMix($('chart-v11-mix'), d.v11!),
+  })
 }
 
 /** Area-true squares on one baseline: the city at two densities, the lake, Flevoland and the province. */
@@ -34,7 +36,17 @@ export function drawAreaCompare(el: HTMLElement, d: V11) {
   // horizontal on a wide page; one square per row, label beside it, on a narrow one
   const k = narrow ? Math.min((width - 150) / d3.max(roots)!, 4) : Math.min((width - gap * (items.length - 1)) / sum, 230 / d3.max(roots)!)
   const sides = roots.map((r) => r * k)
-  const height = narrow ? d3.sum(sides) + gap * items.length : d3.max(sides)! + 46
+  // on a wide page a label that would run into the one before it drops to a second row
+  const xs = sides.map((_, i) => d3.sum(sides.slice(0, i)) + gap * i)
+  const ends = [-Infinity, -Infinity]
+  const rowOf = items.map((it, i) => {
+    const w = Math.max(it.label.length, 12) * 6.6
+    const r = xs[i] >= ends[0] + 8 ? 0 : 1
+    ends[r] = xs[i] + w
+    return r
+  })
+  const rows = narrow ? 1 : d3.max(rowOf)! + 1
+  const height = narrow ? d3.sum(sides) + gap * items.length : d3.max(sides)! + 46 + (rows - 1) * 40
   const { svg, g } = plot(el, height, { t: 0, r: 0, b: 0, l: 0 })
   svg.attr('aria-label', `Land needed for 384,000 homes: a city of ${d.nl.cityKm2} km² at national density or ${d.flevoland.cityKm2} km² at Flevoland’s, against the Markermeer’s ${d.markermeer.value} km² and Flevoland’s ${d.flevolandLand} km² of land; with the country’s mix of farmland and nature around it, a province of ${fmt(d.nl.provinceKm2)} km².`)
   let pos = 0
@@ -50,8 +62,9 @@ export function drawAreaCompare(el: HTMLElement, d: V11) {
       g.append('text').attr('class', 'tick').attr('x', d3.max(sides)! + 12).attr('y', y + s / 2 + 16).text(`${fmt(it.km2)} km²`)
       pos += s + gap
     } else {
-      g.append('text').attr('class', i === 0 ? 'label-strong' : 'note-text').attr('x', x).attr('y', base + 18).text(it.label)
-      g.append('text').attr('class', 'tick').attr('x', x).attr('y', base + 36).text(`${fmt(it.km2)} km²`)
+      const dy = rowOf[i] * 40
+      g.append('text').attr('class', i === 0 ? 'label-strong' : 'note-text').attr('x', x).attr('y', base + 18 + dy).text(it.label)
+      g.append('text').attr('class', 'tick').attr('x', x).attr('y', base + 36 + dy).text(`${fmt(it.km2)} km²`)
       pos += s + gap
     }
   })

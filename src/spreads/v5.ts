@@ -2,6 +2,7 @@
 import * as d3 from 'd3'
 import { drawEurope } from '../story/charts'
 import { endLabels, plot, tip, xTicks, yGrid } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V5 } from './types'
 
@@ -9,10 +10,11 @@ const $ = (id: string) => document.getElementById(id) as HTMLElement
 const TITLES = { overcrowding: 'Overcrowded homes', overburden: 'Housing costs over 40% of income' }
 
 export function drawV5(d: Partial<Data>) {
-  const v = d.v5!
-  drawPeopleGrid($('chart-v5-people'), v.youngStuck.value as number, v.youngStuck.status === 'pending')
-  drawEurope($('chart-v5-europe'), d.europe!)
-  drawProxies($('chart-v5-proxies'), v)
+  each({
+    people: () => drawPeopleGrid($('chart-v5-people'), d.v5!.youngStuck.value as number, d.v5!.youngStuck.status === 'pending'),
+    europe: () => drawEurope($('chart-v5-europe'), d.europe!),
+    proxies: () => drawProxies($('chart-v5-proxies'), d.v5!),
+  })
 }
 
 /** Two small panels, NL against the EU average over time, each on its own scale. */

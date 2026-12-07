@@ -2,6 +2,7 @@
 // waiting per operator, and the nitrogen and grid events on one time axis.
 import * as d3 from 'd3'
 import { fmt, plot, tip } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V4 } from './types'
 import { listTimeline } from './v3'
@@ -10,11 +11,12 @@ const $ = (id: string) => document.getElementById(id) as HTMLElement
 const unchecked = (status: string) => (status === 'pending' ? '<br><span class="k">source not yet checked</span>' : '')
 
 export function drawV4(d: Partial<Data>) {
-  const v = d.v4!
-  drawQueue($('chart-v4-queue'), v)
-  drawOperators($('chart-v4-operators'), v)
-  drawDualTimeline($('chart-v4-timeline'), v)
-  listTimeline($('timeline-v4'), v.tracks.grid)
+  each({
+    queue: () => drawQueue($('chart-v4-queue'), d.v4!),
+    operators: () => drawOperators($('chart-v4-operators'), d.v4!),
+    timeline: () => drawDualTimeline($('chart-v4-timeline'), d.v4!),
+    list: () => listTimeline($('timeline-v4'), d.v4!.tracks.grid),
+  })
 }
 
 /** Two panels on one axis of periods: the large-user queue above, small-consumer connections below, each with its own scale. */
@@ -35,7 +37,7 @@ export function drawQueue(el: HTMLElement, d: V4) {
   const t1 = y1.ticks(3)
   g.append('g').selectAll('line').data(t1).join('line').attr('class', 'grid').attr('x1', 0).attr('x2', iw).attr('y1', y1).attr('y2', y1)
   g.append('g').selectAll('text').data(t1).join('text').attr('class', 'tick').attr('x', -8).attr('y', (v) => y1(v) + 4).attr('text-anchor', 'end').text((v) => (v ? `${v / 1000}k` : '0'))
-  g.append('text').attr('class', 'label-strong').attr('x', 0).attr('y', -10).text('Large users waiting for a connection')
+  g.append('text').attr('class', 'label-strong').attr('x', 0).attr('y', -10).text('Requests from large users in the queue')
   tip(
     g.append('g').selectAll('rect').data(d.queue).join('rect')
       .attr('x', (q) => x(q.period.slice(0, 4))!).attr('width', x.bandwidth())

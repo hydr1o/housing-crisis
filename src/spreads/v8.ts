@@ -3,18 +3,20 @@
 import * as d3 from 'd3'
 import { drawTextNet } from '../story/textnet'
 import { endLabels, fmt, plot, tip, xTicks, yGrid } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { V8 } from './types'
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement
 
 export function drawV8(d: Partial<Data>) {
-  const v = d.v8!
-  drawRentIndex($('chart-v8-index'), v)
-  drawRentByType($('chart-v8-types'), v)
-  drawBurden($('chart-v8-burden'), v)
-  drawPrivateLandlords($('chart-v8-landlords'), v)
-  drawReactions($('chart-v8-reactions'), v)
+  each({
+    index: () => drawRentIndex($('chart-v8-index'), d.v8!),
+    types: () => drawRentByType($('chart-v8-types'), d.v8!),
+    burden: () => drawBurden($('chart-v8-burden'), d.v8!),
+    landlords: () => drawPrivateLandlords($('chart-v8-landlords'), d.v8!),
+    reactions: () => drawReactions($('chart-v8-reactions'), d.v8!),
+  })
 }
 
 export function drawV8Text(d: Partial<Data>) {
@@ -121,7 +123,7 @@ export function drawReactions(el: HTMLElement, d: V8) {
   const s = d.reactions
   const t = (p: string) => Number(p.slice(0, 4)) + (Number(p.slice(-1)) - 1) / 4
   const pending = s.some((r) => r.status === 'pending')
-  const { svg, g, iw, ih } = plot(el, 200, { t: 30, r: 16, b: 26, l: 36 })
+  const { svg, g, iw, ih } = plot(el, pending ? 214 : 200, { t: pending ? 44 : 30, r: 16, b: 26, l: 36 })
   const x = d3.scaleLinear().domain([t(s[0].period), t(s.at(-1)!.period)]).range([0, iw])
   const y = d3.scaleLinear().domain([0, (d3.max(s, (r) => r.value) as number) * 1.15]).nice().range([ih, 0])
   const law = Number(d.law.date.slice(0, 4)) + (Number(d.law.date.slice(5, 7)) - 1) / 12
@@ -135,5 +137,6 @@ export function drawReactions(el: HTMLElement, d: V8) {
   )
   g.append('line').attr('class', 'axis').attr('x1', x(law)).attr('x2', x(law)).attr('y1', -6).attr('y2', ih)
   g.append('text').attr('class', 'note-text halo').attr('x', x(law) - 6).attr('y', -12).attr('text-anchor', 'end').text('rent law, 1 July 2024')
-  if (pending) g.append('text').attr('class', 'note-text halo').attr('x', 0).attr('y', -12).text('source not yet checked')
+  // a row above the law's label, so the chart's one pending marker stays readable
+  if (pending) g.append('text').attr('class', 'note-text halo').attr('x', 0).attr('y', -28).text('source not yet checked')
 }

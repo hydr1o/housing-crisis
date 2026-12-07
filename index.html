@@ -345,13 +345,13 @@
             a new connection waits in a queue until the network is expanded.
           </p>
           <p>
-            By the middle of 2026 <b data-fact="v4:queue.4.requests" data-fmt="int"></b> large users were in the regional
-            operators’ queue, up from <span data-fact="v4:queue.0.requests" data-fmt="int"></span> in 2022. The regulator,
+            By the middle of 2026 the regional operators’ queue held <b data-fact="v4:facts.queueLatest" data-fmt="int"></b>
+            requests from large users, up from <span data-fact="v4:facts.queueFirst" data-fmt="int"></span> in 2022. The regulator,
             ACM, decides who goes first; since July 2026 small users, new homes among them, share one queue.
           </p>
           <p class="gap-note">
             No official monitor counts the homes waiting for a connection. The figures on the right are what two of the
-            three large operators told the trade press: at least <b data-fact="v4:waitingAtLeast" data-fmt="int"></b> homes
+            three large operators told the trade press: at least <b data-fact="v4:facts.waitingAtLeast" data-fmt="int"></b> homes
             waiting at Enexis and Stedin, with Liander unknown.
           </p>
           <ol class="timeline" id="timeline-v4" aria-label="Grid events"></ol>
@@ -372,7 +372,7 @@
               </div>
               <div class="tabpanel" role="tabpanel" data-tab="data">Queue: requests from large users waiting to take power from the regional grids, one value per year and one at 30 June 2026. Connections: new small-consumer connections, given as a range of 104,000 to 110,000 a year for 2022 to 2025, and one count for January to June 2026.</div>
               <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two panels on one axis of periods, each with its own scale; this is not a dual axis. The last column is half a year.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The queue is large users: businesses, schools, care homes. Homes connect as small users, and their connections held steady. How many homes wait for one is not in these numbers.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The queue counts requests from large users: businesses, schools, care homes. Homes connect as small users, and their connections held steady. How many homes wait for one is not in these numbers.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v4-operators" data-gaze="fig-v4-operators">
@@ -1103,7 +1103,7 @@
               </div>
               <div class="tabpanel" role="tabpanel" data-tab="data">New construction per year as in figure 2.1, from 2015.</div>
               <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One bar per year, the target as a line.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The target has applied since 2022; the earlier years show the pace the target set out to double.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The target has applied since 2022. From <span data-fact="v10:pace.from"></span> to <span data-fact="v10:pace.to"></span> the country completed about <span data-fact="v10:pace.mean" data-fmt="int"></span> homes a year; the target asks for <span data-fact="v10:pace.ratio"></span> times that pace.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v10-lead" data-gaze="fig-v10-lead">

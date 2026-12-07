@@ -18,7 +18,15 @@ export function buildV4() {
     label: fig(`${k}Waiting`).label,
     status: fig(`${k}Waiting`).status,
   }))
+  // numbers the text page prints keep the status of the figures they come from
+  const fact = (value, ...from) => ({ value, status: from.every((f) => f.status === 'verified') ? 'verified' : 'pending', source: from[0].source, label: from[0].label })
+  const waiting = OPERATORS.map(([, k]) => fig(`${k}Waiting`))
   return {
+    facts: {
+      queueLatest: fact(queue.value.at(-1).value, queue),
+      queueFirst: fact(queue.value[0].value, queue),
+      waitingAtLeast: fact(operators.reduce((s, o) => s + o.waiting, 0), ...waiting),
+    },
     queue: queue.value.map((q) => ({ period: q.period, requests: q.value })),
     queueStatus: queue.status,
     // the plan gives a yearly range for 2022 to 2025 and one half-year count, not yearly values

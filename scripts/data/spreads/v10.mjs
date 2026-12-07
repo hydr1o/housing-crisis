@@ -18,9 +18,14 @@ export function buildV10() {
   const h0 = hh[0]
   const h50 = hh.find((r) => r.year === 2050)
 
+  // the pace before the target (2022): the years the target set out to raise
+  const before = completions.filter((r) => r.year >= 2015 && r.year <= 2021)
+  const mean = before.reduce((t, r) => t + r.homes, 0) / before.length
+
   return {
     completions,
     target: 100000,
+    pace: { from: before[0].year, to: before.at(-1).year, mean: Math.round(mean), ratio: round(100000 / mean, 1) },
     leadTime,
     leadFirst: years[0].MediaanDoorlooptijdMaanden_4,
     leadFirstYear: Number(years[0].Perioden.slice(0, 4)),

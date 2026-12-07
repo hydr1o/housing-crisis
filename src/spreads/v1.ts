@@ -1,6 +1,7 @@
 // Visual 1, introduction: density per municipality, the EU's densest countries, and the ship.
 import * as d3 from 'd3'
 import { fmt, plot, tip } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { Geo, V1 } from './types'
 import ship from './art/ship.svg?raw'
@@ -10,8 +11,10 @@ const $ = (id: string) => document.getElementById(id) as HTMLElement
 export function drawV1(d: Partial<Data>) {
   const art = document.getElementById('art-v1')
   if (art && !art.firstChild) art.innerHTML = ship
-  drawDensityMap($('chart-v1-density'), $('legend-v1-density'), d.v1!, d.geo!)
-  drawDensityEU($('chart-v1-eu'), d.v1!)
+  each({
+    density: () => drawDensityMap($('chart-v1-density'), $('legend-v1-density'), d.v1!, d.geo!),
+    eu: () => drawDensityEU($('chart-v1-eu'), d.v1!),
+  })
 }
 
 /** People per km² of land per municipality, in quintile classes on the map ramp. */
@@ -59,8 +62,10 @@ export function drawDensityEU(el: HTMLElement, d: V1) {
     (c) => `<b>${c.name}</b><br>${c.density} people per km²<br><span class="k">${d.densityYear}</span>`,
   )
   // labels alternate above and below the dots so neighbours do not collide
-  const lab = s.filter((c) => named.has(c.geo)).sort((a, b) => a.density - b.density)
+  // the Netherlands gets a row of its own above them
+  const lab = s.filter((c) => named.has(c.geo) && c.geo !== 'NL').sort((a, b) => a.density - b.density)
+  g.append('text').attr('class', 'label-strong halo').attr('x', x(nl.density)).attr('y', cy - 26).attr('text-anchor', 'middle').text(`Netherlands ${nl.density}`)
   lab.forEach((c, i) => {
-    g.append('text').attr('class', c.geo === 'NL' ? 'label-strong halo' : 'note-text halo').attr('x', x(c.density)).attr('y', i % 2 ? cy - 12 : cy + 22).attr('text-anchor', 'middle').text(c.geo === 'NL' ? `Netherlands ${c.density}` : c.name)
+    g.append('text').attr('class', 'note-text halo').attr('x', x(c.density)).attr('y', i % 2 ? cy - 12 : cy + 22).attr('text-anchor', 'middle').text(c.geo === 'NL' ? `Netherlands ${c.density}` : c.name)
   })
 }

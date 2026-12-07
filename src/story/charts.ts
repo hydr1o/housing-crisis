@@ -412,5 +412,5 @@ export function drawEurope(el: HTMLElement, d: Europe) {
   // the label sits left of its dot, unless the dot is too near the left edge for it to fit
   const jx = jump ? x(jump.hpiGrowth) : 0
   const flip = jx < 140
-  if (jump) g.append('text').attr('class', 'note-text halo').attr('x', flip ? jx + 10 : jx - 10).attr('y', y(jump.overburdenMarketRent) + 4).attr('text-anchor', flip ? 'start' : 'end').text(`${jump.year}: step in the series`)
+  if (jump) g.append('text').attr('class', 'note-text halo').attr('x', flip ? jx + 10 : jx - 10).attr('y', y(jump.overburdenMarketRent) + (flip ? 18 : 4)).attr('text-anchor', flip ? 'start' : 'end').text(`${jump.year}: step in the series`)
 }

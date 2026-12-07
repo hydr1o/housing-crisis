@@ -4,6 +4,7 @@ import * as d3 from 'd3'
 import { drawMap, drawProvinces } from '../story/charts'
 import { drawNetwork } from '../story/network'
 import { fmt, plot, tip } from './kit'
+import { each } from './each'
 import type { Data } from './main'
 import type { Geo, V9 } from './types'
 
@@ -12,11 +13,13 @@ const BREAKS = [200000, 300000, 400000, 500000]
 const LABELS = ['<€200k', '€200–300k', '€300–400k', '€400–500k', '€500k+']
 
 export function drawV9(d: Partial<Data>) {
-  drawMap($('chart-v9-map'), $('legend-v9-map'), d.map!, d.geo!)
-  drawProvinces($('chart-v9-provinces'), d.map!)
-  drawPriceMultiples($('chart-v9-prices'), $('legend-v9-prices'), d.v9!, d.geo!)
-  drawRentRegions($('chart-v9-rent'), d.v9!)
-  drawNetwork($('chart-v9-moves'), $('seg-v9-moves'), $('legend-v9-moves'), d.moves!)
+  each({
+    map: () => drawMap($('chart-v9-map'), $('legend-v9-map'), d.map!, d.geo!),
+    provinces: () => drawProvinces($('chart-v9-provinces'), d.map!),
+    prices: () => drawPriceMultiples($('chart-v9-prices'), $('legend-v9-prices'), d.v9!, d.geo!),
+    rent: () => drawRentRegions($('chart-v9-rent'), d.v9!),
+    moves: () => drawNetwork($('chart-v9-moves'), $('seg-v9-moves'), $('legend-v9-moves'), d.moves!),
+  })
 }
 
 /** Three maps on one price scale: the average sale price per 2025 municipality in each year. */
