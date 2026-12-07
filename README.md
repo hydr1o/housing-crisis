@@ -63,20 +63,20 @@ npm run data:audit     # print the 50 motions used for the text-network precisio
 ## Eye tracking
 
 Gaze comes from [WebEyeTrack](https://github.com/RedForestAI/WebEyeTrack) (MIT), vendored as source in
-`vendor/webeyetrack`; the BlazeGaze weights are in `public/web/`. Its `dist/` is not in the repository
-yet, so build it once:
+`vendor/webeyetrack`; the BlazeGaze weights are in `public/web/`. Its built `dist/` is committed
+(commit 75fbd2f of WebEyeTrack, with `magazine-visuals.patch`). To rebuild it:
 
 ```bash
 git clone https://github.com/RedForestAI/WebEyeTrack.git
 cd WebEyeTrack
-git checkout $(git rev-list -1 --before=2026-09-01 origin/main)
+git checkout 75fbd2f
 git apply ../housing-crisis-vis/vendor/webeyetrack/magazine-visuals.patch
 cd js && npm install --ignore-scripts && npx webpack
 cp -r dist ../../housing-crisis-vis/vendor/webeyetrack/dist
 ```
 
-Then commit `vendor/webeyetrack/dist` (`.gitignore` only ignores the top-level `/dist`). Without it the
-site runs normally: Vite resolves `webeyetrack` to a stub, and the eye-tracking control explains that
+Then commit `vendor/webeyetrack/dist` (`.gitignore` only ignores the top-level `/dist`) and restart
+`npm run dev`, which checks for the build when it starts. Without it the site runs normally: Vite resolves `webeyetrack` to a stub, and the eye-tracking control explains that
 the library is missing. Mouse, touch and keyboard always work.
 
 How the notes respond:
