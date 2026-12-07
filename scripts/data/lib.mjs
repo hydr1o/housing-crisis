@@ -124,3 +124,27 @@ export function manualFigure(name, key) {
   if (!f) throw new Error(`manual ${name} has no figure ${key}`)
   return { value: f.value, status: f.status, source: m.source, label: m.label }
 }
+
+export const round = (v, d = 1) => (v == null || !Number.isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d)
+export const byYear = (rows, key, field) =>
+  new Map(rows.filter((r) => isYear(r[key]) && r[field] != null).map((r) => [year(r[key]), r[field]]))
+export const sources = (...names) => Object.fromEntries(names.map((n) => [n, rawInfo(n)]))
+
+export const EU27 = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']
+
+/** Flatten a JSON-stat 2.0 dataset into rows of {dim: code, ..., value}. */
+export function jsonstat(d) {
+  const dims = d.id.map((id) => ({ id, codes: Object.entries(d.dimension[id].category.index).sort((a, b) => a[1] - b[1]).map(([c]) => c) }))
+  const out = []
+  for (const [k, v] of Object.entries(d.value)) {
+    let rest = Number(k)
+    const row = { value: v }
+    for (let j = dims.length - 1; j >= 0; j--) {
+      const n = d.size[j]
+      row[dims[j].id] = dims[j].codes[rest % n]
+      rest = Math.floor(rest / n)
+    }
+    out.push(row)
+  }
+  return { rows: out, labels: d.dimension.geo.category.label }
+}

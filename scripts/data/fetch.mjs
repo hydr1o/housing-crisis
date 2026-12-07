@@ -101,6 +101,74 @@ const jobs = {
     const sel = ['WijkenEnBuurten', pick(k, 'AantalInwoners'), pick(k, 'Woningvoorraad'), pick(k, 'HuishoudensTotaal')]
     return cbs('86165NED', { filter: "startswith(WijkenEnBuurten,'GM')", select: sel })
   },
+
+  // --- the spreads edition ---------------------------------------------------------------------
+
+  // Visual 2: construction costs, the permit pipeline, sizes, building costs since 1914
+  'cbs-85728ENG-input-prices': async () => {
+    const k = await cbsKeys('85728ENG')
+    return cbs('85728ENG', { select: ['CostComponents', 'Periods', pick(k, 'InputPriceIndices'), pick(k, 'ChangesComparedToOneYearEarlier')] })
+  },
+  'cbs-86098ENG-permits-starts-completions': async () => {
+    const k = await cbsKeys('86098ENG')
+    return cbs('86098ENG', {
+      filter: "startswith(Region,'NL01') and startswith(Purpose,'A045364')",
+      select: ['Period', pick(k, 'BuildingPermitsNewConstruction'), pick(k, 'ConstructionStarted'), pick(k, 'NewConstructionTotal'), pick(k, 'Demolition')],
+    })
+  },
+  'cbs-86260NED-lead-times': async () =>
+    cbs('86260NED', { filter: "startswith(Gebruiksfunctie,'A045364') and startswith(Regiokenmerken,'NL01') and startswith(Woningtype,'T001100')" }),
+  'cbs-86084NED-new-homes': async () =>
+    cbs('86084NED', { filter: "startswith(BewoningWoonruimte,'T001697') and startswith(Huishoudenskenmerken,'10000') and startswith(RegioS,'NL01')" }),
+  'cbs-80334ENG-building-costs': async () => cbs('80334ENG', { filter: "endswith(Periods,'JJ00')" }),
+
+  // Visual 11 and 1: land use 2022, area and population density
+  'cbs-86211NED-land-use': async () =>
+    cbs('86211NED', {
+      filter: "startswith(AlleRegioIndelingen,'NL') or startswith(AlleRegioIndelingen,'PV') or startswith(AlleRegioIndelingen,'GM')",
+    }),
+  'cbs-86211NED-topics': async () => cbs('86211NED', { entity: 'DataProperties', select: ['Key', 'Title', 'Type', 'ParentID', 'ID'] }),
+  'cbs-86165NED-area-gm': async () => {
+    const k = await cbsKeys('86165NED')
+    return cbs('86165NED', {
+      filter: "startswith(WijkenEnBuurten,'GM') or startswith(WijkenEnBuurten,'NL')",
+      select: ['WijkenEnBuurten', pick(k, 'AantalInwoners'), pick(k, 'HuishoudensTotaal'), pick(k, 'Woningvoorraad'), pick(k, 'OppervlakteLand'), pick(k, 'Bevolkingsdichtheid')],
+    })
+  },
+
+  // Visual 5 and 10: households, homelessness, vacancy, housing costs
+  'cbs-86030NED-households-forecast': async () =>
+    cbs('86030NED', {
+      select: ['Perioden', 'TotaalPersonenInHuishoudens_1', 'TotaalParticuliereHuishoudens_9', 'Eenpersoonshuishouden_10', 'TotaalMeerpersoonshuishoudens_11', 'Paar_12', 'Eenouderhuishouden_13', 'OverigHuishouden_14', 'GemiddeldeHuishoudensgrootte_22'],
+    }),
+  'cbs-85616NED-homeless': async () => cbs('85616NED'),
+  'cbs-86286NED-vacancy-owner': async () => cbs('86286NED', { filter: "startswith(RegioS,'NL') or startswith(RegioS,'PV')" }),
+  'cbs-85949NED-housing-burden': async () => cbs('85949NED', { filter: "startswith(Regiokenmerken,'NL01') and startswith(Woningkenmerken,'T001100')" }),
+
+  // Visual 8 and 9: rents
+  'cbs-70675ENG-rent-increase': async () => cbs('70675ENG'),
+  'cbs-83163ENG-rent-by-type': async () => cbs('83163ENG'),
+  'cbs-83162ENG-rent-by-region': async () => cbs('83162ENG'),
+
+  // Visual 1 and 5: Europe
+  'eurostat-tps00003': async () => {
+    const url = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tps00003?format=JSON&lang=EN'
+    return { url, rows: await getJSON(url) }
+  },
+  'eurostat-ilc_lvho05a': async () => {
+    const url = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvho05a?format=JSON&lang=EN&unit=PC&age=TOTAL&sex=T&rskpovth=TOTAL'
+    return { url, rows: await getJSON(url) }
+  },
+  'eurostat-ilc_lvho07a': async () => {
+    const url = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvho07a?format=JSON&lang=EN&unit=PC&age=TOTAL&sex=T&rskpovth=TOTAL'
+    return { url, rows: await getJSON(url) }
+  },
+
+  // Visual 6: mortgage rates on new loans for house purchase, the Netherlands and the euro area
+  'ecb-mir-mortgage': async () => {
+    const url = 'https://data-api.ecb.europa.eu/service/data/MIR/M.NL+U2.B.A2C.A.R.A.2250.EUR.N?format=jsondata'
+    return { url, rows: await getJSON(url) }
+  },
 }
 
 for (const [name, job] of Object.entries(jobs)) {

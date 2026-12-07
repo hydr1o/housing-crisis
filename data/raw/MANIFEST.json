@@ -266,5 +266,153 @@
     "manual": true,
     "bytes": 1966,
     "sha256": "7ec517316e41721c97f7b0a46bd635f2907dd3f770f3ace464627f2a64609600"
+  },
+  "cbs-85728ENG-input-prices": {
+    "file": "data/raw/cbs-85728ENG-input-prices.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/85728ENG/TypedDataSet?%24format=json&%24select=CostComponents%2CPeriods%2CInputPriceIndices_1%2CChangesComparedToOneYearEarlier_2",
+    "retrieved": "2026-12-07T16:48:02.511Z",
+    "rows": 342,
+    "bytes": 40210,
+    "sha256": "7eefb5ac1f7167f76d8d0a1e53c01b7a403a75777730465de2bdb693baaf6f7d"
+  },
+  "cbs-86098ENG-permits-starts-completions": {
+    "file": "data/raw/cbs-86098ENG-permits-starts-completions.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86098ENG/TypedDataSet?%24format=json&%24filter=startswith%28Region%2C%27NL01%27%29+and+startswith%28Purpose%2C%27A045364%27%29&%24select=Period%2CBuildingPermitsNewConstruction_2%2CConstructionStarted_3%2CNewConstructionTotal_6%2CDemolition_15",
+    "retrieved": "2026-12-07T16:48:51.090Z",
+    "rows": 200,
+    "bytes": 28482,
+    "sha256": "f890c59e62fd5a554c18413045b2780419d367ff92c8d4280aef663056292a18"
+  },
+  "cbs-86260NED-lead-times": {
+    "file": "data/raw/cbs-86260NED-lead-times.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86260NED/TypedDataSet?%24format=json&%24filter=startswith%28Gebruiksfunctie%2C%27A045364%27%29+and+startswith%28Regiokenmerken%2C%27NL01%27%29+and+startswith%28Woningtype%2C%27T001100%27%29",
+    "retrieved": "2026-12-07T16:48:51.371Z",
+    "rows": 58,
+    "bytes": 21542,
+    "sha256": "b33346102aac23be38458dbef84be1c3586a57217e9a7cb3f781ac16f5856c96"
+  },
+  "cbs-86084NED-new-homes": {
+    "file": "data/raw/cbs-86084NED-new-homes.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86084NED/TypedDataSet?%24format=json&%24filter=startswith%28BewoningWoonruimte%2C%27T001697%27%29+and+startswith%28Huishoudenskenmerken%2C%2710000%27%29+and+startswith%28RegioS%2C%27NL01%27%29",
+    "retrieved": "2026-12-07T16:48:51.702Z",
+    "rows": 280,
+    "bytes": 57127,
+    "sha256": "00bf49c059bd66ea681e76fe75f8c0d44259f3ac97bdc40c278fa0415433be7e"
+  },
+  "cbs-80334ENG-building-costs": {
+    "file": "data/raw/cbs-80334ENG-building-costs.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/80334ENG/TypedDataSet?%24format=json&%24filter=endswith%28Periods%2C%27JJ00%27%29",
+    "retrieved": "2026-12-07T16:48:03.767Z",
+    "rows": 112,
+    "bytes": 16339,
+    "sha256": "9c2929e37c64509dfa6642dc60a66b3e6565dbda81f5ba491552f84183e610cc"
+  },
+  "cbs-86211NED-land-use": {
+    "file": "data/raw/cbs-86211NED-land-use.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86211NED/TypedDataSet?%24format=json&%24filter=startswith%28AlleRegioIndelingen%2C%27NL%27%29+or+startswith%28AlleRegioIndelingen%2C%27PV%27%29+or+startswith%28AlleRegioIndelingen%2C%27GM%27%29",
+    "retrieved": "2026-12-07T16:48:04.268Z",
+    "rows": 358,
+    "bytes": 528443,
+    "sha256": "4272b0224193d4d204b9c225a67c4a3313cc96ea80836e9bcdf1207f85aaa3a6"
+  },
+  "cbs-86211NED-topics": {
+    "file": "data/raw/cbs-86211NED-topics.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86211NED/DataProperties?%24format=json&%24select=Key%2CTitle%2CType%2CParentID%2CID",
+    "retrieved": "2026-12-07T16:48:04.434Z",
+    "rows": 66,
+    "bytes": 8274,
+    "sha256": "a1893414c3b8719b03126299a304b97df9914f71274dadffde6d899ecf03e3ad"
+  },
+  "cbs-86165NED-area-gm": {
+    "file": "data/raw/cbs-86165NED-area-gm.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86165NED/TypedDataSet?%24format=json&%24filter=startswith%28WijkenEnBuurten%2C%27GM%27%29+or+startswith%28WijkenEnBuurten%2C%27NL%27%29&%24select=WijkenEnBuurten%2CAantalInwoners_5%2CHuishoudensTotaal_29%2CWoningvoorraad_35%2COppervlakteLand_116%2CBevolkingsdichtheid_34",
+    "retrieved": "2026-12-07T16:48:05.038Z",
+    "rows": 343,
+    "bytes": 56650,
+    "sha256": "a33cf623fc175842ff08a00b5e1adffafc69705a6fe629d1e6e6af69b5201927"
+  },
+  "cbs-86030NED-households-forecast": {
+    "file": "data/raw/cbs-86030NED-households-forecast.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86030NED/TypedDataSet?%24format=json&%24select=Perioden%2CTotaalPersonenInHuishoudens_1%2CTotaalParticuliereHuishoudens_9%2CEenpersoonshuishouden_10%2CTotaalMeerpersoonshuishoudens_11%2CPaar_12%2CEenouderhuishouden_13%2COverigHuishouden_14%2CGemiddeldeHuishoudensgrootte_22",
+    "retrieved": "2026-12-07T16:48:05.319Z",
+    "rows": 46,
+    "bytes": 13846,
+    "sha256": "cd22c97d78f9a7ba2fe7884bb1f5e271a486a27dbde05668d0555eddb36d3b9a"
+  },
+  "cbs-85616NED-homeless": {
+    "file": "data/raw/cbs-85616NED-homeless.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/85616NED/TypedDataSet?%24format=json",
+    "retrieved": "2026-12-07T16:48:05.599Z",
+    "rows": 48,
+    "bytes": 5397,
+    "sha256": "0bca648100b40ad2883822b7b0ec0456dfcbce0755dc3f5903b66c0da8a74883"
+  },
+  "cbs-86286NED-vacancy-owner": {
+    "file": "data/raw/cbs-86286NED-vacancy-owner.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86286NED/TypedDataSet?%24format=json&%24filter=startswith%28RegioS%2C%27NL%27%29+or+startswith%28RegioS%2C%27PV%27%29",
+    "retrieved": "2026-12-07T16:48:05.965Z",
+    "rows": 312,
+    "bytes": 102028,
+    "sha256": "be2e1e84dbc2860650fac9efe6f1ffc9191e044d536cd9055031f4a344474ae5"
+  },
+  "cbs-85949NED-housing-burden": {
+    "file": "data/raw/cbs-85949NED-housing-burden.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/85949NED/TypedDataSet?%24format=json&%24filter=startswith%28Regiokenmerken%2C%27NL01%27%29+and+startswith%28Woningkenmerken%2C%27T001100%27%29",
+    "retrieved": "2026-12-07T16:48:52.295Z",
+    "rows": 900,
+    "bytes": 334113,
+    "sha256": "9b268e19da7ca1063201065143bbec3eef3481a024268b97cf8311d2762eb104"
+  },
+  "cbs-70675ENG-rent-increase": {
+    "file": "data/raw/cbs-70675ENG-rent-increase.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/70675ENG/TypedDataSet?%24format=json",
+    "retrieved": "2026-12-07T16:48:06.511Z",
+    "rows": 68,
+    "bytes": 3507,
+    "sha256": "0ca15e96afcdeb7550e9b1c738bc19c471ad442114f8a49a28e5aa75e2465d69"
+  },
+  "cbs-83163ENG-rent-by-type": {
+    "file": "data/raw/cbs-83163ENG-rent-by-type.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83163ENG/TypedDataSet?%24format=json",
+    "retrieved": "2026-12-07T16:48:06.798Z",
+    "rows": 72,
+    "bytes": 10208,
+    "sha256": "76cbd439444334a4fdd89073ba26aea88ccf94232e1b444bd51d8c9ecd23de43"
+  },
+  "cbs-83162ENG-rent-by-region": {
+    "file": "data/raw/cbs-83162ENG-rent-by-region.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83162ENG/TypedDataSet?%24format=json",
+    "retrieved": "2026-12-07T16:48:07.119Z",
+    "rows": 252,
+    "bytes": 33916,
+    "sha256": "7aa33b38d68d4a748d302bd46abb4f8ca6e0ee959c1e7a14f5a219f06b02c609"
+  },
+  "eurostat-tps00003": {
+    "file": "data/raw/eurostat-tps00003.json",
+    "source": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tps00003?format=JSON&lang=EN",
+    "retrieved": "2026-12-07T16:48:07.703Z",
+    "bytes": 11100,
+    "sha256": "4e104548324d364dec4bbc0ceed727b1a05b83b670d21ac1c2fb8b592a4f9dfb"
+  },
+  "eurostat-ilc_lvho07a": {
+    "file": "data/raw/eurostat-ilc_lvho07a.json",
+    "source": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvho07a?format=JSON&lang=EN&unit=PC&age=TOTAL&sex=T&rskpovth=TOTAL",
+    "retrieved": "2026-12-07T16:48:19.897Z",
+    "bytes": 14833,
+    "sha256": "1f5864291b06f2fc3ca67cdea405382cf5deb1b63652f535407a8eb4ae0aae73"
+  },
+  "ecb-mir-mortgage": {
+    "file": "data/raw/ecb-mir-mortgage.json",
+    "source": "https://data-api.ecb.europa.eu/service/data/MIR/M.NL+U2.B.A2C.A.R.A.2250.EUR.N?format=jsondata",
+    "retrieved": "2026-12-07T16:48:39.988Z",
+    "bytes": 58011,
+    "sha256": "f757c6ae8edd1369d92c2e4a5c1c9ab809bd38b78163b3d37bacac6aa18e7a33"
+  },
+  "eurostat-ilc_lvho05a": {
+    "file": "data/raw/eurostat-ilc_lvho05a.json",
+    "source": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvho05a?format=JSON&lang=EN&unit=PC&age=TOTAL&sex=T&rskpovth=TOTAL",
+    "retrieved": "2026-12-07T16:48:57.088Z",
+    "bytes": 14922,
+    "sha256": "dadc2161f91ae27c3e023974b1f84b00ebadef35962336ba863e85ec9420c048"
   }
 }

@@ -1,11 +1,6 @@
 // Turns the raw snapshots in data/raw into the small, tidy files the site draws from
 // (public/data/*.json). Reads nothing from the network, so every figure can be rebuilt exactly.
-import { isYear, rawInfo, readRaw, writeOut, year } from './lib.mjs'
-
-const round = (v, d = 1) => (v == null || !Number.isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d)
-const byYear = (rows, key, field) =>
-  new Map(rows.filter((r) => isYear(r[key]) && r[field] != null).map((r) => [year(r[key]), r[field]]))
-const sources = (...names) => Object.fromEntries(names.map((n) => [n, rawInfo(n)]))
+import { byYear, EU27, isYear, jsonstat, readRaw, round, sources, writeOut, year } from './lib.mjs'
 
 // --- Fig. 1: prices, consumer prices, wages and income ----------------------------------------
 {
@@ -229,25 +224,8 @@ const sources = (...names) => Object.fromEntries(names.map((n) => [n, rawInfo(n)
 
 // --- Fig. 7: the Netherlands in Europe ----------------------------------------------------------
 {
-  /** Flatten a JSON-stat 2.0 dataset into rows of {dim: code, ..., value}. */
-  const jsonstat = (d) => {
-    const dims = d.id.map((id) => ({ id, codes: Object.entries(d.dimension[id].category.index).sort((a, b) => a[1] - b[1]).map(([c]) => c) }))
-    const out = []
-    for (const [k, v] of Object.entries(d.value)) {
-      let rest = Number(k)
-      const row = { value: v }
-      for (let j = dims.length - 1; j >= 0; j--) {
-        const n = d.size[j]
-        row[dims[j].id] = dims[j].codes[rest % n]
-        rest = Math.floor(rest / n)
-      }
-      out.push(row)
-    }
-    return { rows: out, labels: d.dimension.geo.category.label }
-  }
   const hpi = jsonstat(readRaw('eurostat-prc_hpi_a'))
   const ovb = jsonstat(readRaw('eurostat-ilc_lvho07c'))
-  const EU27 = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']
   const val = (set, geo, time, extra = {}) =>
     set.rows.find((r) => r.geo === geo && r.time === String(time) && Object.entries(extra).every(([k, v]) => r[k] === v))?.value ?? null
   // latest year with an HPI value for most countries, and the same for the overburden rate
