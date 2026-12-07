@@ -456,17 +456,140 @@
         </div>
       </section>
 
-      <!-- 8b. the 2024 rent law and parliament -->
-      <section class="sp" id="v8b" data-part-of="v8" aria-labelledby="v8b-h">
+      <!-- 8. rent -->
+      <section class="sp" id="v8" data-chapter="The crisis" data-title="Rent" aria-labelledby="v8-h">
         <div class="page page--text text">
           <p class="runhead">The crisis, 8</p>
-          <h2 id="v8b-h">How parliament talks about housing</h2>
+          <h2 id="v8-h">Rent only goes up</h2>
+          <p>
+            Dutch rents have risen every year since 1959. CBS records the increase each 1 July; chained together, a rent of
+            100 in 1959 stands at <b data-fact="v8:facts.rentLast.rent" data-fmt="int"></b> in
+            <span data-fact="v8:facts.rentLast.year"></span>.
+          </p>
+          <p>
+            The last thirty years outran prices. From 1996 to <span data-fact="v8:since1996.to"></span> rents rose
+            <b data-fact="v8:since1996.rentPct" data-fmt="0"></b>% and consumer prices
+            <b data-fact="v8:since1996.cpiPct" data-fmt="0"></b>%.
+          </p>
+          <p>
+            Rent is the heaviest bill for those least able to carry it. In <span data-fact="v8:burdenYear"></span> the median
+            private renter spent <b data-fact="v8:facts.burden.private" data-fmt="0"></b>% of disposable income on housing,
+            and the poorest fifth of private renters <b data-fact="v8:facts.burden.poorestPrivate" data-fmt="0"></b>%,
+            against <span data-fact="v8:facts.burden.association" data-fmt="0"></span>% for housing association tenants and
+            <span data-fact="v8:facts.burden.owners" data-fmt="0"></span>% for owners.
+          </p>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v8-index" data-gaze="fig-v8-index">
+            <figcaption>
+              <span class="viz-no">Figure 8.1, lines</span>
+              <p class="fig-title">Rents have risen every year since 1959</p>
+              <p class="fig-sub">Rent index, 1959 = 100, with consumer prices from 1996. Lower panel: the yearly rise by type of rental since 2015, %.</p>
+            </figcaption>
+            <div class="legend" aria-hidden="true"><span><i class="key-line bg-price"></i>Rent</span><span><i class="key-line key-dash"></i>Consumer prices</span></div>
+            <div class="chart" id="chart-v8-index"></div>
+            <div class="chart" id="chart-v8-types"></div>
+            <p class="fig-source">Source: CBS StatLine 70675ENG (rent increase on 1 July), 83131ENG (consumer prices), 83163ENG (rent increase by type of rental).</p>
+            <div class="notes" data-for="fig-v8-index">
+              <div class="tabs" role="tablist" aria-label="Figure 8.1 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS measures the rent increase on 1 July each year for the same homes, rent harmonisation (a higher rent for a new tenant) included. The index chains those yearly increases from 1959 = 100. Consumer prices are CBS’s CPI, started at the rent index’s 1996 level.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Built to match figure 6.1: one axis, rent in purple, consumer prices dashed. CBS publishes no mid-rent series yet (its column is empty), so the lower panel shows associations, other regulated landlords and the liberalised sector.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A rent index follows homes that keep a tenant or change hands; it is not the asking rent a newcomer sees, which rose faster in the big cities. The 2021 dip is the rent freeze for regulated homes that year.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v8-burden" data-gaze="fig-v8-burden">
+            <figcaption>
+              <span class="viz-no">Figure 8.2, bars</span>
+              <p class="fig-title">The heaviest bill falls on private renters</p>
+              <p class="fig-sub">Median share of disposable income spent on housing, by tenure</p>
+            </figcaption>
+            <div class="chart" id="chart-v8-burden"></div>
+            <p class="fig-source">Source: CBS StatLine 85949NED (housing costs and housing burden of households).</p>
+            <div class="notes" data-for="fig-v8-burden">
+              <div class="tabs" role="tablist" aria-label="Figure 8.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">The woonquote: rent or mortgage costs plus service, energy and local charges, net of housing benefit, as a share of disposable household income. Median household in each group.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Sorted bars, private renters in purple. The poorest fifth is the lowest income quintile of all households, counting only those who rent privately.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A median hides the households that pay far more. Owners’ costs include mortgage interest but not repayment, which builds wealth; renters build none.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sp" id="v8b" data-part-of="v8" data-chapter="The crisis" aria-labelledby="v8b-h">
+        <div class="page page--text text">
+          <p class="runhead">The crisis, 8 continued</p>
+          <h2 id="v8b-h">The 2024 rent law</h2>
+          <p>
+            On 1 July 2024 the Affordable Rent Act extended rent regulation to homes scoring up to
+            <b data-fact="v8:law.pointsCap" data-fmt="int"></b> points on the national points system: the mid-rent segment.
+            The ministry expected about <span data-fact="v8:law.midRentHomes" data-fmt="int"></span> homes to get a lower rent
+            in time; its newer estimate is about <span data-fact="v8:law.midRentHomesNew" data-fmt="int"></span>.
+          </p>
+          <p>
+            What followed is a trade. Sitting tenants in those homes pay less. Newcomers find fewer homes to rent: on 1 January
+            <span data-fact="v8:facts.landlords.year"></span> landlords other than housing associations owned
+            <b data-fact="v8:facts.landlords.homes" data-fmt="int"></b> rental homes,
+            <span data-fact="v8:facts.landlords.change" data-fmt="abs"></span> fewer than a year before, the first fall since
+            <span data-fact="v8:facts.landlords.lastFallBefore"></span>.
+          </p>
+          <p>
+            Cheaper rents for sitting tenants, fewer homes for newcomers. How many rental homes investors sold, which the
+            Kadaster tracks, is not charted here: no checked source for it is in this edition’s data yet.
+          </p>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v8-landlords" data-gaze="fig-v8-landlords">
+            <figcaption>
+              <span class="viz-no">Figure 8.3, bars</span>
+              <p class="fig-title">Fewer homes from private landlords</p>
+              <p class="fig-sub">Rental homes owned by landlords other than housing associations, on 1 January</p>
+            </figcaption>
+            <div class="chart" id="chart-v8-landlords"></div>
+            <p class="fig-source">Source: CBS StatLine 82900NED (housing stock by ownership).</p>
+            <div class="notes" data-for="fig-v8-landlords">
+              <div class="tabs" role="tablist" aria-label="Figure 8.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Homes for rent owned by anyone but a housing association: private people, companies and institutional investors. CBS counts the stock on 1 January, so 2025 is the first count after the law.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One bar per year; the bar after the law in purple.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>One year is a first sign, not a trend: the stock also dipped in 2015, 2018 and 2019. Homes sold by landlords mostly become owner-occupied, so they leave the rental market but not the housing stock.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v8-reactions" data-gaze="fig-v8-reactions">
+            <figcaption>
+              <span class="viz-no">Figure 8.4, lines</span>
+              <p class="fig-title">More reactions per home after 2021</p>
+              <p class="fig-sub">Average reactions per rental listing on Pararius, selected quarters</p>
+            </figcaption>
+            <div class="chart" id="chart-v8-reactions"></div>
+            <p class="fig-source">Source: Pararius, rental market reports (figures pending a check of the source).</p>
+            <div class="notes" data-for="fig-v8-reactions">
+              <div class="tabs" role="tablist" aria-label="Figure 8.4 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Pararius reports the average number of reactions a listing on its site receives. The quarters shown are the ones the editor’s plan names; they are pending until the reports are read.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>A line through the quarters the reports give, dashed while the source is unchecked; the law date marked.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Pararius’s own reading: fewer reactions per listing do not mean less competition, because tenants have learned to react to fewer, more suitable homes, and fewer listings reach the site at all.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 8c. how parliament talks about housing -->
+      <section class="sp" id="v8c" data-part-of="v8" aria-labelledby="v8c-h">
+        <div class="page page--text text">
+          <p class="runhead">The crisis, 8 continued</p>
+          <h2 id="v8c-h">How parliament talks about housing</h2>
           <div id="text-v8-text"><p>Loading the motions…</p></div>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v8-text" data-gaze="fig-v8-text">
             <figcaption>
-              <span class="viz-no">Figure 8.6, text network</span>
+              <span class="viz-no">Figure 8.5, text network</span>
               <p class="fig-title">The vocabulary of housing motions in the Tweede Kamer</p>
               <p class="fig-sub">Terms linked when they appear in the same motion more often than chance. Size: share of motions using the term. Colour: theme. Hover a dot.</p>
             </figcaption>
@@ -475,7 +598,7 @@
             <div class="chart" id="chart-v8-text"></div>
             <p class="fig-source">Source: Tweede Kamer open data (OData v4), motions. English glosses drafted with AI assistance (see the AI-use note).</p>
             <div class="notes" data-for="fig-v8-text">
-              <div class="tabs" role="tablist" aria-label="Figure 8.6 notes">
+              <div class="tabs" role="tablist" aria-label="Figure 8.5 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
               <div class="tabpanel" role="tabpanel" data-tab="data" id="notes-v8-text-data"></div>

@@ -44,3 +44,22 @@ export interface V7 {
   threshold: ManualFigure
   sources: Record<string, unknown>
 }
+
+/** Visual 8, rent (scripts/data/spreads/v8.mjs). */
+export interface V8 {
+  facts: {
+    rentLast: { year: number; rent: number }
+    burden: { poorestPrivate: number; private: number; association: number; owners: number }
+    landlords: { year: number; homes: number; change: number; lastFallBefore: number | null }
+  }
+  rentIndex: { year: number; rent: number; cpi: number | null }[]
+  since1996: { to: number; rentPct: number; cpiPct: number }
+  byType: { year: number; social: number | null; mid: number | null; otherRegulated: number | null; free: number | null }[]
+  burden: { group: string; share: number }[]
+  burdenYear: number
+  reactions: { period: string; value: number; status: string }[]
+  reactionsSource: string
+  privateLandlords: { year: number; homes: number }[]
+  law: { date: string; pointsCap: ManualFigure; midRentHomes: ManualFigure; midRentHomesNew: ManualFigure }
+  sources: Record<string, unknown>
+}
