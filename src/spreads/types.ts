@@ -74,3 +74,26 @@ export interface V9 {
   rentNL: number | null
   sources: Record<string, unknown>
 }
+
+type Calc = { homesPerHa: number; residentialHa: number; cityRatio: number; cityHa: number; cityShare: number; provinceKm2: number; cityKm2: number }
+
+/** Visual 11, Woningdam (scripts/data/spreads/v11.mjs). */
+export interface V11 {
+  facts: { lakeShare: number; rank: [number, number] }
+  homes: number
+  homesStatus: string
+  shortage: ManualFigure
+  shortagePct: ManualFigure
+  healthyPct: ManualFigure
+  perHome: { average: number; low: number }
+  people: [number, number]
+  nl: Calc
+  flevoland: Calc
+  flevolandHomes: number
+  cityMix: { label: string; share: number }[]
+  provinceMix: { label: string; share: number }[]
+  markermeer: ManualFigure
+  flevolandLand: number
+  cities: { code: string; name: string; people: number }[]
+  sources: Record<string, unknown>
+}

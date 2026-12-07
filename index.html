@@ -769,6 +769,95 @@
         </div>
       </section>
 
+      <!-- 11. where would the homes go -->
+      <section class="sp" id="v11" data-chapter="What now" data-title="Where would 384,000 homes go?" aria-labelledby="v11-h">
+        <div class="page page--text text">
+          <p class="runhead">What now, 11</p>
+          <h2 id="v11-h">Where would <span data-fact="v11:homes" data-fmt="int"></span> homes go?</h2>
+          <p>
+            The shortage is <b data-fact="v11:shortage" data-fmt="int"></b> homes,
+            <span data-fact="v11:shortagePct" data-fmt="1"></span>% of the stock. A market counts as healthy with a
+            shortage of about <span data-fact="v11:healthyPct"></span>%, the slack that lets people move. Picture the gap
+            closing step by step towards that reserve, or all the way to zero, with no reserve left. This spread asks
+            where all of them would go if they were built at once.
+          </p>
+          <p>
+            They would house between <b data-fact="v11:people.0" data-fmt="int"></b> and
+            <b data-fact="v11:people.1" data-fmt="int"></b> people. It is a range because the homes are for households
+            smaller than the average one: the national average of <span data-fact="v11:perHome.average" data-fmt="2"></span>
+            people per home gives the upper bound, 1.5 the lower.
+          </p>
+          <p>
+            Built as one city at national density, with its streets, shops, schools, parks and business parks, they need
+            <b data-fact="v11:nl.cityKm2" data-fmt="int"></b> km² of land, about <span data-fact="v11:facts.lakeShare"></span>%
+            of the Markermeer’s <span data-fact="v11:markermeer" data-fmt="int"></span> km². The city fits. A province
+            with the country’s mix of farmland and nature around it needs
+            <b data-fact="v11:nl.provinceKm2" data-fmt="int"></b> km², more than double the lake and more than Flevoland’s
+            <span data-fact="v11:flevolandLand" data-fmt="int"></span> km² of land.
+          </p>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v11-area" data-gaze="fig-v11-area">
+            <figcaption>
+              <span class="viz-no">Figure 11.1, area comparison</span>
+              <p class="fig-title">The city fits; the province does not</p>
+              <p class="fig-sub">Land for 384,000 homes, as a full city and as a province with the country’s land mix, against the Markermeer and Flevoland, km²</p>
+            </figcaption>
+            <div class="chart" id="chart-v11-area"></div>
+            <p class="fig-source">Source: CBS StatLine 86211NED (land use, 2022) and 86165NED (homes and population, 2025); ABF Research, Primos 2026 (the shortage); Rijkswaterstaat (Markermeer).</p>
+            <div class="notes" data-for="fig-v11-area">
+              <div class="tabs" role="tablist" aria-label="Figure 11.1 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Homes per hectare of residential land, from CBS’s homes on 1 January 2025 and its 2022 land-use map: <span data-fact="v11:nl.homesPerHa" data-fmt="1"></span> nationally, <span data-fact="v11:flevoland.homesPerHa" data-fmt="1"></span> in Flevoland. A full city adds to the homes everything a town needs: shops, schools, business parks, roads, parks, sports fields, allotments and cemeteries.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each square’s area is true to the land it stands for. The city is residential land for 384,000 homes times the ratio of full-city land to residential land (<span data-fact="v11:nl.cityRatio" data-fmt="2"></span> nationally); the province divides the city by the city’s share of all land (<span data-fact="v11:nl.cityShare" data-fmt="1"></span>%). Land use is 2022 and homes are 2025, so density is slightly overstated.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A thought experiment, not a plan: nobody proposes to fill the Markermeer. It shows the scale of the shortage in land, and that a city alone is not a place to live without the farms, nature and water around it.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sp sp--wide" id="v11b" data-part-of="v11" data-chapter="What now" aria-label="Woningdam among the largest cities, and the land a city and a province are made of">
+        <div class="page page--visual">
+          <p class="runhead">What now, 11 continued</p>
+          <figure class="viz" id="fig-v11-cities" data-gaze="fig-v11-cities">
+            <figcaption>
+              <span class="viz-no">Figure 11.2, ranking</span>
+              <p class="fig-title">Woningdam would be the second or third city</p>
+              <p class="fig-sub">The ten largest municipalities by population, 1 January 2025, with Woningdam as a range</p>
+            </figcaption>
+            <div class="chart" id="chart-v11-cities"></div>
+            <p class="fig-source">Source: CBS StatLine 86165NED (key figures per municipality, 2025); ABF Research, Primos 2026.</p>
+            <div class="notes" data-for="fig-v11-cities">
+              <div class="tabs" role="tablist" aria-label="Figure 11.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Inhabitants per municipality on 1 January 2025. Woningdam is 384,000 homes times 1.5 people (the lower bound) and times the national average of <span data-fact="v11:perHome.average" data-fmt="2"></span> people per home (the upper bound).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Sorted bars; Woningdam is a purple range bar placed by its upper bound.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The homes are for households smaller than the average one, many of them single people, so the lower end is the more likely of the two.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v11-mix" data-gaze="fig-v11-mix">
+            <figcaption>
+              <span class="viz-no">Figure 11.3, 100% bars</span>
+              <p class="fig-title">A city is more than homes</p>
+              <p class="fig-sub">What a full city is made of, and what the country’s land is made of, % of area, 2022</p>
+            </figcaption>
+            <div class="chart" id="chart-v11-mix"></div>
+            <p class="fig-source">Source: CBS StatLine 86211NED (land use, 2022).</p>
+            <div class="notes" data-for="fig-v11-mix">
+              <div class="tabs" role="tablist" aria-label="Figure 11.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Full city: built-up land, traffic, urban green, sport, allotments, day recreation and cemeteries. The country: all land, water left out.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two bars of 100%; homes in purple. Labels show where they fit; hover for the rest.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Homes take <span data-fact="v11:cityMix.0.share" data-fmt="0"></span>% of a full city. Farmland takes <span data-fact="v11:provinceMix.0.share" data-fmt="0"></span>% of the country, and nature <span data-fact="v11:provinceMix.1.share" data-fmt="0"></span>%. That is why the province is so much larger than the city.</div>
+            </div>
+          </figure>
+          <p class="fig-source viz--span">Land use is CBS’s 2022 map and homes are counted on 1 January 2025, so densities are slightly overstated; the difference is under 5%.</p>
+        </div>
+      </section>
+
       <section class="coda" id="about">
         <p>
           The pieces fit together. A crowded country slowed its building machine and then hit two locks, nitrogen and
