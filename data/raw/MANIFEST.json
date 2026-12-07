@@ -138,5 +138,133 @@
     "rows": 342,
     "bytes": 37130,
     "sha256": "cf1edc1cc9586683fdc9667df102c47528d1de82bd58b78bd980b40dadb77159"
+  },
+  "manual-aerius-2026": {
+    "file": "data/manual/aerius-2026.json",
+    "source": "AERIUS (RIVM), 2026",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 892,
+    "sha256": "db765441ef453421bc6889cf4f3b858e94d1d499a4eea9db541f282c539dde9a"
+  },
+  "manual-allocation-2026": {
+    "file": "data/manual/allocation-2026.json",
+    "source": "Regional allocation reports (WoningNet, Woonnet Haaglanden, Woonmatch and others)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 992,
+    "sha256": "98acc0b98b453c22c46b47af3d5770e58cbf684aca87db4d74eef49aa0b85e28"
+  },
+  "manual-below-sea-level": {
+    "file": "data/manual/below-sea-level.json",
+    "source": "PBL Netherlands Environmental Assessment Agency or Rijkswaterstaat (to find)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 284,
+    "sha256": "ec9af3c8bd0f269196582f07fedbbfcad272cbb2312845313737f10a54396bb4"
+  },
+  "manual-bouwend-nederland-2025": {
+    "file": "data/manual/bouwend-nederland-2025.json",
+    "source": "Bouwend Nederland, 2025",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 567,
+    "sha256": "732fa1071f63a9f820042c4c19d2ecabe78108dec4afb37a3c9d2f709cbb0f9a"
+  },
+  "manual-eib-2025": {
+    "file": "data/manual/eib-2025.json",
+    "source": "EIB (Economisch Instituut voor de Bouw), March 2025",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 1533,
+    "sha256": "9b700df1b748b3ec3b24149df2e699fae2d0329807ea2cae5c0babe6a6dee9ed"
+  },
+  "manual-grid-operators-2026": {
+    "file": "data/manual/grid-operators-2026.json",
+    "source": "Trade press (Solar Magazine and others), September and October 2026",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 2064,
+    "sha256": "3159de3ba106584aa6dcb7bc5dea04fc985f5c647c22310c6c050399b388975c"
+  },
+  "manual-grid-timeline": {
+    "file": "data/manual/grid-timeline.json",
+    "source": "ACM, LAN, VNG, Tweede Kamer and TenneT (via the group’s grid and nitrogen research file)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 2620,
+    "sha256": "bbd369eb37c7847ef57aa129f344a6704be7cb84563e9297039b103044646c0f"
+  },
+  "manual-ipo-2025": {
+    "file": "data/manual/ipo-2025.json",
+    "source": "IPO (the provinces), Nationaal rapport randvoorwaarden woningbouw 2025, October 2025",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 2187,
+    "sha256": "0a3bfe8dd6123ff7b6e2de67138a727211bc21229d4769a5b15da676ef360a65"
+  },
+  "manual-kences-2026": {
+    "file": "data/manual/kences-2026.json",
+    "source": "Landelijke Monitor Studentenhuisvesting 2026 (Kences)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 351,
+    "sha256": "ef3073ac90fa50e3d92abfdfbca23ad4467c7ae4f3a79d075fe5f84d621b8bc9"
+  },
+  "manual-lan-2026": {
+    "file": "data/manual/lan-2026.json",
+    "source": "Landelijk Actieprogramma Netcongestie (LAN), progress report October 2026",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 4423,
+    "sha256": "5b7e635b884b90a2f90bccbe85ac729e3f6cef9699afa4836a11ba45e2002182"
+  },
+  "manual-markermeer": {
+    "file": "data/manual/markermeer.json",
+    "source": "Rijkswaterstaat (to find)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 364,
+    "sha256": "15ee7e1cb39e3b8a57a695cf4bfc78f04c1236d9ebe0d75bca0ff35670ca0313"
+  },
+  "manual-nitrogen-timeline": {
+    "file": "data/manual/nitrogen-timeline.json",
+    "source": "Raad van State, Rechtbank Den Haag and Staatsblad (via the group’s grid and nitrogen research file)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 1663,
+    "sha256": "005f633a8fd870ea1d1ce6202d50def839a9a8c2affae7f3f01338cd9c56279c"
+  },
+  "manual-pararius-2026": {
+    "file": "data/manual/pararius-2026.json",
+    "source": "Pararius Huurmonitor (via the group’s research file reactions-per-listing.md)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 838,
+    "sha256": "ad171a5188888018a3e75f7a7be4769c9d5ca56683003624041f3bf14152909d"
+  },
+  "manual-primos-2026": {
+    "file": "data/manual/primos-2026.json",
+    "source": "Primos 2026 (ABF Research for the Ministry of VRO)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 1478,
+    "sha256": "d0c1fd33be47da971423993690563f8529db7ff4cd339651b05e61ebbd13eb8a"
+  },
+  "manual-rent-law-2024": {
+    "file": "data/manual/rent-law-2024.json",
+    "source": "Wet betaalbare huur (Affordable Rent Act) and the Ministry of VRO",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 863,
+    "sha256": "c73e95dad8cc6f75921dbc84c79fd4ffabed6498787c373a3dac3e462081aad2"
+  },
+  "manual-woon-2024": {
+    "file": "data/manual/woon-2024.json",
+    "source": "WoON 2024 (Woononderzoek Nederland, Ministry of VRO and CBS)",
+    "retrieved": null,
+    "manual": true,
+    "bytes": 1966,
+    "sha256": "7ec517316e41721c97f7b0a46bd635f2907dd3f770f3ace464627f2a64609600"
   }
 }

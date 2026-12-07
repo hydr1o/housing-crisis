@@ -1,0 +1,15 @@
+{
+  "source": "Landelijke Monitor Studentenhuisvesting 2026 (Kences)",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {
+    "studentShortage": {
+      "value": 20200,
+      "unit": "student homes",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the monitor",
+      "status": "pending"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "source": "AERIUS (RIVM), 2026",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {
+    "threshold": {
+      "value": 0.005,
+      "unit": "mol/ha/year",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; de facto threshold; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "planned": {
+      "value": 1,
+      "unit": "mol/ha/year",
+      "period": "from 2027 at the earliest",
+      "locator": "editor’s plan, 6 Dec 2026; rekenkundige ondergrens; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "average": {
+      "value": 1305,
+      "unit": "mol/ha/year",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; average deposition; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    }
+  }
+}

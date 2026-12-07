@@ -1,0 +1,51 @@
+{
+  "source": "Raad van State, Rechtbank Den Haag and Staatsblad (via the group’s grid and nitrogen research file)",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {},
+  "events": [
+    {
+      "date": "2019-05-29",
+      "label": "Raad van State strikes down the PAS",
+      "locator": "ECLI:NL:RVS:2019:1603",
+      "status": "pending"
+    },
+    {
+      "date": "2020-01-01",
+      "label": "Spoedwet aanpak stikstof takes effect",
+      "locator": "Staatsblad reference to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2021-07-01",
+      "label": "construction exemption (bouwvrijstelling) introduced",
+      "locator": "Staatsblad reference to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2022-11-02",
+      "label": "Porthos ruling strikes the exemption down",
+      "locator": "ECLI:NL:RVS:2022:3159",
+      "status": "pending"
+    },
+    {
+      "date": "2024-12-18",
+      "label": "internal offsetting no longer allowed without a permit",
+      "locator": "Raad van State rulings of 18 December 2024; ECLI to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2025-01-22",
+      "label": "Greenpeace v. State judgment; appeal pending",
+      "locator": "ECLI:NL:RBDHA:2025:578",
+      "status": "pending"
+    },
+    {
+      "date": "2027-07-01",
+      "label": "planned 1 mol threshold, at the earliest and conditional",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    }
+  ]
+}

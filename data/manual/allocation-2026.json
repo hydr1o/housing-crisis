@@ -1,0 +1,35 @@
+{
+  "source": "Regional allocation reports (WoningNet, Woonnet Haaglanden, Woonmatch and others)",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {
+    "amsterdamWait": {
+      "value": [
+        10,
+        12
+      ],
+      "unit": "years of registration",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; Amsterdam region; to read in the allocation report",
+      "status": "pending"
+    },
+    "utrechtResponses": {
+      "value": 671,
+      "unit": "responses per social home",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; Utrecht region; to read in the allocation report",
+      "status": "pending"
+    },
+    "turnover": {
+      "value": [
+        4,
+        5
+      ],
+      "unit": "social homes coming free per 100 a year",
+      "period": "recent years",
+      "locator": "editor’s plan, 6 Dec 2026; CBS 86286 holds no turnover; to read in the allocation reports or Aedes",
+      "status": "pending"
+    }
+  }
+}

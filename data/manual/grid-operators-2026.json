@@ -1,0 +1,57 @@
+{
+  "source": "Trade press (Solar Magazine and others), September and October 2026",
+  "url": null,
+  "retrieved": null,
+  "label": "trade press",
+  "figures": {
+    "enexisRegistered": {
+      "value": 140000,
+      "unit": "homes registered",
+      "period": "before 1 Jul 2026",
+      "locator": "editor’s plan, 6 Dec 2026; trade press; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "enexisConnectable": {
+      "value": 54000,
+      "unit": "homes connectable",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; trade press; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "enexisWaiting": {
+      "value": 86000,
+      "unit": "homes waiting",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; trade press; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "stedinRegistered": {
+      "value": 270000,
+      "unit": "homes registered",
+      "period": "before 1 Jul 2026",
+      "locator": "editor’s plan, 6 Dec 2026; trade press; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "stedinConnectable": {
+      "value": 253000,
+      "unit": "homes connectable",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; trade press; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "stedinWaiting": {
+      "value": 24400,
+      "unit": "homes waiting",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; trade press; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "registeredAll": {
+      "value": 600000,
+      "unit": "homes registered with grid operators for the next three years",
+      "period": "before 1 Jul 2026",
+      "locator": "editor’s plan, 6 Dec 2026; trade press; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "source": "Landelijk Actieprogramma Netcongestie (LAN), progress report October 2026",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {
+    "offtakeRequests": {
+      "value": [
+        {
+          "period": "2022",
+          "value": 668
+        },
+        {
+          "period": "2023",
+          "value": 6065
+        },
+        {
+          "period": "2024",
+          "value": 11922
+        },
+        {
+          "period": "2025",
+          "value": 15154
+        },
+        {
+          "period": "2026-06-30",
+          "value": 15498
+        }
+      ],
+      "unit": "requests in the large-user offtake queue, regional operators",
+      "period": "2022 to 30 Jun 2026",
+      "locator": "editor’s plan, 6 Dec 2026; LAN progress report, October 2026, PDF charts; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "offtakeMW": {
+      "value": [
+        {
+          "period": "2022",
+          "value": 811
+        },
+        {
+          "period": "2023",
+          "value": 3472
+        },
+        {
+          "period": "2024",
+          "value": 6739
+        },
+        {
+          "period": "2025",
+          "value": 9305
+        },
+        {
+          "period": "2026-06-30",
+          "value": 9986
+        }
+      ],
+      "unit": "MW in the large-user offtake queue, regional operators",
+      "period": "2022 to 30 Jun 2026",
+      "locator": "editor’s plan, 6 Dec 2026; LAN progress report, October 2026, PDF charts; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "feedInRequests": {
+      "value": [
+        {
+          "period": "2022",
+          "value": 1991
+        },
+        {
+          "period": "2023",
+          "value": 6423
+        },
+        {
+          "period": "2024",
+          "value": 8440
+        },
+        {
+          "period": "2025",
+          "value": 8612
+        },
+        {
+          "period": "2026-06-30",
+          "value": 8558
+        }
+      ],
+      "unit": "requests in the feed-in queue, regional operators",
+      "period": "2022 to 30 Jun 2026",
+      "locator": "editor’s plan, 6 Dec 2026; LAN progress report, October 2026, PDF charts; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "tennetOfftake": {
+      "value": [
+        {
+          "period": "2022",
+          "value": 107
+        },
+        {
+          "period": "2023",
+          "value": 237
+        },
+        {
+          "period": "2024",
+          "value": 279
+        },
+        {
+          "period": "2025",
+          "value": 210
+        },
+        {
+          "period": "2026-06-30",
+          "value": 205
+        }
+      ],
+      "unit": "requests in the TenneT offtake queue",
+      "period": "2022 to 30 Jun 2026",
+      "locator": "editor’s plan, 6 Dec 2026; LAN progress report, October 2026, PDF charts; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "tennetFeedIn": {
+      "value": [
+        {
+          "period": "2022",
+          "value": 104
+        },
+        {
+          "period": "2023",
+          "value": 227
+        },
+        {
+          "period": "2024",
+          "value": 256
+        },
+        {
+          "period": "2025",
+          "value": 168
+        },
+        {
+          "period": "2026-06-30",
+          "value": 156
+        }
+      ],
+      "unit": "requests in the TenneT feed-in queue",
+      "period": "2022 to 30 Jun 2026",
+      "locator": "editor’s plan, 6 Dec 2026; LAN progress report, October 2026, PDF charts; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    "smallConnections": {
+      "value": [
+        104000,
+        110000
+      ],
+      "unit": "new small-consumer connections a year",
+      "period": "2022 to 2025",
+      "locator": "editor’s plan, 6 Dec 2026; LAN progress report, October 2026, PDF charts; to read in docs/research/Grid and nitrogen housing data.md (the plan gives a range, not yearly values)",
+      "status": "pending"
+    },
+    "smallConnectionsH1": {
+      "value": 53245,
+      "unit": "new small-consumer connections",
+      "period": "H1 2026",
+      "locator": "editor’s plan, 6 Dec 2026; LAN progress report, October 2026, PDF charts; to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    }
+  }
+}

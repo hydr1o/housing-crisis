@@ -1,0 +1,57 @@
+{
+  "source": "WoON 2024 (Woononderzoek Nederland, Ministry of VRO and CBS)",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {
+    "adultsStuck": {
+      "value": 10,
+      "unit": "% of adults who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024",
+      "status": "pending"
+    },
+    "youngStuck": {
+      "value": 26.5,
+      "unit": "% of young adults living with their parents who want to move and cannot",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024",
+      "status": "pending"
+    },
+    "youngStuck2018": {
+      "value": 7.7,
+      "unit": "% of young adults living with their parents who want to move and cannot",
+      "period": "2018",
+      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2018 or 2024",
+      "status": "pending"
+    },
+    "provinceFlevoland": {
+      "value": 33,
+      "unit": "% of adults who want to move and cannot (“nearly 1 in 3”)",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
+      "status": "pending"
+    },
+    "provinceNoordHolland": {
+      "value": 33,
+      "unit": "% of adults who want to move and cannot (“nearly 1 in 3”)",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
+      "status": "pending"
+    },
+    "provinceUtrecht": {
+      "value": 33,
+      "unit": "% of adults who want to move and cannot (“nearly 1 in 3”)",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
+      "status": "pending"
+    },
+    "provinceZeeland": {
+      "value": 12.5,
+      "unit": "% of adults who want to move and cannot (“1 in 8”)",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
+      "status": "pending"
+    }
+  }
+}

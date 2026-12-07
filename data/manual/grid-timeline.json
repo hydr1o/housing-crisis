@@ -1,0 +1,76 @@
+{
+  "source": "ACM, LAN, VNG, Tweede Kamer and TenneT (via the group’s grid and nitrogen research file)",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "note": "Month-only and year-only events carry the first day of that month or year; the label says which.",
+  "figures": {},
+  "events": [
+    {
+      "date": "2022-12-31",
+      "label": "national grid-congestion action programme (LAN) starts",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2025-03-11",
+      "label": "court orders ACM to redo its priority framework",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2025-12-01",
+      "label": "new ACM priority framework published",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2026-04-01",
+      "label": "grid in Flevoland, Gelderland and Utrecht declared at its limit",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2026-07-01",
+      "label": "one combined queue for small consumers",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2026-07-07",
+      "label": "VNG protest letter",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2026-10-01",
+      "label": "municipalities can apply for capacity for homes",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2026-11-02",
+      "label": "regional update: 224 organisations connected since June",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2026-11-25",
+      "label": "Tweede Kamer committee debate",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2028-01-01",
+      "label": "planned national rules for grid-aware new construction",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    },
+    {
+      "date": "2033-01-01",
+      "label": "TenneT high-voltage expansion in the region, 2033 to 2035",
+      "locator": "to read in docs/research/Grid and nitrogen housing data.md",
+      "status": "pending"
+    }
+  ]
+}

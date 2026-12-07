@@ -1,0 +1,29 @@
+{
+  "source": "Wet betaalbare huur (Affordable Rent Act) and the Ministry of VRO",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {
+    "pointsCap": {
+      "value": 186,
+      "unit": "points (WWS)",
+      "period": "from 1 Jul 2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the Act or the ministry’s explanation",
+      "status": "pending"
+    },
+    "midRentHomes": {
+      "value": 300000,
+      "unit": "mid-rent homes with a lower rent (intended)",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; the ministry’s estimate; to read in its source",
+      "status": "pending"
+    },
+    "lawDate": {
+      "value": "2024-07-01",
+      "unit": "date in force",
+      "period": "2024",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the Staatsblad",
+      "status": "pending"
+    }
+  }
+}

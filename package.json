@@ -7,8 +7,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "data:fetch": "node scripts/data/fetch.mjs && node scripts/data/motions-fetch.mjs",
-    "data:build": "node scripts/data/build.mjs && node scripts/data/moves-build.mjs && node scripts/data/text-network-build.mjs",
-    "data:audit": "node scripts/data/text-network-build.mjs --audit=77"
+    "data:build": "node scripts/data/manual.mjs && node scripts/data/build.mjs && node scripts/data/moves-build.mjs && node scripts/data/text-network-build.mjs",
+    "data:audit": "node scripts/data/text-network-build.mjs --audit=77",
+    "test": "node --test \"scripts/data/**/*.test.mjs\"",
+    "data:manual": "node scripts/data/manual.mjs"
   },
   "dependencies": {
     "d3": "^7.9.2",

@@ -1,0 +1,53 @@
+{
+  "source": "Primos 2026 (ABF Research for the Ministry of VRO)",
+  "url": null,
+  "retrieved": null,
+  "label": null,
+  "figures": {
+    "shortage": {
+      "value": 384000,
+      "unit": "homes",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
+      "status": "pending"
+    },
+    "shortagePct": {
+      "value": 4.6,
+      "unit": "% of the housing stock",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
+      "status": "pending"
+    },
+    "healthyPct": {
+      "value": 2,
+      "unit": "% of the housing stock",
+      "period": "long run",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
+      "status": "pending"
+    },
+    "searching": {
+      "value": 427000,
+      "unit": "households searching",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
+      "status": "pending"
+    },
+    "free": {
+      "value": 43000,
+      "unit": "homes free",
+      "period": "2026",
+      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
+      "status": "pending"
+    },
+    "endRange": {
+      "value": [
+        2031,
+        2034
+      ],
+      "unit": "years",
+      "period": "at 100,000 homes a year",
+      "locator": "editor’s plan, 6 Dec 2026; Primos and the ministry; to read in the source",
+      "status": "pending"
+    }
+  }
+}

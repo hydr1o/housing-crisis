@@ -91,6 +91,17 @@ export function readRaw(name) {
   return JSON.parse(buf.toString('utf8'))
 }
 
+/** Record a file that is already on disk (a manual figure file) in the manifest, without rewriting it. */
+export function recordRaw(name, file, source, retrieved, extra = {}) {
+  const buf = fs.readFileSync(path.join(ROOT, file))
+  const m = readManifest()
+  m[name] = { file, source, retrieved, ...extra, bytes: buf.length, sha256: sha256(buf) }
+  fs.writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + '\n')
+}
+
+/** A file from data/manual, through the same checksum guard as the snapshots. */
+export const readManual = (name) => readRaw(`manual-${name}`)
+
 export function rawInfo(name) {
   const e = readManifest()[name]
   return e && { source: e.source, retrieved: e.retrieved, sha256: e.sha256 }
@@ -105,3 +116,11 @@ export function writeOut(name, data) {
 
 export const year = (p) => Number(String(p).slice(0, 4))
 export const isYear = (p) => /^\d{4}JJ00$/.test(p)
+
+/** One manual figure as the site reads it: value, whether its source has been checked, and where from. */
+export function manualFigure(name, key) {
+  const m = readManual(name)
+  const f = m.figures[key]
+  if (!f) throw new Error(`manual ${name} has no figure ${key}`)
+  return { value: f.value, status: f.status, source: m.source, label: m.label }
+}
