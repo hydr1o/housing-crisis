@@ -1,0 +1,2 @@
+data/manual/*.json text eol=lf
+data/raw/*.json -text
