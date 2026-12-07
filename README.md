@@ -1,22 +1,19 @@
 # The Country That Ran Out of Room
 
-The Dutch housing crisis in eleven visuals, laid out as full-screen two-page spreads, built for
-Visualising Data (CFBDS04A05, BSc Data Science and Society, University of Groningen). Every chart and
-every number in the text is built from open data (CBS StatLine, Eurostat and the Tweede Kamer) or from a
-figure in `data/manual`, each with its source and locator. Each figure carries notes on its data, method and
+The Dutch housing crisis in seven visualisations, built for Visualising Data (CFBDS04A05, BSc Data
+Science and Society, University of Groningen). Every chart and every number in the text is built from
+open data: CBS StatLine, Eurostat and the Tweede Kamer. Each figure carries notes on its data, method and
 how to read it; with eye tracking on, the notes open while you look at the figure and close when you look
 away.
 
 ```bash
 npm install
-npm run dev            # spreads at http://localhost:5173, story at /story.html, blueprint at /blueprint.html
-npm test               # the data scripts' tests (node --test)
+npm run dev            # story at http://localhost:5173, blueprint at /blueprint.html
 ```
 
 | Page | What it is |
 | --- | --- |
-| `index.html` | The spreads edition: eleven visuals in four chapters, a text page beside a visual page |
-| `story.html` | The seven-figure story (timelines, map, network, text network, tree, hybrid) |
+| `index.html` | The story: seven figures (timelines, map, network, text network, tree, hybrid) |
 | `blueprint.html` | The course blueprint as an A4 document; print it with Ctrl+P, "Save as PDF" |
 | `datasets.html` | Dataset explorer: every table considered, with live API previews |
 | `moves.html` | The full moves network (52,135 routes) |
@@ -28,30 +25,7 @@ npm test               # the data scripts' tests (node --test)
 npm run data:fetch     # download every source once into data/raw (about 5 minutes)
 npm run data:build     # rebuild public/data and public/moves from data/raw only (no network)
 npm run data:audit     # print the 50 motions used for the text-network precision check
-npm run data:manual    # record the files in data/manual in the manifest (data:build runs it too)
 ```
-
-### Manual figures
-
-Figures that no open API serves (reports, court rulings, the trade press) live in `data/manual/*.json`,
-one file per source, each figure with its value, unit, period, locator and `status`. `checked` means a
-group member read the number in the source; `pending` means it is the editor's value and still waits for
-the source, and the page underlines it with a dotted line. Still pending on 7 December 2026:
-
-| File | Pending | Source |
-| --- | --- | --- |
-| `nitrogen-timeline` | 7 events | Raad van State, Rechtbank Den Haag and Staatsblad |
-| `eib-2025` | every figure | EIB, March 2025 |
-| `bouwend-nederland-2025` | the 244,000 blocked homes (an estimate) | Bouwend Nederland, 2025 |
-| `ipo-2025` | every figure | IPO, Nationaal rapport randvoorwaarden woningbouw 2025 |
-| `lan-2026` | every figure | LAN progress report, October 2026 |
-| `grid-operators-2026` | every figure | trade press, September and October 2026 |
-| `grid-timeline` | 11 events | ACM, LAN, VNG, Tweede Kamer and TenneT |
-| `pararius-2026` | reactions per listing | Pararius Huurmonitor |
-
-The grid and nitrogen files wait for `docs/research/Grid and nitrogen housing data.md`, the Pararius
-figure for `docs/research/reactions-per-listing.md`. To check one, read it in the source, set its
-`status` to `checked`, fix its value and locator if needed, and run `npm run data:build && npm test`.
 
 - `data/raw` holds the untouched snapshots. `MANIFEST.json` (and `MANIFEST.tk.json` for the motions)
   records each file's source URL, retrieval time, row count and SHA-256; the build refuses a file whose
@@ -77,10 +51,7 @@ figure for `docs/research/reactions-per-listing.md`. To check one, read it in th
 
 | Path | Role |
 | --- | --- |
-| `src/spreads/main.ts` | The spreads edition: loads the data, fills every `data-fact`, draws visuals 1 to 11 |
-| `src/spreads/v1.ts` … `v11.ts`, `kit.ts` | One module per visual, and the chart furniture they share |
-| `scripts/data/spreads/` | One build module per visual, each with its tests, writing `public/data/vN.json` |
-| `src/story/main.ts` | The story: loads the data, fills every `data-fact="file:path"` in the text, draws the figures |
+| `src/story/main.ts` | Loads the data, fills every `data-fact="file:path"` in the text, draws the figures |
 | `src/story/charts.ts` | D3 figures 1, 2, 3, 6 and 7, with tooltips |
 | `src/story/network.ts`, `textnet.ts` | Figures 4 (canvas) and 5 (SVG) |
 | `src/story/tabs.ts` | Figure notes: gaze targets, dwell feedback, click to pin, WAI-ARIA tabs |

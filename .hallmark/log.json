@@ -1,32 +1,5 @@
 [
  {
-  "page": "index.html",
-  "shape": "two-page spreads, a text page beside a visual page, one spread per screen",
-  "genre": "atmospheric",
-  "theme": "custom",
-  "redesign": "restyle",
-  "idea": "the country after dark: a grey night ledger where purple marks only what to look at",
-  "axes": "dark/roman-serif/chromatic-violet",
-  "hero": "the contents spread",
-  "nav": "contents spread and folio strip",
-  "footer": "coda and method note",
-  "imagery": "eleven visuals and two line drawings, no photographs",
-  "photos": 0,
-  "signature": "gaze dwell line",
-  "waived": [
-   "80",
-   "82"
-  ],
-  "dropped": [
-   "/src/story/main.ts",
-   "52,135",
-   "65%"
-  ],
-  "prompt": "the spreads edition of the Dutch housing crisis in eleven visuals",
-  "date": "2026-12-07",
-  "mode": "build"
- },
- {
   "mode": "redesign",
   "depth": "restyle",
   "scope": "page",
