@@ -13,14 +13,14 @@ export function drawV3(d: Partial<Data>) {
   if (art && !art.firstChild) art.innerHTML = atom
   drawScaleRuler($('chart-v3-ruler'), d.v3!)
   drawPipeline($('chart-v3-pipeline'), d.v2!, d.v3!.marks)
-  listTimeline($('timeline-v3'), d.v3!)
+  listTimeline($('timeline-v3'), d.v3!.timeline)
 }
 
 /** The timeline from the manual file, as a list; events whose source is unchecked are marked. */
-function listTimeline(el: HTMLElement, d: V3) {
+export function listTimeline(el: HTMLElement, events: V3['timeline']) {
   const day = d3.timeFormat('%-d %B %Y')
   el.replaceChildren(
-    ...d.timeline.map((e) => {
+    ...events.map((e) => {
       const li = document.createElement('li')
       const t = document.createElement('time')
       t.dateTime = e.date

@@ -160,3 +160,15 @@ export interface V3 {
   marks: { date: string; label: string }[]
   sources: Record<string, unknown>
 }
+
+export interface V4 {
+  queue: { period: string; requests: number }[]
+  queueStatus: string
+  connections: { yearly: ManualFigure; firstHalf2026: ManualFigure }
+  operators: { name: string; registered: number; connectable: number; waiting: number; label: string; status: string }[]
+  waitingAtLeast: number
+  registeredAll: ManualFigure
+  ipo: { gridShare: ManualFigure; gridAt2027: ManualFigure }
+  tracks: { nitrogen: TimelineEvent[]; grid: TimelineEvent[] }
+  sources: Record<string, unknown>
+}

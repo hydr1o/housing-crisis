@@ -334,6 +334,96 @@
         </div>
       </section>
 
+      <!-- 4. the grid -->
+      <section class="sp" id="v4" data-chapter="Background and prerequisites" data-title="The grid" aria-labelledby="v4-h">
+        <div class="page page--text text">
+          <p class="runhead">Background and prerequisites, 4</p>
+          <h2 id="v4-h">A full grid</h2>
+          <p>
+            Electricity use grew faster than the cables that carry it. Heat pumps, charging points, solar panels feeding
+            power back and industry going electric all ask more of the same network. Where a substation is at its limit,
+            a new connection waits in a queue until the network is expanded.
+          </p>
+          <p>
+            By the middle of 2026 <b data-fact="v4:queue.4.requests" data-fmt="int"></b> large users were in the regional
+            operators’ queue, up from <span data-fact="v4:queue.0.requests" data-fmt="int"></span> in 2022. The regulator,
+            ACM, decides who goes first; since July 2026 small users, new homes among them, share one queue.
+          </p>
+          <p class="gap-note">
+            No official monitor counts the homes waiting for a connection. The figures on the right are what two of the
+            three large operators told the trade press: at least <b data-fact="v4:waitingAtLeast" data-fmt="int"></b> homes
+            waiting at Enexis and Stedin, with Liander unknown.
+          </p>
+          <ol class="timeline" id="timeline-v4" aria-label="Grid events"></ol>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v4-queue" data-gaze="fig-v4-queue">
+            <figcaption>
+              <span class="viz-no">Figure 4.1, two panels</span>
+              <p class="fig-title">A longer queue, a steady flow of connections</p>
+              <p class="fig-sub">Requests in the large-user offtake queue of the regional operators (above) and new small-consumer connections (below)</p>
+            </figcaption>
+            <div class="legend" aria-hidden="true"><span><i class="key-block bg-muted"></i>Queue</span><span><i class="key-block bg-income"></i>Connections a year, range</span><span><i class="key-block bg-price"></i>30 June 2026</span></div>
+            <div class="chart" id="chart-v4-queue"></div>
+            <p class="fig-source">Source: LAN, the national grid-congestion action programme, progress report October 2026 (charts; not yet checked against the report).</p>
+            <div class="notes" data-for="fig-v4-queue">
+              <div class="tabs" role="tablist" aria-label="Figure 4.1 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Queue: requests from large users waiting to take power from the regional grids, one value per year and one at 30 June 2026. Connections: new small-consumer connections, given as a range of 104,000 to 110,000 a year for 2022 to 2025, and one count for January to June 2026.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two panels on one axis of periods, each with its own scale; this is not a dual axis. The last column is half a year.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The queue is large users: businesses, schools, care homes. Homes connect as small users, and their connections held steady. How many homes wait for one is not in these numbers.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v4-operators" data-gaze="fig-v4-operators">
+            <figcaption>
+              <span class="viz-no">Figure 4.2, bars</span>
+              <p class="fig-title">Homes waiting, by operator</p>
+              <p class="fig-sub">Homes registered for a connection in 2026 that can be connected and that wait, as reported in the trade press</p>
+            </figcaption>
+            <div class="legend" aria-hidden="true"><span><i class="key-block bg-muted"></i>Connectable</span><span><i class="key-block bg-price"></i>Waiting</span></div>
+            <div class="chart" id="chart-v4-operators"></div>
+            <p class="fig-source">Source: Trade press (Solar Magazine and others), September and October 2026; not yet checked against the operators.</p>
+            <div class="notes" data-for="fig-v4-operators">
+              <div class="tabs" role="tablist" aria-label="Figure 4.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Enexis: 140,000 homes registered before 1 July 2026; Stedin: 270,000. The operators’ own reports were not found; these are the figures quoted in the trade press.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two bars per operator, on one scale. Liander, the third large operator, is shown as not known.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Read the waiting bars as a floor: one operator’s figures are missing and no official count exists.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sp sp--wide" id="v4b" data-part-of="v4" data-chapter="Background and prerequisites" aria-label="Nitrogen and grid events on one time line, and the provinces' grid figures">
+        <div class="page page--visual">
+          <p class="runhead">Background and prerequisites, 4 continued</p>
+          <figure class="viz viz--span" id="fig-v4-timeline" data-gaze="fig-v4-timeline">
+            <figcaption>
+              <span class="viz-no">Figure 4.3, time line</span>
+              <p class="fig-title">Nitrogen and the grid on one time line</p>
+              <p class="fig-sub">Rulings and rules from 2019 to 2035; each dot is one event, hover for the date and what happened</p>
+            </figcaption>
+            <div class="chart" id="chart-v4-timeline"></div>
+            <p class="fig-source">Source: Nitrogen: Raad van State, ministry and RIVM documents in the timeline file. Grid: ACM, LAN, VNG, Tweede Kamer and TenneT. Most dates not yet checked.</p>
+            <div class="notes" data-for="fig-v4-timeline">
+              <div class="tabs" role="tablist" aria-label="Figure 4.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Two lists of dated events kept in data/manual. Month-only and year-only events sit on the first day of that month or year.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One time axis, two rows. The band at the right is TenneT’s planned high-voltage expansion in the region, 2033 to 2035.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The nitrogen rulings came first, from 2019. The grid events crowd into 2025 and 2026, and the relief is planned for the 2030s.</div>
+            </div>
+          </figure>
+          <dl class="risk viz--span" aria-label="IPO, October 2025">
+            <div><dt>of housing construction is affected by grid congestion (IPO)</dt><dd>more than <span data-fact="v4:ipo.gridShare"></span>%</dd></div>
+            <div><dt>homes affected if connections stop from 2027 (IPO)</dt><dd>at least <span data-fact="v4:ipo.gridAt2027" data-fmt="int"></span></dd></div>
+            <div><dt>homes registered with the grid operators for the next three years (trade press)</dt><dd><span data-fact="v4:registeredAll" data-fmt="int"></span></dd></div>
+          </dl>
+        </div>
+      </section>
+
       <!-- 5. the shortage -->
       <section class="sp" id="v5" data-chapter="The crisis" data-title="The shortage: demand" aria-labelledby="v5-h">
         <div class="page page--text text">
