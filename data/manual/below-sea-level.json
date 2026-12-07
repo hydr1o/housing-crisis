@@ -1,8 +1,23 @@
 {
-  "source": "PBL Netherlands Environmental Assessment Agency or Rijkswaterstaat (to find)",
-  "url": null,
-  "retrieved": null,
+  "source": "PBL Netherlands Environmental Assessment Agency, \"Correction wording flood risks for the Netherlands in IPCC report\"",
+  "url": "https://www.pbl.nl/en/correction-wording-flood-risks-for-the-netherlands-in-ipcc-report",
+  "retrieved": "2026-12-07",
   "label": null,
-  "note": "The editor’s plan gives no value. The share stays out of the page until a figure is read in its source.",
-  "figures": {}
+  "note": "Shares of the Dutch land surface, open water excluded. The page says \"below NAP\" in its list and \"below sea level\" in its correction text.",
+  "figures": {
+    "share": {
+      "value": 26,
+      "unit": "% of the land surface below sea level (NAP)",
+      "period": "undated (2007-era correction)",
+      "locator": "\"Additional information\" list",
+      "status": "verified"
+    },
+    "floodProne": {
+      "value": 59,
+      "unit": "% of the land surface susceptible to flooding",
+      "period": "undated (2007-era correction)",
+      "locator": "\"Additional information\" list",
+      "status": "verified"
+    }
+  }
 }

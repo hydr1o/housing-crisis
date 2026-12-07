@@ -1,15 +1,15 @@
 {
-  "source": "Rijkswaterstaat (to find)",
-  "url": null,
-  "retrieved": null,
+  "source": "Rijkswaterstaat, \"Markermeer\" (Vaarwegenoverzicht)",
+  "url": "https://www.rijkswaterstaat.nl/water/vaarwegenoverzicht/markermeer",
+  "retrieved": "2026-12-07",
   "label": null,
   "figures": {
     "area": {
       "value": 700,
       "unit": "km²",
       "period": "current",
-      "locator": "editor’s plan, 6 Dec 2026; “about 700 km², check the exact surface”; to read in a Rijkswaterstaat source",
-      "status": "pending"
+      "locator": "heading \"Kenmerken Markermeer\"",
+      "status": "verified"
     }
   }
 }

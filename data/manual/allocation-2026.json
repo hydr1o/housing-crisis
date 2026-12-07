@@ -1,35 +1,52 @@
 {
-  "source": "Regional allocation reports (WoningNet, Woonnet Haaglanden, Woonmatch and others)",
-  "url": null,
-  "retrieved": null,
+  "source": "Allocation reports and Aedes (see each figure)",
+  "url": "https://www.ymere.nl/media/2xge5fxb/pwnr-jaarrapportage-woonruimteverdeling-2024-def.pdf",
+  "retrieved": "2026-12-07",
   "label": null,
   "figures": {
     "amsterdamWait": {
       "value": [
-        10,
-        12
+        {
+          "period": "2023",
+          "value": 12.1
+        },
+        {
+          "period": "2024",
+          "value": 10.7
+        }
       ],
-      "unit": "years of registration",
-      "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; Amsterdam region; to read in the allocation report",
-      "status": "pending"
+      "unit": "years of average waiting time (\"wachttijd\") for a social home, urgent cases excluded",
+      "period": "2023 and 2024",
+      "locator": "summary, p. 2; chapter 5, table \"Gemiddelde wachttijd, inschrijftijd en zoektijd\", p. 49",
+      "status": "verified",
+      "source": "Woonruimteverdeling in de regio Amsterdam, Jaarrapportage 2024 (PWNR and AFWC), September 2025"
     },
     "utrechtResponses": {
       "value": 671,
-      "unit": "responses per social home",
-      "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; Utrecht region; to read in the allocation report",
-      "status": "pending"
+      "unit": "responses per social home advertised, municipality of Utrecht",
+      "period": "2024",
+      "locator": "summary and p. 17",
+      "status": "verified",
+      "url": "https://utrecht.bestuurlijkeinformatie.nl/Document/View/f0992eeb-796f-4e7e-8392-48edace46850",
+      "source": "Gemeente Utrecht, Rapportage Wonen in Utrecht 2024"
+    },
+    "utrechtWait": {
+      "value": 11.6,
+      "unit": "years of average waiting time, municipality of Utrecht",
+      "period": "2024",
+      "locator": "summary",
+      "status": "verified",
+      "url": "https://utrecht.bestuurlijkeinformatie.nl/Document/View/f0992eeb-796f-4e7e-8392-48edace46850",
+      "source": "Gemeente Utrecht, Rapportage Wonen in Utrecht 2024"
     },
     "turnover": {
-      "value": [
-        4,
-        5
-      ],
-      "unit": "social homes coming free per 100 a year",
-      "period": "recent years",
-      "locator": "editor’s plan, 6 Dec 2026; CBS 86286 holds no turnover; to read in the allocation reports or Aedes",
-      "status": "pending"
+      "value": 6.9,
+      "unit": "of every 100 corporation social homes let to a new tenant (mutatiegraad, DAEB)",
+      "period": "2024",
+      "locator": "p. 48; the editor’s 4 to 5 is not in the sources (4.5% is the owner-occupied rate in the Lokale Monitor Wonen)",
+      "status": "verified",
+      "url": "https://aedes.nl/media/document/sectorrapportage-aedes-benchmark-2025",
+      "source": "Aedes-benchmark 2025, sector report \"Presteren met een prijskaartje\""
     }
   }
 }

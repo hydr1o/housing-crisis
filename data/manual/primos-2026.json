@@ -1,53 +1,110 @@
 {
-  "source": "Primos 2026 (ABF Research for the Ministry of VRO)",
-  "url": null,
-  "retrieved": null,
+  "source": "Primos-prognose 2026 (ABF Research, partly commissioned by the Ministry of BZK), 23 June 2026",
+  "url": "https://zoek.officielebekendmakingen.nl/blg-1261338.pdf",
+  "retrieved": "2026-12-07",
   "label": null,
   "figures": {
     "shortage": {
       "value": 384000,
       "unit": "homes",
       "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
-      "status": "pending"
+      "locator": "s. 3.5.1, p. 44 and table 3.2",
+      "status": "verified"
     },
     "shortagePct": {
       "value": 4.6,
       "unit": "% of the housing stock",
       "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
-      "status": "pending"
+      "locator": "summary, p. 5; p. 44",
+      "status": "verified"
     },
     "healthyPct": {
       "value": 2,
-      "unit": "% of the housing stock",
+      "unit": "% of the housing stock (policy target, \"streefpercentage\")",
       "period": "long run",
-      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
-      "status": "pending"
+      "locator": "summary, p. 5; s. 3.5.1",
+      "status": "verified"
     },
     "searching": {
       "value": 427000,
-      "unit": "households searching",
+      "unit": "households seeking a home",
       "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
-      "status": "pending"
+      "locator": "ministry page \"Het statistisch woningtekort uitgelegd\"; in the report the sum of 359,000 and 68,000 in table 3.2, p. 44",
+      "status": "verified",
+      "url": "https://www.volkshuisvestingnederland.nl/onderwerpen/aanpak-woningnood/berekening-woningbouwopgave",
+      "source": "Volkshuisvesting Nederland, \"Het statistisch woningtekort uitgelegd\""
     },
     "free": {
       "value": 43000,
-      "unit": "homes free",
+      "unit": "homes available (vacant one year or more)",
       "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; to read in the Primos 2026 report",
-      "status": "pending"
+      "locator": "table 3.2, p. 44",
+      "status": "verified"
     },
     "endRange": {
+      "value": 2034,
+      "unit": "year the shortage reaches 2%",
+      "period": "at about 100,000 homes a year",
+      "locator": "s. 3.6.2, p. 51 (\"in de loop van 2034\"); the editor’s 2031 to 2034 mixed the old 2031 target with this result",
+      "status": "verified"
+    },
+    "baseline2041": {
+      "value": 1.9,
+      "unit": "% of the housing stock in 2041 on the Primos baseline (about 80,000 homes a year)",
+      "period": "2041",
+      "locator": "summary, p. 5; p. 45",
+      "status": "verified"
+    },
+    "needed2031": {
+      "value": 120200,
+      "unit": "homes a year needed to reach 2% by 2031",
+      "period": "2026 to 2031",
+      "locator": "s. 3.6.2, p. 51",
+      "status": "verified"
+    },
+    "series": {
       "value": [
-        2031,
-        2034
+        {
+          "period": "2018",
+          "value": 262000
+        },
+        {
+          "period": "2019",
+          "value": 294000
+        },
+        {
+          "period": "2020",
+          "value": 331000
+        },
+        {
+          "period": "2021",
+          "value": 279000
+        },
+        {
+          "period": "2022",
+          "value": 315000
+        },
+        {
+          "period": "2023",
+          "value": 390000
+        },
+        {
+          "period": "2024",
+          "value": 401000
+        },
+        {
+          "period": "2025",
+          "value": 396000
+        },
+        {
+          "period": "2026",
+          "value": 384000
+        }
       ],
-      "unit": "years",
-      "period": "at 100,000 homes a year",
-      "locator": "editor’s plan, 6 Dec 2026; Primos and the ministry; to read in the source",
-      "status": "pending"
+      "unit": "homes short",
+      "period": "2018 to 2026",
+      "locator": "table 3.2, p. 44",
+      "status": "verified"
     }
   }
 }

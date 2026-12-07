@@ -1,57 +1,120 @@
 {
-  "source": "WoON 2024 (Woononderzoek Nederland, Ministry of VRO and CBS)",
-  "url": null,
-  "retrieved": null,
+  "source": "CBS, \"Ruim kwart thuiswonende jongeren wil uit huis maar kan geen woning vinden\", 17 April 2025 (WoON 2024)",
+  "url": "https://www.cbs.nl/nl-nl/nieuws/2025/16/ruim-kwart-thuiswonende-jongeren-wil-uit-huis-maar-kan-geen-woning-vinden",
+  "retrieved": "2026-12-07",
   "label": null,
   "figures": {
     "adultsStuck": {
-      "value": 10,
+      "value": 9.5,
       "unit": "% of adults who want to move and cannot find a home",
       "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024",
-      "status": "pending"
+      "locator": "table, all adults (\"bijna 10 procent\")",
+      "status": "verified"
     },
     "youngStuck": {
       "value": 26.5,
-      "unit": "% of young adults living with their parents who want to move and cannot",
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
       "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024",
-      "status": "pending"
+      "locator": "table \"Thuiswonende jongere\"",
+      "status": "verified"
+    },
+    "youngStuck2021": {
+      "value": 13.1,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2021",
+      "locator": "table \"Thuiswonende jongere\"",
+      "status": "verified"
     },
     "youngStuck2018": {
       "value": 7.7,
-      "unit": "% of young adults living with their parents who want to move and cannot",
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
       "period": "2018",
-      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2018 or 2024",
-      "status": "pending"
+      "locator": "table \"Thuiswonende jongere\"",
+      "status": "verified"
+    },
+    "provinceGroningen": {
+      "value": 25.6,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
+    },
+    "provinceFryslan": {
+      "value": 26.7,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
+    },
+    "provinceDrenthe": {
+      "value": 24.1,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
+    },
+    "provinceOverijssel": {
+      "value": 23.3,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
     },
     "provinceFlevoland": {
-      "value": 33,
-      "unit": "% of adults who want to move and cannot (“nearly 1 in 3”)",
+      "value": 31.6,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
       "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
-      "status": "pending"
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
     },
-    "provinceNoordHolland": {
-      "value": 33,
-      "unit": "% of adults who want to move and cannot (“nearly 1 in 3”)",
+    "provinceGelderland": {
+      "value": 25.4,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
       "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
-      "status": "pending"
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
     },
     "provinceUtrecht": {
-      "value": 33,
-      "unit": "% of adults who want to move and cannot (“nearly 1 in 3”)",
+      "value": 30.7,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
       "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
-      "status": "pending"
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
+    },
+    "provinceNoordHolland": {
+      "value": 31.3,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
+    },
+    "provinceZuidHolland": {
+      "value": 28.4,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
     },
     "provinceZeeland": {
-      "value": 12.5,
-      "unit": "% of adults who want to move and cannot (“1 in 8”)",
+      "value": 11.7,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
       "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in WoON 2024, by province",
-      "status": "pending"
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
+    },
+    "provinceNoordBrabant": {
+      "value": 21.8,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
+    },
+    "provinceLimburg": {
+      "value": 19.0,
+      "unit": "% of young adults living with their parents who want to move and cannot find a home",
+      "period": "2024",
+      "locator": "CBS table \"Thuiswonende jongeren die willen verhuizen, maar niets kunnen vinden\", by province",
+      "status": "verified"
     }
   }
 }

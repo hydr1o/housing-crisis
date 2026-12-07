@@ -1,29 +1,54 @@
 {
-  "source": "Wet betaalbare huur (Affordable Rent Act) and the Ministry of VRO",
-  "url": null,
-  "retrieved": null,
+  "source": "Volkshuisvesting Nederland and Rijksoverheid (see each figure)",
+  "url": "https://www.volkshuisvestingnederland.nl/onderwerpen/huren-en-wonen/wet-betaalbare-huur",
+  "retrieved": "2026-12-07",
   "label": null,
   "figures": {
     "pointsCap": {
       "value": 186,
-      "unit": "points (WWS)",
+      "unit": "points (WWS), the highest regulated score",
       "period": "from 1 Jul 2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in the Act or the ministry’s explanation",
-      "status": "pending"
+      "locator": "page \"Regulering middenhuur\"",
+      "status": "verified",
+      "url": "https://www.volkshuisvestingnederland.nl/onderwerpen/huren-en-wonen/wet-betaalbare-huur/hoe-werkt-de-wet-betaalbare-huur/regulering-middenhuur"
     },
     "midRentHomes": {
       "value": 300000,
-      "unit": "mid-rent homes with a lower rent (intended)",
-      "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; the ministry’s estimate; to read in its source",
-      "status": "pending"
+      "unit": "mid-rent homes with a lower rent, in time (ministry’s estimate)",
+      "period": "2022 to 2024 announcements",
+      "locator": "page \"Wet betaalbare huur\"",
+      "status": "verified"
+    },
+    "midRentHomesNew": {
+      "value": 157000,
+      "unit": "mid-rent homes with a lower rent (newer ministry estimate)",
+      "period": "undated page",
+      "locator": "page \"Regulering middenhuur\"",
+      "status": "verified",
+      "url": "https://www.volkshuisvestingnederland.nl/onderwerpen/huren-en-wonen/wet-betaalbare-huur/hoe-werkt-de-wet-betaalbare-huur/regulering-middenhuur"
     },
     "lawDate": {
       "value": "2024-07-01",
       "unit": "date in force",
       "period": "2024",
-      "locator": "editor’s plan, 6 Dec 2026; to read in the Staatsblad",
-      "status": "pending"
+      "locator": "page \"Wet betaalbare huur\"",
+      "status": "verified"
+    },
+    "socialCap2026": {
+      "value": 932.93,
+      "unit": "€ per month, upper limit of social rent (143 points)",
+      "period": "2026",
+      "locator": "Rijksoverheid news of 25 November 2025",
+      "status": "verified",
+      "url": "https://www.rijksoverheid.nl/actueel/nieuws/2025/11/25/indexering-inkomensgrenzen-woningcorporaties-maximale-huurprijsgrenzen-en-huurtoeslagparameters-2026"
+    },
+    "midCap2026": {
+      "value": 1228.07,
+      "unit": "€ per month, upper limit of mid-rent and liberalisation threshold (186 points)",
+      "period": "2026",
+      "locator": "Rijksoverheid news of 25 November 2025",
+      "status": "verified",
+      "url": "https://www.rijksoverheid.nl/actueel/nieuws/2025/11/25/indexering-inkomensgrenzen-woningcorporaties-maximale-huurprijsgrenzen-en-huurtoeslagparameters-2026"
     }
   }
 }

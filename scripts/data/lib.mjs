@@ -122,7 +122,7 @@ export function manualFigure(name, key) {
   const m = readManual(name)
   const f = m.figures[key]
   if (!f) throw new Error(`manual ${name} has no figure ${key}`)
-  return { value: f.value, status: f.status, source: m.source, label: m.label }
+  return { value: f.value, status: f.status, source: f.source ?? m.source, label: m.label }
 }
 
 export const round = (v, d = 1) => (v == null || !Number.isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d)

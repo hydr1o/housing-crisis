@@ -1,29 +1,34 @@
 {
-  "source": "AERIUS (RIVM), 2026",
-  "url": null,
-  "retrieved": null,
+  "source": "RIVM and the Ministry of LVVN (see each figure)",
+  "url": "https://www.rivm.nl/bibliotheek/rapporten/2026-0018.pdf",
+  "retrieved": "2026-12-07",
   "label": null,
   "figures": {
     "threshold": {
       "value": 0.005,
-      "unit": "mol/ha/year",
+      "unit": "mol/ha/year, the lowest contribution AERIUS Calculator reports",
       "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; de facto threshold; to read in docs/research/Grid and nitrogen housing data.md",
-      "status": "pending"
+      "locator": "State Attorney’s advice annexed to the minister’s letter of 26 June 2026, bundle p. 126",
+      "status": "verified",
+      "url": "https://www.eerstekamer.nl/brief_in/20260626/weer_ruimte_voor_boer_natuur_en/f=/vmyscq4jr4xe.pdf",
+      "source": "Letter from the Minister of LVVN to the Eerste Kamer, 26 June 2026, annex"
     },
     "planned": {
       "value": 1,
-      "unit": "mol/ha/year",
-      "period": "from 2027 at the earliest",
-      "locator": "editor’s plan, 6 Dec 2026; rekenkundige ondergrens; to read in docs/research/Grid and nitrogen housing data.md",
-      "status": "pending"
+      "unit": "mol/ha/year, a proposed minimum for the calculation threshold, not adopted",
+      "period": "proposed from 1 July 2027",
+      "locator": "report \"Van verwarring naar verbinding\", cited in the same bundle, p. 66; the cabinet letter of 3 November 2026 names no value",
+      "status": "verified",
+      "url": "https://www.eerstekamer.nl/brief_in/20260626/weer_ruimte_voor_boer_natuur_en/f=/vmyscq4jr4xe.pdf",
+      "source": "Letter from the Minister of LVVN to the Eerste Kamer, 26 June 2026, annex"
     },
     "average": {
-      "value": 1305,
-      "unit": "mol/ha/year",
-      "period": "2026",
-      "locator": "editor’s plan, 6 Dec 2026; average deposition; to read in docs/research/Grid and nitrogen housing data.md",
-      "status": "pending"
+      "value": 1295,
+      "unit": "mol/ha/year on nitrogen-sensitive nature in Natura 2000 areas",
+      "period": "2024",
+      "locator": "RIVM report 2026-0018, summary; the editor’s 1,305 is not in the source",
+      "status": "verified",
+      "source": "RIVM, Monitor stikstofdepositie in Natura 2000-gebieden 2026 (report 2026-0018)"
     }
   }
 }

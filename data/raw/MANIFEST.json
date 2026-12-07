@@ -141,27 +141,27 @@
   },
   "manual-aerius-2026": {
     "file": "data/manual/aerius-2026.json",
-    "source": "AERIUS (RIVM), 2026",
-    "retrieved": null,
+    "source": "RIVM and the Ministry of LVVN (see each figure)",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 892,
-    "sha256": "db765441ef453421bc6889cf4f3b858e94d1d499a4eea9db541f282c539dde9a"
+    "bytes": 1625,
+    "sha256": "e97200566829217de6b753d6f5c04df1928087923e4ba8f6107503e155ebea50"
   },
   "manual-allocation-2026": {
     "file": "data/manual/allocation-2026.json",
-    "source": "Regional allocation reports (WoningNet, Woonnet Haaglanden, Woonmatch and others)",
-    "retrieved": null,
+    "source": "Allocation reports and Aedes (see each figure)",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 992,
-    "sha256": "98acc0b98b453c22c46b47af3d5770e58cbf684aca87db4d74eef49aa0b85e28"
+    "bytes": 2101,
+    "sha256": "5eedf60cda79c71f6d5b0efaef141bfa685f20ab5c13ffd883681bbc86bab63f"
   },
   "manual-below-sea-level": {
     "file": "data/manual/below-sea-level.json",
-    "source": "PBL Netherlands Environmental Assessment Agency or Rijkswaterstaat (to find)",
-    "retrieved": null,
+    "source": "PBL Netherlands Environmental Assessment Agency, \"Correction wording flood risks for the Netherlands in IPCC report\"",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 284,
-    "sha256": "ec9af3c8bd0f269196582f07fedbbfcad272cbb2312845313737f10a54396bb4"
+    "bytes": 925,
+    "sha256": "62c281a26c0ea1a515e2ef5f4ae790fe97364f43e89fc7d74f0f762223bebad5"
   },
   "manual-bouwend-nederland-2025": {
     "file": "data/manual/bouwend-nederland-2025.json",
@@ -205,11 +205,11 @@
   },
   "manual-kences-2026": {
     "file": "data/manual/kences-2026.json",
-    "source": "Landelijke Monitor Studentenhuisvesting 2026 (Kences)",
-    "retrieved": null,
+    "source": "Landelijke Monitor Studentenhuisvesting 2026, as reported in the minister’s letter to the Tweede Kamer (Kamerstuk 33 104, nr. 35, 3 September 2026)",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 351,
-    "sha256": "ef3073ac90fa50e3d92abfdfbca23ad4467c7ae4f3a79d075fe5f84d621b8bc9"
+    "bytes": 511,
+    "sha256": "66a389f2bc162646ac0e322c1eb23e02f827bcb96ecda2ed0b4808000064da5e"
   },
   "manual-lan-2026": {
     "file": "data/manual/lan-2026.json",
@@ -221,11 +221,11 @@
   },
   "manual-markermeer": {
     "file": "data/manual/markermeer.json",
-    "source": "Rijkswaterstaat (to find)",
-    "retrieved": null,
+    "source": "Rijkswaterstaat, \"Markermeer\" (Vaarwegenoverzicht)",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 364,
-    "sha256": "15ee7e1cb39e3b8a57a695cf4bfc78f04c1236d9ebe0d75bca0ff35670ca0313"
+    "bytes": 385,
+    "sha256": "a5217674ccd619595633b6bb89d92e6700e49a01cb4507ceab5a9c09f56e5130"
   },
   "manual-nitrogen-timeline": {
     "file": "data/manual/nitrogen-timeline.json",
@@ -245,27 +245,27 @@
   },
   "manual-primos-2026": {
     "file": "data/manual/primos-2026.json",
-    "source": "Primos 2026 (ABF Research for the Ministry of VRO)",
-    "retrieved": null,
+    "source": "Primos-prognose 2026 (ABF Research, partly commissioned by the Ministry of BZK), 23 June 2026",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 1478,
-    "sha256": "d0c1fd33be47da971423993690563f8529db7ff4cd339651b05e61ebbd13eb8a"
+    "bytes": 3091,
+    "sha256": "0779f3abd0e4a882f98d7bee420d2c832a9df4beb9579549cee6da0218421be5"
   },
   "manual-rent-law-2024": {
     "file": "data/manual/rent-law-2024.json",
-    "source": "Wet betaalbare huur (Affordable Rent Act) and the Ministry of VRO",
-    "retrieved": null,
+    "source": "Volkshuisvesting Nederland and Rijksoverheid (see each figure)",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 863,
-    "sha256": "c73e95dad8cc6f75921dbc84c79fd4ffabed6498787c373a3dac3e462081aad2"
+    "bytes": 2302,
+    "sha256": "8bdea80f5d3bd8b93bd29c381078265d75469333d0c184844b70c2507b942cfc"
   },
   "manual-woon-2024": {
     "file": "data/manual/woon-2024.json",
-    "source": "WoON 2024 (Woononderzoek Nederland, Ministry of VRO and CBS)",
-    "retrieved": null,
+    "source": "CBS, \"Ruim kwart thuiswonende jongeren wil uit huis maar kan geen woning vinden\", 17 April 2025 (WoON 2024)",
+    "retrieved": "2026-12-07",
     "manual": true,
-    "bytes": 1966,
-    "sha256": "7ec517316e41721c97f7b0a46bd635f2907dd3f770f3ace464627f2a64609600"
+    "bytes": 5184,
+    "sha256": "cb01e0b37a5838acaa1df67711fefea3f014718531cdf9b6b6d4b751611fae07"
   },
   "cbs-85728ENG-input-prices": {
     "file": "data/raw/cbs-85728ENG-input-prices.json",
