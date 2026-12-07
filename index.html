@@ -277,6 +277,13 @@
             <b data-fact="affordability:facts.ratioLast.ratio" data-fmt="1"></b> years in
             <span data-fact="affordability:facts.ratioLast.year"></span>.
           </p>
+          <p>
+            Cheap money carried the climb. A new Dutch mortgage cost <b data-fact="v6:rateLow.value" data-fmt="2"></b>% in
+            <span data-fact="v6:facts.low"></span>; buyers could borrow more each year and bid it on the same homes. Then
+            rates more than doubled, to <b data-fact="v6:rateHigh.value" data-fmt="2"></b>% by
+            <span data-fact="v6:facts.high"></span>. A lower price on a dearer loan does not make a home cheaper to buy:
+            what a buyer pays each month depends on both.
+          </p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v6-prices" data-gaze="fig-v6-prices">
@@ -315,6 +322,47 @@
                 standard affordability yardstick, not what any one buyer pays: mortgage rates, savings and parental help
                 decide that.
               </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sp sp--wide" id="v6b" data-part-of="v6" data-chapter="The crisis" aria-label="Mortgage rates and prices per province">
+        <div class="page page--visual">
+          <p class="runhead">The crisis, 6 continued</p>
+          <figure class="viz" id="fig-v6-rates" data-gaze="fig-v6-rates">
+            <figcaption>
+              <span class="viz-no">Figure 6.2, lines</span>
+              <p class="fig-title">Money got cheap, then dear</p>
+              <p class="fig-sub">Interest on new mortgages for house purchase, per month, January 2003 to October 2026</p>
+            </figcaption>
+            <div class="legend" aria-hidden="true"><span><i class="key-line bg-price"></i>Netherlands</span><span><i class="key-line bg-muted"></i>Euro area</span></div>
+            <div class="chart" id="chart-v6-rates"></div>
+            <p class="fig-source">Source: European Central Bank, MFI interest rate statistics (MIR), new business, loans for house purchase.</p>
+            <div class="notes" data-for="fig-v6-rates">
+              <div class="tabs" role="tablist" aria-label="Figure 6.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">The ECB’s rate on new loans to households for house purchase, all fixation periods together, for the Netherlands and the euro area. A loan counts in the month it was agreed.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two lines on one axis. The Netherlands in purple; the euro area in grey. The dots mark the lowest Dutch rate from 2020 to 2022 and the highest from 2022 to 2024.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Dutch buyers mostly fix their rate for ten years or more, so the average moves more slowly than the euro area’s. A rate is only half of what a buyer can borrow: the lending rules (the income and loan-to-value limits) set the other half.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v6-provinces" data-gaze="fig-v6-provinces">
+            <figcaption>
+              <span class="viz-no">Figure 6.3, slope</span>
+              <p class="fig-title">Prices doubled, or nearly, in every province</p>
+              <p class="fig-sub">Average sale price of an existing home per province, 2013 and 2025</p>
+            </figcaption>
+            <div class="chart" id="chart-v6-provinces"></div>
+            <p class="fig-source">Source: CBS StatLine 83625NED (existing owner-occupied homes; average sale prices).</p>
+            <div class="notes" data-for="fig-v6-provinces">
+              <div class="tabs" role="tablist" aria-label="Figure 6.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS divides the sum of sale prices registered at the Kadaster by the number of sales in each province and year.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One line per province from 2013, the trough after the 2008 crisis, to 2025. The fastest and slowest risers in purple. The multiplier at the right is the 2025 price divided by the 2013 price.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>An average sale price mixes the homes that happened to sell: a year with more flats sells cheaper on average. The rise is nominal, before inflation.</div>
             </div>
           </figure>
         </div>

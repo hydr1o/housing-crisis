@@ -21,3 +21,14 @@ export interface V2 {
   costVsPrice: { from: number; to: number; costX: number; priceX: number }
   sources: Record<string, unknown>
 }
+
+/** Visual 6, buying (scripts/data/spreads/v6.mjs). */
+export interface V6 {
+  rates: { month: string; nl: number | null; ea: number | null }[]
+  rateLow: { month: string; value: number }
+  rateHigh: { month: string; value: number }
+  provinces: { code: string; name: string; p2013: number; p2025: number; growth: number }[]
+  facts: { low: string; high: string; fastest: { name: string; growth: number }; slowest: { name: string; growth: number } }
+  oecd: { country: string; series: { year: number; value: number }[] }[] | null
+  sources: Record<string, unknown>
+}
