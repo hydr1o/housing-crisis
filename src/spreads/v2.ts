@@ -22,17 +22,20 @@ export function drawV2(d: Partial<Data>) {
 /** Permits, starts and completions per year; reused by visual 3 with dated marks. */
 export function drawPipeline(el: HTMLElement, d: V2, marks: { date: string; label: string }[] = []) {
   const s = d.pipeline
-  const { svg, g, iw, ih } = plot(el, 240, { t: 34, r: 104, b: 26, l: 46 })
+  // dated marks get a row each above the plot, so their labels never collide
+  const top = marks.length ? 20 + 14 * marks.length : 34
+  const { svg, g, iw, ih } = plot(el, 206 + top, { t: top, r: 104, b: 26, l: 46 })
   const x = d3.scaleLinear().domain(d3.extent(s, (r) => r.year) as [number, number]).range([0, iw])
   const y = d3.scaleLinear().domain([0, (d3.max(s, (r) => Math.max(r.permits, r.starts, r.completions)) as number) * 1.08]).nice().range([ih, 0])
   svg.attr('aria-label', `Permits, starts and completions of new homes per year, ${d.gap.from} to ${d.gap.to}. ${fmt(d.gap.permitted)} homes were permitted and ${fmt(d.gap.completed)} completed: ${fmt(d.gap.difference)} permitted but not finished.`)
   yGrid(g, y, iw, y.ticks(4), (v) => (v ? `${v / 1000}k` : '0'))
   xTicks(g, x, ih, iw < 360 ? [s[0].year, 2020, s.at(-1)!.year] : s.map((r) => r.year).filter((yr) => yr % 2 === 1 || yr === s.at(-1)!.year))
-  for (const mk of marks) {
+  marks.forEach((mk, i) => {
     const mx = x(Number(mk.date.slice(0, 4)) + (Number(mk.date.slice(5, 7) || 1) - 1) / 12)
-    g.append('line').attr('class', 'axis').attr('x1', mx).attr('x2', mx).attr('y1', -6).attr('y2', ih)
-    g.append('text').attr('class', 'note-text halo').attr('x', mx + 4).attr('y', -10).text(mk.label)
-  }
+    const ly = -10 - (marks.length - 1 - i) * 14
+    g.append('line').attr('class', 'axis').attr('x1', mx).attr('x2', mx).attr('y1', ly + 4).attr('y2', ih)
+    g.append('text').attr('class', 'note-text halo').attr('x', mx + 4).attr('y', ly).text(mk.label)
+  })
   const series = [
     { key: 'permits', label: 'Permits', colour: 'var(--income)', dash: '4 3' },
     { key: 'starts', label: 'Starts', colour: 'var(--muted-mark)', dash: null },

@@ -147,3 +147,16 @@ export interface V10 {
   needed2031: ManualFigure
   sources: Record<string, unknown>
 }
+
+type TimelineEvent = { date: string; label: string; locator: string; status: string; court?: string; short?: string }
+
+/** Visual 3, nitrogen (scripts/data/spreads/v3.mjs). */
+export interface V3 {
+  timeline: TimelineEvent[]
+  ruler: { threshold: ManualFigure; planned: ManualFigure; average: ManualFigure }
+  eib: Record<string, ManualFigure>
+  counting: { bouwend: ManualFigure; eib: ManualFigure }
+  ipo: Record<string, ManualFigure>
+  marks: { date: string; label: string }[]
+  sources: Record<string, unknown>
+}

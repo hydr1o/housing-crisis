@@ -232,8 +232,8 @@
     "source": "Raad van State, Rechtbank Den Haag and Staatsblad (via the group’s grid and nitrogen research file)",
     "retrieved": null,
     "manual": true,
-    "bytes": 1663,
-    "sha256": "005f633a8fd870ea1d1ce6202d50def839a9a8c2affae7f3f01338cd9c56279c"
+    "bytes": 1902,
+    "sha256": "36f7668e6d25822174c049392f6539fe4312ad5a6320b2fbcce4a3c2b4534446"
   },
   "manual-pararius-2026": {
     "file": "data/manual/pararius-2026.json",

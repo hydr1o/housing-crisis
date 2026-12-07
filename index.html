@@ -256,6 +256,84 @@
         </div>
       </section>
 
+      <!-- 3. nitrogen -->
+      <section class="sp" id="v3" data-chapter="Background and prerequisites" data-title="Nitrogen" aria-labelledby="v3-h">
+        <div class="page page--text text">
+          <p class="runhead">Background and prerequisites, 3</p>
+          <h2 id="v3-h">A trace of nitrogen</h2>
+          <p>
+            The Netherlands protects its Natura 2000 nature under EU law. Most of it receives more nitrogen than it can
+            take, its critical deposition value. Since 2019 every project that adds any nitrogen there, a building site
+            included, needs to show it does no harm.
+          </p>
+          <ol class="timeline" id="timeline-v3" aria-label="Nitrogen rulings and rules"></ol>
+          <p>
+            Today the government’s model reports contributions down to <b data-fact="v3:ruler.threshold"></b> mol per hectare
+            per year. A threshold of <span data-fact="v3:ruler.planned"></span> mol has been proposed, not adopted.
+          </p>
+          <aside class="myth">
+            <p class="myth-q">Who’s counting?</p>
+            <p>Bouwend Nederland, the builders’ association, estimates <span data-fact="v3:counting.bouwend" data-fmt="int"></span>
+            homes blocked. EIB puts the effect at no more than <span data-fact="v3:counting.eib"></span>% of housing production.
+            The gap is method: one counts homes exposed to nitrogen rules, the other permits actually refused or delayed.</p>
+          </aside>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v3-ruler" data-gaze="fig-v3-ruler">
+            <figcaption>
+              <span class="viz-no">Figure 3.1, log scale</span>
+              <p class="fig-title">From a trace to a load</p>
+              <p class="fig-sub">Nitrogen deposition in mol per hectare per year, on a log scale</p>
+            </figcaption>
+            <div class="art art--plate" id="art-v3" aria-hidden="true"></div>
+            <div class="chart" id="chart-v3-ruler"></div>
+            <p class="fig-source">Source: AERIUS threshold: State Attorney’s advice to the Ministry of LVVN, June 2026. Proposed threshold: the same bundle, p. 66. Average: RIVM report 2026-0018.</p>
+            <div class="notes" data-for="fig-v3-ruler">
+              <div class="tabs" role="tablist" aria-label="Figure 3.1 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">AERIUS Calculator, the government’s model, reports contributions down to 0.005 mol per hectare per year; since the 2019 ruling any contribution above zero on overloaded nature needs a permit. The average is RIVM’s deposition on nitrogen-sensitive Natura 2000 nature in 2024.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>A log scale: each step to the right is ten times more. The three dots are the numbers the rules turn on.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A building project adds a trace for a few years, mostly from machines on site; farms, traffic and industry add the load. The rules count the trace because the nature is already over its limit.</div>
+            </div>
+          </figure>
+          <dl class="risk" aria-label="EIB, March 2025">
+            <div><dt>of planned homes add less than 0.005 mol (EIB)</dt><dd><span data-fact="v3:eib.under0005"></span>%</dd></div>
+            <div><dt>would be freed by a 1 mol threshold (EIB)</dt><dd><span data-fact="v3:eib.freedAt1mol"></span>%</dd></div>
+            <div><dt>homes sent into ecological assessment, 2025 to 2030 (EIB)</dt><dd><span data-fact="v3:eib.assessment" data-fmt="int"></span></dd></div>
+            <div><dt>homes that cannot get a permit, 2025 to 2030 (EIB)</dt><dd><span data-fact="v3:eib.unpermittable" data-fmt="int"></span></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="sp sp--wide" id="v3b" data-part-of="v3" data-chapter="Background and prerequisites" aria-label="The nitrogen rulings on the building pipeline, and the provinces' figures">
+        <div class="page page--visual">
+          <p class="runhead">Background and prerequisites, 3 continued</p>
+          <figure class="viz viz--span" id="fig-v3-pipeline" data-gaze="fig-v3-pipeline">
+            <figcaption>
+              <span class="viz-no">Figure 3.2, lines</span>
+              <p class="fig-title">The rulings on the pipeline</p>
+              <p class="fig-sub">New-build homes permitted, started and completed per year, with the Council of State’s nitrogen rulings</p>
+            </figcaption>
+            <div class="chart" id="chart-v3-pipeline"></div>
+            <p class="fig-source">Source: CBS StatLine 86098ENG; rulings: Raad van State (ECLI numbers in the timeline file, pending a check).</p>
+            <div class="notes" data-for="fig-v3-pipeline">
+              <div class="tabs" role="tablist" aria-label="Figure 3.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Figure 2.2’s pipeline, with the dates of the three Council of State rulings that changed what a building project needs.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Three lines on one scale; the rulings as vertical lines.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The rulings are not the only cause: rates, costs and the grid moved over the same years. The lines show when building slowed, not by how much because of nitrogen.</div>
+            </div>
+          </figure>
+          <dl class="risk viz--span" aria-label="IPO, October 2025">
+            <div><dt>of the national target of <span data-fact="v3:ipo.target" data-fmt="int"></span> homes is affected by nitrogen (IPO)</dt><dd>more than <span data-fact="v3:ipo.nitrogenShare"></span>%</dd></div>
+            <div><dt>of planned homes lie within 5 km of Natura 2000 in Gelderland and Noord-Brabant (IPO)</dt><dd><span data-fact="v3:ipo.within5kmGelderland"></span>%</dd></div>
+            <div><dt>in Zuid-Holland and Noord-Holland (IPO)</dt><dd><span data-fact="v3:ipo.within5kmZuidHolland"></span>% and <span data-fact="v3:ipo.within5kmNoordHolland"></span>%</dd></div>
+          </dl>
+        </div>
+      </section>
+
       <!-- 5. the shortage -->
       <section class="sp" id="v5" data-chapter="The crisis" data-title="The shortage: demand" aria-labelledby="v5-h">
         <div class="page page--text text">

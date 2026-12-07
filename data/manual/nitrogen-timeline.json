@@ -9,7 +9,9 @@
       "date": "2019-05-29",
       "label": "Raad van State strikes down the PAS",
       "locator": "ECLI:NL:RVS:2019:1603",
-      "status": "pending"
+      "status": "pending",
+      "court": "Raad van State",
+      "short": "PAS struck down"
     },
     {
       "date": "2020-01-01",
@@ -27,19 +29,24 @@
       "date": "2022-11-02",
       "label": "Porthos ruling strikes the exemption down",
       "locator": "ECLI:NL:RVS:2022:3159",
-      "status": "pending"
+      "status": "pending",
+      "court": "Raad van State",
+      "short": "Porthos ruling"
     },
     {
       "date": "2024-12-18",
       "label": "internal offsetting no longer allowed without a permit",
       "locator": "Raad van State rulings of 18 December 2024; ECLI to read in docs/research/Grid and nitrogen housing data.md",
-      "status": "pending"
+      "status": "pending",
+      "court": "Raad van State",
+      "short": "offsetting ruling"
     },
     {
       "date": "2025-01-22",
       "label": "Greenpeace v. State judgment; appeal pending",
       "locator": "ECLI:NL:RBDHA:2025:578",
-      "status": "pending"
+      "status": "pending",
+      "court": "Rechtbank Den Haag"
     },
     {
       "date": "2027-07-01",

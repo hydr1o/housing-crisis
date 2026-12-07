@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true">
+  <!-- a scientific plate of a nitrogen atom: 7 protons, 7 neutrons, electron shells of 2 and 5; an original drawing -->
+  <rect x="8" y="8" width="284" height="344" rx="2" />
+  <rect x="14" y="14" width="272" height="332" rx="1" stroke-width="0.6" />
+  <circle cx="132.8" cy="127.7" r="8.5" />
+  <path d="M129.3 127.7h7M132.8 124.2v7" stroke-width="0.9" />
+  <circle cx="150.0" cy="127.7" r="8.5" />
+  <circle cx="167.2" cy="127.7" r="8.5" />
+  <path d="M163.7 127.7h7M167.2 124.2v7" stroke-width="0.9" />
+  <circle cx="124.2" cy="142.6" r="8.5" />
+  <circle cx="141.4" cy="142.6" r="8.5" />
+  <path d="M137.9 142.6h7M141.4 139.1v7" stroke-width="0.9" />
+  <circle cx="158.6" cy="142.6" r="8.5" />
+  <circle cx="175.8" cy="142.6" r="8.5" />
+  <path d="M172.3 142.6h7M175.8 139.1v7" stroke-width="0.9" />
+  <circle cx="124.2" cy="157.4" r="8.5" />
+  <circle cx="141.4" cy="157.4" r="8.5" />
+  <path d="M137.9 157.4h7M141.4 153.9v7" stroke-width="0.9" />
+  <circle cx="158.6" cy="157.4" r="8.5" />
+  <circle cx="175.8" cy="157.4" r="8.5" />
+  <path d="M172.3 157.4h7M175.8 153.9v7" stroke-width="0.9" />
+  <circle cx="132.8" cy="172.3" r="8.5" />
+  <circle cx="150.0" cy="172.3" r="8.5" />
+  <path d="M146.5 172.3h7M150.0 168.8v7" stroke-width="0.9" />
+  <circle cx="167.2" cy="172.3" r="8.5" />
+  <circle cx="150" cy="150" r="62" stroke-width="0.7" stroke-dasharray="2 3" />
+  <circle cx="150" cy="150" r="108" stroke-width="0.7" stroke-dasharray="2 3" />
+  <circle cx="150.0" cy="88.0" r="4" fill="currentColor" />
+  <circle cx="150.0" cy="212.0" r="4" fill="currentColor" />
+  <circle cx="150.0" cy="42.0" r="4" fill="currentColor" />
+  <circle cx="252.7" cy="116.6" r="4" fill="currentColor" />
+  <circle cx="213.5" cy="237.4" r="4" fill="currentColor" />
+  <circle cx="86.5" cy="237.4" r="4" fill="currentColor" />
+  <circle cx="47.3" cy="116.6" r="4" fill="currentColor" />
+  <path d="M40 290 H260" stroke-width="0.6" />
+  <text x="150" y="322" text-anchor="middle" fill="currentColor" stroke="none" font-family="Newsreader, Georgia, serif" font-size="22">N, 14.007</text>
+</svg>
