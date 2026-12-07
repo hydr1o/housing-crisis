@@ -641,6 +641,16 @@
             (<span data-fact="moves:facts.cheaper" data-fmt="int"></span>): being priced out is a big-city story.
           </p>
           <p class="more"><a href="/moves.html">Open the full interactive network</a></p>
+          <p>
+            The rise moved through the country like a wave. In 2013, after the crash, the middle municipality’s average
+            home sold for €<span data-fact="v9:facts.2013.median" data-fmt="int"></span>, and only
+            <span data-fact="v9:facts.2013.over400"></span> municipalities had an average of €400,000 or more. By 2020 the
+            middle had reached €<span data-fact="v9:facts.2020.median" data-fmt="int"></span> and
+            <span data-fact="v9:facts.2020.over400"></span> municipalities were past €400,000. In 2025, the last year
+            in the data, the middle stood at €<b data-fact="v9:facts.2025.median" data-fmt="int"></b> and
+            <b data-fact="v9:facts.2025.over400"></b> of <span data-fact="v9:facts.2025.count"></span> municipalities
+            were past it.
+          </p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v9-map" data-gaze="fig-v9-map">
@@ -674,6 +684,48 @@
                 what sells, so a town where villas change hands looks dearer than one where flats do. A ratio is not a
                 mortgage: rates and savings differ.
               </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sp sp--wide" id="v9b" data-part-of="v9" data-chapter="Geography" aria-label="Prices in three years, rent rises by region, and where people move">
+        <div class="page page--visual">
+          <p class="runhead">Geography, 9 continued</p>
+          <figure class="viz viz--span" id="fig-v9-prices" data-gaze="fig-v9-prices">
+            <figcaption>
+              <span class="viz-no">Figure 9.2, small multiples</span>
+              <p class="fig-title">The wave, in three moments</p>
+              <p class="fig-sub">Average sale price of an existing home per 2025 municipality, 2013, 2020 and 2025, on one scale</p>
+            </figcaption>
+            <div class="legend" id="legend-v9-prices" aria-hidden="true"></div>
+            <div class="chart" id="chart-v9-prices"></div>
+            <p class="fig-source">Source: CBS StatLine 83625NED (existing owner-occupied homes; average sale prices). Map: CBS/PDOK cartomap 2025.</p>
+            <div class="notes" data-for="fig-v9-prices">
+              <div class="tabs" role="tablist" aria-label="Figure 9.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS’s average sale price per municipality and year. Each year is drawn on the 2025 municipalities; a municipality formed by a merger after that year has no price of its own then.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One shared scale in five classes, so a colour means the same price in all three maps. Municipalities without a price under their 2025 code are drawn in the land colour: <span data-fact="v9:unmatched.2013"></span> in 2013, <span data-fact="v9:unmatched.2020"></span> in 2020 and <span data-fact="v9:unmatched.2025"></span> in 2025. The editor’s plan asks for 2026; the data ends in 2025.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Prices are nominal and an average of what happened to sell. A municipality with few sales jumps from year to year.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v9-rent" data-gaze="fig-v9-rent">
+            <figcaption>
+              <span class="viz-no">Figure 9.3, dots</span>
+              <p class="fig-title">Rents rose almost everywhere alike</p>
+              <p class="fig-sub">Rent increase on 1 July 2026 by province and in the four big cities</p>
+            </figcaption>
+            <div class="legend" aria-hidden="true"><span><i class="key-block bg-price"></i>big city</span><span><i class="key-block bg-muted"></i>province</span></div>
+            <div class="chart" id="chart-v9-rent"></div>
+            <p class="fig-source">Source: CBS StatLine 83162ENG (rent increase by region).</p>
+            <div class="notes" data-for="fig-v9-rent">
+              <div class="tabs" role="tablist" aria-label="Figure 9.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS’s yearly rent increase for the same homes, rent harmonisation included, by province and for Amsterdam, Rotterdam, The Hague and the city of Utrecht.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One dot per region, sorted; the four cities in purple; the line is the national increase.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Rent rises are set by national caps for regulated homes, so the regional spread is narrow. What differs by region is the rent level and the wait, not the yearly rise.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v9-moves" data-gaze="fig-v9-moves">

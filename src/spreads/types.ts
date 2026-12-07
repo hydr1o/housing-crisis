@@ -63,3 +63,14 @@ export interface V8 {
   law: { date: string; pointsCap: ManualFigure; midRentHomes: ManualFigure; midRentHomesNew: ManualFigure }
   sources: Record<string, unknown>
 }
+
+/** Visual 9, the map (scripts/data/spreads/v9.mjs). */
+export interface V9 {
+  years: number[]
+  prices: Record<string, (number | null)[]>
+  unmatched: Record<string, number>
+  facts: Record<string, { median: number; over400: number; count: number }>
+  rent: { region: string; city: boolean; increase: number; year: number }[]
+  rentNL: number | null
+  sources: Record<string, unknown>
+}

@@ -5,7 +5,8 @@ import { buildV2 } from './spreads/v2.mjs'
 import { buildV6 } from './spreads/v6.mjs'
 import { buildV7 } from './spreads/v7.mjs'
 import { buildV8 } from './spreads/v8.mjs'
+import { buildV9 } from './spreads/v9.mjs'
 
-const VISUALS = { v2: buildV2, v6: buildV6, v7: buildV7, v8: buildV8 }
+const VISUALS = { v2: buildV2, v6: buildV6, v7: buildV7, v8: buildV8, v9: buildV9 }
 
 for (const [name, build] of Object.entries(VISUALS)) writeOut(name, build())

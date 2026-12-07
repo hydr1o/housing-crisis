@@ -1,6 +1,5 @@
-import { drawEurope, drawMap, drawProvinces } from '../story/charts'
+import { drawEurope } from '../story/charts'
 import { fillFacts } from '../story/facts'
-import { drawNetwork } from '../story/network'
 import { setupTabs } from '../story/tabs'
 import { textNetText, type TextNet } from '../story/textnet'
 import { setupNav } from './nav'
@@ -8,7 +7,8 @@ import { drawV2 } from './v2'
 import { drawV6 } from './v6'
 import { drawV7 } from './v7'
 import { drawV8, drawV8Text } from './v8'
-import type { Affordability, Building, Europe, Geo, MapData, Moves, Tenure, V2, V6, V7, V8 } from './types'
+import { drawV9 } from './v9'
+import type { Affordability, Building, Europe, Geo, MapData, Moves, Tenure, V2, V6, V7, V8, V9 } from './types'
 
 const BASE = import.meta.env.BASE_URL
 // a visual's own file joins this list in the task that builds it, so a missing file is a real error
@@ -25,6 +25,7 @@ const FILES = {
   v6: 'data/v6.json',
   v7: 'data/v7.json',
   v8: 'data/v8.json',
+  v9: 'data/v9.json',
 } as const
 type Name = keyof typeof FILES
 
@@ -41,6 +42,7 @@ export interface Data {
   v6: V6
   v7: V7
   v8: V8
+  v9: V9
 }
 
 export const $ = (id: string) => document.getElementById(id) as HTMLElement
@@ -52,14 +54,7 @@ const VISUALS: [string, (d: Partial<Data>) => void][] = [
   ['v7', drawV7],
   ['v8', drawV8],
   ['v8c', drawV8Text],
-  [
-    'v9',
-    (d) => (
-      drawMap($('chart-v9-map'), $('legend-v9-map'), d.map!, d.geo!),
-      drawProvinces($('chart-v9-provinces'), d.map!),
-      drawNetwork($('chart-v9-moves'), $('seg-v9-moves'), $('legend-v9-moves'), d.moves!)
-    ),
-  ],
+  ['v9', drawV9],
 ]
 
 function draw(d: Partial<Data>) {
