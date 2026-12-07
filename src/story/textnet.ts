@@ -1,6 +1,6 @@
 import * as d3 from 'd3'
 import { hideTip, showTip } from './charts'
-import { REGION_COLOURS } from './network'
+import { regionColours } from './network'
 
 /** public/data/text-network.json, written by scripts/data/text-network-build.mjs */
 export interface TextNet {
@@ -45,6 +45,7 @@ let period = -1 // -1 = all years
 
 /** Fig. 5: the co-occurrence network of terms in housing motions, sized by how often each term appears. */
 export function drawTextNet(el: HTMLElement, seg: HTMLElement, legendEl: HTMLElement, d: TextNet) {
+  const REGION = regionColours()
   const { meta, nodes, edges } = d
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const share = (n: TextNet['nodes'][number], p: number) => (p < 0 ? n.df / meta.corpusSize : n.byPeriod[p] / meta.periods[p].motions)
@@ -84,7 +85,7 @@ export function drawTextNet(el: HTMLElement, seg: HTMLElement, legendEl: HTMLEle
     .attr('class', 'tn-node')
     .attr('cx', (n) => x(n.x))
     .attr('cy', (n) => y(n.y))
-    .attr('fill', (n) => REGION_COLOURS[n.community % 8])
+    .attr('fill', (n) => REGION[n.community % 8])
 
   const labels = svg
     .append('g')
@@ -97,7 +98,7 @@ export function drawTextNet(el: HTMLElement, seg: HTMLElement, legendEl: HTMLEle
 
   // themes: a legend in text ink, coloured key beside each name
   legendEl.innerHTML = meta.communities
-    .map((c) => `<span><i class="key-dot" style="background:${REGION_COLOURS[c.id % 8]}"></i>${cap(c.label)}</span>`)
+    .map((c) => `<span><i class="key-dot" style="background:${REGION[c.id % 8]}"></i>${cap(c.label)}</span>`)
     .join('')
 
   const neighbours = new Map<string, Set<string>>()

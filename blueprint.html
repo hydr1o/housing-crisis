@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"
     />
   </head>
   <body>
@@ -172,12 +172,12 @@
         <p>
           Prices, wages and consumer prices have different units, and a chart with two y-axes would let the designer
           choose where the lines cross. We therefore rebase all three to an index with 1996 = 100, the first year all
-          three cover, and draw them on one axis that starts at zero. The red area between house prices and wages makes
+          three cover, and draw them on one axis that starts at zero. The purple-tinted area between house prices and wages makes
           the gap the subject of the chart. The 2008 peak and the fall to 2013 are found in the data by the build script and
           annotated, so the annotations update when the data does. Each line is labelled at its end as well as in the
           legend, and a crosshair tooltip gives every value for a year, including the inflation-adjusted price. The lower
           panel turns the same story into a ratio a reader can picture: the average sale price divided by the median
-          household's disposable income, in years. The palette (red, blue, dashed grey) was checked for colour-vision
+          household's disposable income, in years. The palette (purple for prices, dark grey for wages, dashed grey for consumer prices) was checked for colour-vision
           deficiency with a script, and the CPI line is dashed so it does not depend on colour.
         </p>
         <h3>Interpretation</h3>
@@ -220,8 +220,8 @@
         <h3>Methodology</h3>
         <p>
           One bar per year gives a century at a glance, and bars rather than a line make each year a countable unit. Colour
-          is used only for the comparison the reader should make: years at or above 100,000 in blue, years under the
-          current target in red, everything else grey. The target line is drawn only from 2022, where it applies,
+          is used only for the comparison the reader should make: years at or above 100,000 in dark grey, years under the
+          current target in purple, everything else light grey. The target line is drawn only from 2022, where it applies,
           because extending it backwards would suggest a policy that did not exist. Bars are separated by a gap and start
           from a zero baseline. We count new construction alone, the one series that is defined the same way for the whole
           century; Section 11 discusses what that leaves out.
@@ -385,7 +385,7 @@
           <p class="fig-title">Figure 6. The housing stock as a tree: tenure, landlord, province, 1 January 2025</p>
           <p class="fig-sub">Area is the number of homes. Lower panel: national shares in 2012 and 2025.</p>
           <div class="legend">
-            <span><i class="key-block bg-income"></i>Owner-occupied</span>
+            <span><i class="key-block bg-owner"></i>Owner-occupied</span>
             <span><i class="key-block bg-price"></i>Housing association</span>
             <span><i class="key-block bg-private"></i>Other landlords</span>
           </div>
@@ -426,7 +426,7 @@
         <h2>9 · Figure 7: Seen from Europe</h2>
         <figure class="bp-fig">
           <p class="fig-title">Figure 7. Price growth and the burden on market-rent tenants, EU countries</p>
-          <p class="fig-sub">Each dot a country in 2025; the red line is the Netherlands year by year since 2015.</p>
+          <p class="fig-sub">Each dot a country in 2025; the purple line is the Netherlands year by year since 2015.</p>
           <div class="legend">
             <span><i class="key-dot bg-muted"></i>EU country</span>
             <span><i class="key-dot bg-ink"></i>EU average</span>

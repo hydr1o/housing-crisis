@@ -3,7 +3,7 @@
 @page {
   size: A4;
   margin: 20mm 20mm 22mm;
-  @bottom-center { content: counter(page); font: 9pt "Libre Franklin", Arial, sans-serif; color: #6e6a63; }
+  @bottom-center { content: counter(page); font: 8.5pt "JetBrains Mono", Consolas, monospace; color: #6e6a63; }
 }
 
 body { background: #e9e6e0; }
@@ -12,20 +12,20 @@ body { background: #e9e6e0; }
   margin: 24px auto;
   padding: 20mm;
   background: #fff;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 4px rgba(18, 18, 18, 0.08);
   font: 400 11pt/1.55 var(--serif);
   color: var(--ink);
 }
 .doc p { margin: 0 0 0.75em; text-wrap: pretty; hyphens: auto; }
-.doc h1 { font: 600 30pt/1.1 var(--serif); margin: 0 0 10pt; text-align: left; }
-.doc h2 { font: 600 17pt/1.25 var(--serif); margin: 0 0 10pt; }
-.doc h3 { font: 700 10pt/1.3 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 14pt 0 4pt; }
-.doc h4 { font: 700 10.5pt/1.3 var(--sans); margin: 12pt 0 4pt; }
+.doc h1 { font: 500 30pt/1.1 var(--serif); margin: 0 0 10pt; text-align: left; }
+.doc h2 { font: 500 17pt/1.25 var(--serif); margin: 0 0 10pt; }
+.doc h3 { font: 500 10.5pt/1.3 var(--sans); color: var(--ink); margin: 14pt 0 4pt; }
+.doc h4 { font: 500 10pt/1.3 var(--sans); color: var(--ink-2); margin: 12pt 0 4pt; }
 .doc ul, .doc ol { margin: 0 0 0.75em; padding-left: 18pt; }
 .doc li { margin-bottom: 3pt; }
-.doc code { font: 9.5pt/1.4 ui-monospace, Consolas, monospace; }
-.doc pre { font: 9pt/1.45 ui-monospace, Consolas, monospace; background: var(--land-other); padding: 8pt 10pt; white-space: pre-wrap; }
-.doc a { color: var(--income); }
+.doc code { font: 9pt/1.4 var(--mono); }
+.doc pre { font: 8.5pt/1.5 var(--mono); background: var(--land-other); padding: 8pt 10pt; white-space: pre-wrap; }
+.doc a { color: var(--accent); }
 .doc .todo { background: #fff3c4; padding: 0 3px; font-family: var(--sans); font-size: 9.5pt; }
 
 .cover { min-height: 240mm; display: flex; flex-direction: column; justify-content: space-between; }
@@ -44,7 +44,7 @@ section.page { break-before: page; }
 
 table.sources { width: 100%; border-collapse: collapse; font: 8.6pt/1.35 var(--sans); margin: 6pt 0 12pt; }
 table.sources th, table.sources td { text-align: left; vertical-align: top; padding: 3.5pt 5pt 3.5pt 0; border-bottom: 1px solid var(--rule); }
-table.sources th { font-weight: 700; border-bottom: 1px solid var(--ink); }
+table.sources th { font-weight: 500; border-bottom: 1px solid var(--ink); }
 
 .bp-fig { margin: 6pt 0 12pt; }
 .bp-fig .chart, .bp-fig .legend, .bp-fig figcaption { break-inside: avoid; }
@@ -57,7 +57,7 @@ table.sources th { font-weight: 700; border-bottom: 1px solid var(--ink); }
 .bp-fig .legend { font-size: 9pt; margin: 8pt 0 4pt; }
 .bp-fig .fig-source { font-size: 8.5pt; }
 .bp-fig .seg { display: none; }
-.structure { font: 600 8.5pt/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--price); }
+.structure { font: 400 8.5pt/1 var(--mono); color: var(--accent); }
 
 .refs p { padding-left: 18pt; text-indent: -18pt; font-size: 10pt; }
 

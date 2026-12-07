@@ -2,39 +2,37 @@
    figure notes that open under the reader's gaze, the controls, and the marks base.css lacks. */
 
 :root {
-  --glass: rgba(252, 250, 246, 0.86);
   --muted: var(--ink-3);
   --dwell: 0;
 }
 
-a { color: var(--income); text-underline-offset: 2px; }
-.more { font: 600 14px/1.4 var(--sans); }
+a { color: var(--accent); text-underline-offset: 2px; }
+.more { font: 500 14px/1.4 var(--sans); }
 
 .reading-mode {
   max-width: 640px;
-  margin: 0 auto 8px;
-  padding: 14px 18px;
-  border-left: 3px solid var(--price);
-  background: var(--land-other);
+  margin: 0 auto var(--space-xs, 8px);
+  padding: var(--space-md, 16px) 20px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--raised);
   font: 400 14px/1.55 var(--sans);
   color: var(--ink-2);
 }
 .reading-mode p { margin: 0; }
-.reading-mode strong { color: var(--ink); }
+.reading-mode strong { color: var(--ink); font-weight: 500; }
 
 /* --- figures ---------------------------------------------------------------------------- */
 
 .viz { margin: 0; min-width: 0; }
 .viz-no {
   display: block;
-  margin-bottom: 6px;
-  font: 600 11px/1 var(--sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  margin-bottom: var(--space-xs, 8px);
+  font: 400 12px/1 var(--label);
   color: var(--ink-3);
 }
-.chart { margin-top: 6px; }
-.chart--small { margin-top: 18px; }
+.chart { margin-top: var(--space-xs, 8px); }
+.chart--small { margin-top: var(--space-md, 16px); }
 .chart--canvas canvas { display: block; touch-action: none; }
 
 /* figure under the gaze: a quiet rule on the left, no movement */
@@ -42,35 +40,36 @@ a { color: var(--income); text-underline-offset: 2px; }
 .viz::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 -14px;
+  inset: 0 auto 0 -16px;
   width: 2px;
-  background: var(--price);
+  border-radius: 1px;
+  background: var(--accent);
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 200ms var(--ease);
 }
 .viz.is-gazed::before { opacity: 1; }
 
 /* --- notes: tab strip always visible, panel opens while looked at or pinned -------------- */
 
-.notes { margin-top: 14px; border-top: 1px solid var(--ink); }
+.notes { margin-top: var(--space-md, 16px); border-top: 1px solid var(--rule); }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
 .tabs button {
   position: relative;
   min-height: 44px;
-  padding: 10px 8px;
+  padding: var(--space-sm, 12px) var(--space-xs, 8px);
   border: 0;
   border-bottom: 1px solid var(--rule);
   background: none;
-  font: 600 12px/1 var(--sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 500 13px/1 var(--sans);
   color: var(--ink-3);
   cursor: pointer;
+  transition: color 120ms var(--ease), background-color 120ms var(--ease);
 }
 .tabs button + button { border-left: 1px solid var(--rule); }
-.tabs button:hover { color: var(--ink); background: var(--land-other); }
-.tabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.notes.is-open .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--price); box-shadow: inset 0 -2px 0 var(--price); }
+.tabs button:hover { color: var(--ink); background: var(--raised); }
+.tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tabs button:active { background: var(--rule); }
+.notes.is-open .tabs button[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
 .notes.is-pinned .tabs button[aria-selected="true"]::after {
   content: "";
   position: absolute;
@@ -79,53 +78,69 @@ a { color: var(--income); text-underline-offset: 2px; }
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--price);
+  background: var(--accent);
 }
-/* dwell feedback: a bar that fills while the eyes gather on a target */
+/* dwell feedback, the page's signature: a purple line that fills while the eyes gather on a target */
 .tabs button::before,
 .viz > .dwell {
   content: "";
   position: absolute;
   left: 0;
   bottom: -1px;
+  width: 100%;
   height: 2px;
-  width: calc(var(--dwell) * 100%);
-  background: var(--income);
-  transition: width 0.12s linear;
+  background: var(--accent);
+  transform: scaleX(var(--dwell));
+  transform-origin: left center;
+  transition: transform 120ms linear;
 }
-.viz > .dwell { top: -6px; bottom: auto; pointer-events: none; }
+.viz > .dwell { top: -8px; bottom: auto; pointer-events: none; }
 
-.panels {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s ease;
+/* the panel row opens at once; its content fades and rises a few pixels */
+.panels { display: grid; grid-template-rows: 0fr; }
+.panels > div {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 220ms var(--ease), transform 220ms var(--ease);
 }
-.panels > div { overflow: hidden; min-height: 0; }
 .notes.is-open .panels { grid-template-rows: 1fr; }
+.notes.is-open .panels > div { opacity: 1; transform: none; }
 .tabpanel {
-  padding: 14px 2px 4px;
+  padding: var(--space-md, 16px) 0 var(--space-2xs, 4px);
   font: 400 14px/1.6 var(--sans);
   color: var(--ink-2);
   text-wrap: pretty;
 }
-.tabpanel b, .tabpanel strong { color: var(--ink); }
-.tabpanel ul { margin: 6px 0 0; padding-left: 18px; }
+.tabpanel b, .tabpanel strong { color: var(--ink); font-weight: 500; }
+.tabpanel ul { margin: var(--space-xs, 8px) 0 0; padding-left: 20px; }
 
 /* --- segmented control ------------------------------------------------------------------- */
 
-.seg { display: inline-flex; margin: 12px 0 4px; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; }
+.seg { display: inline-flex; margin: var(--space-sm, 12px) 0 var(--space-2xs, 4px); border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
 .seg button {
-  min-height: 32px;
-  padding: 6px 14px;
+  min-height: 44px;
+  white-space: nowrap;
+  padding: var(--space-xs, 8px) var(--space-md, 16px);
   border: 0;
   background: none;
-  font: 600 12px/1 var(--sans);
+  font: 500 13px/1 var(--sans);
   color: var(--ink-2);
   cursor: pointer;
+  transition: color 120ms var(--ease), background-color 120ms var(--ease);
 }
 .seg button + button { border-left: 1px solid var(--axis); }
+.seg button:hover { color: var(--ink); background: var(--raised); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.seg button:focus-visible { outline: 2px solid var(--price); outline-offset: -2px; }
+@media (max-width: 600px) {
+  /* four periods do not fit one row on a phone: each button stands alone and the row wraps */
+  .seg { display: flex; flex-wrap: wrap; gap: var(--space-2xs, 4px); border: 0; overflow: visible; }
+  .seg button, .seg button + button { border: 1px solid var(--axis); border-radius: 8px; }
+}
+.seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.seg button:active { background: var(--rule); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* --- tooltip -------------------------------------------------------------------------------- */
 
@@ -135,26 +150,27 @@ a { color: var(--income); text-underline-offset: 2px; }
   left: 0;
   top: 0;
   max-width: 300px;
-  padding: 9px 11px;
-  border-radius: 6px;
-  background: var(--ink);
-  color: var(--paper);
+  padding: var(--space-xs, 8px) var(--space-sm, 12px);
+  border-radius: 8px;
+  background: var(--tip-bg);
+  color: var(--tip-ink);
   font: 400 13px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.12s;
+  transition: opacity 120ms var(--ease);
 }
 .tip.is-on { opacity: 1; }
-.tip b { font-weight: 600; }
-.tip .k { color: #cfc8bc; }
+.tip b { font-weight: 500; }
+.tip .k { color: var(--tip-key); }
 
 /* --- marks base.css does not have ------------------------------------------------------- */
 
-.key-dash { width: 18px; height: 0; border-top: 2px dashed var(--ink-3); }
+.key-dash { width: 16px; height: 0; border-top: 2px dashed var(--cpi); }
 .bg-ink { background: var(--ink); }
 .bg-none { background: var(--land); box-shadow: inset 0 0 0 1px var(--land-edge); }
 
-.chart .line.cpi { stroke: var(--ink-3); stroke-dasharray: 5 4; }
+.chart .line.cpi { stroke: var(--cpi); stroke-dasharray: 4 4; }
 .chart .line.ink { stroke: var(--ink); }
 .chart .fill-ink { fill: var(--ink); }
 .chart .bar.over { fill: var(--income); }
@@ -174,24 +190,25 @@ a { color: var(--income); text-underline-offset: 2px; }
 
 .chart .tn-link { stroke: var(--axis); stroke-opacity: 0.55; fill: none; }
 .chart .tn-node { stroke: var(--paper); stroke-width: 1.5; }
-.chart .tn-label { font-size: 11.5px; fill: var(--ink); pointer-events: none; }
-.chart .tn-label.big { font-size: 13px; font-weight: 600; }
+.chart .tn-label { font-size: 12px; fill: var(--ink); pointer-events: none; }
+.chart .tn-label.big { font-size: 13px; font-weight: 500; }
 .chart.is-focusing .tn-node:not(.is-on),
 .chart.is-focusing .tn-label:not(.is-on) { opacity: 0.18; }
 .chart.is-focusing .tn-link:not(.is-on) { stroke-opacity: 0.08; }
 .chart .tn-link.is-on { stroke: var(--ink-2); stroke-opacity: 0.8; }
 
 @media (prefers-reduced-motion: reduce) {
-  .panels, .viz::before, .tabs button::before, .viz > .dwell, .tip { transition: none; }
+  .panels > div, .viz::before, .tabs button::before, .viz > .dwell, .tip, .tabs button, .seg button { transition: none; }
 }
 
 @media (max-width: 900px) {
-  .viz::before { left: -10px; }
+  .viz::before { left: -12px; }
 }
 
 @media print {
   .gaze-control, .tip, .seg, .reading-mode { display: none !important; }
   .panels { grid-template-rows: 1fr; }
+  .panels > div { opacity: 1; transform: none; }
   .tabpanel[hidden] { display: block; }
   .tabs { display: none; }
   .spread { break-inside: avoid; }
@@ -202,4 +219,4 @@ a { color: var(--income); text-underline-offset: 2px; }
 
 /* the eye-tracking control sits bottom right, clear of the figure titles */
 body .gaze-control { top: auto; bottom: 16px; right: 16px; }
-body .gaze-control .gaze-menu { top: auto; bottom: 40px; }
+body .gaze-control .gaze-menu { top: auto; bottom: 48px; }

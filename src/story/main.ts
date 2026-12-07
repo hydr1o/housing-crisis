@@ -1,5 +1,3 @@
-import './base.css'
-import './story.css'
 import { drawBuilding, drawEurope, drawMap, drawPrices, drawProvinces, drawRatio, drawShares, drawTreemap } from './charts'
 import { drawNetwork } from './network'
 import { setupTabs } from './tabs'

@@ -1,12 +1,19 @@
 import { hideTip, showTip } from './charts'
 import type { Moves } from './types'
 
-/** Categorical slots in fixed order (validated reference palette); region i takes slot i. */
-export const REGION_COLOURS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
+/** Categorical slots in fixed order (reference palette with orange replaced by olive, re-validated); region i takes slot i. */
+const DAY_REGIONS = ['#257de0', '#ec4647', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#8a8f1a']
+
+/** A theme token as the page resolves it, or the day value on a page without one. */
+export const token = (name: string, day: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || day
+
+/** Region colours for the page's theme: the --region-i tokens where a theme sets them (the night story), else the day set. */
+export const regionColours = () => DAY_REGIONS.map((c, i) => token(`--region-${i}`, c))
 const fmt = (v: number) => Math.round(v).toLocaleString('en-GB')
 
 /**
- * Fig. 4: the moves network on a light canvas. Each municipality keeps its three strongest routes
+ * Fig. 4: the moves network, drawn in the page's theme. Each municipality keeps its three strongest routes
  * (both directions summed) so the figure stays legible; the full 52,000 routes live on moves.html.
  * Region names are drawn on the plot, so colour is never the only way to tell regions apart.
  */
@@ -15,8 +22,17 @@ export function drawNetwork(el: HTMLElement, seg: HTMLElement, legendEl: HTMLEle
   const N = d.nodes
   const regions = d.facts.communities
   const regionName = (g: (typeof regions)[number]) => `${g.top[0].replace("'s-Gravenhage", 'The Hague')} region`
+  const REGION = regionColours()
+  const ink = {
+    tie: token('--muted-mark', '#8f897f'),
+    route: token('--ink-2', '#4f4d49'),
+    accent: token('--accent', '#6a3fa0'),
+    paper: token('--paper', '#fdfcfa'),
+    text: token('--ink', '#121212'),
+    face: token('--sans', 'Inter, system-ui, sans-serif'),
+  }
   legendEl.innerHTML =
-    regions.map((g) => `<span><i class="key-dot" style="background:${REGION_COLOURS[g.i % 8]}"></i>${regionName(g)}</span>`).join('') +
+    regions.map((g) => `<span><i class="key-dot" style="background:${REGION[g.i % 8]}"></i>${regionName(g)}</span>`).join('') +
     '<span><i class="key-line bg-muted"></i>Tie between regions</span>'
   const flows = new Map<string, number>()
   const routes: [number, number, number][] = []
@@ -71,7 +87,7 @@ export function drawNetwork(el: HTMLElement, seg: HTMLElement, legendEl: HTMLEle
     for (const [a, b, n] of lines) {
       const L = Math.log10(n) / maxL
       const same = N[a].com === N[b].com
-      ctx.strokeStyle = same ? REGION_COLOURS[N[a].com % 8] : '#8f897f'
+      ctx.strokeStyle = same ? REGION[N[a].com % 8] : ink.tie
       ctx.globalAlpha = (focus >= 0 ? 0.06 : 0.16) + (focus >= 0 ? 0 : 0.5 * L * L)
       ctx.lineWidth = 0.5 + 1.6 * L * L
       ctx.beginPath()
@@ -83,7 +99,7 @@ export function drawNetwork(el: HTMLElement, seg: HTMLElement, legendEl: HTMLEle
       const top = Math.max(...[...mine].map((m) => m[2]))
       for (const [a, b, n] of mine) {
         ctx.globalAlpha = 0.35 + 0.65 * (n / top)
-        ctx.strokeStyle = a === focus ? '#c4472d' : '#2a6496'
+        ctx.strokeStyle = a === focus ? ink.accent : ink.route
         ctx.lineWidth = 1 + 3 * (n / top)
         ctx.beginPath()
         ctx.moveTo(P[a].x, P[a].y)
@@ -96,16 +112,16 @@ export function drawNetwork(el: HTMLElement, seg: HTMLElement, legendEl: HTMLEle
       if (n.flag) return
       ctx.beginPath()
       ctx.arc(P[i].x, P[i].y, r(i), 0, Math.PI * 2)
-      ctx.fillStyle = REGION_COLOURS[n.com % 8]
+      ctx.fillStyle = REGION[n.com % 8]
       ctx.globalAlpha = focus >= 0 && focus !== i ? 0.45 : 1
       ctx.fill()
       ctx.lineWidth = 1
-      ctx.strokeStyle = '#fdfcfa'
+      ctx.strokeStyle = ink.paper
       ctx.stroke()
     })
     ctx.globalAlpha = 1
     // region names at each region's population-weighted centre
-    ctx.font = '600 12px "Libre Franklin", Arial, sans-serif'
+    ctx.font = `500 12px ${ink.face}`
     ctx.textAlign = 'center'
     ctx.lineJoin = 'round'
     for (const g of regions) {
@@ -117,9 +133,9 @@ export function drawNetwork(el: HTMLElement, seg: HTMLElement, legendEl: HTMLEle
       })
       const label = regionName(g)
       ctx.lineWidth = 4
-      ctx.strokeStyle = 'rgba(253,252,250,0.9)'
+      ctx.strokeStyle = ink.paper
       ctx.strokeText(label, sx / sw, sy / sw - 10)
-      ctx.fillStyle = '#121212'
+      ctx.fillStyle = ink.text
       ctx.fillText(label, sx / sw, sy / sw - 10)
     }
     if (focus >= 0) {

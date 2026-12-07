@@ -46,7 +46,7 @@ export function drawPrices(el: HTMLElement, d: Affordability) {
   g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('class', 'tick').attr('x', -8).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text(String)
   g.append('g')
     .selectAll('text')
-    .data([1996, 2000, 2005, 2010, 2015, 2020, s.at(-1)!.year])
+    .data(iw < 360 ? [1996, 2010, s.at(-1)!.year] : [1996, 2000, 2005, 2010, 2015, 2020, s.at(-1)!.year])
     .join('text')
     .attr('class', 'tick')
     .attr('x', x)
@@ -243,7 +243,7 @@ export function drawProvinces(el: HTMLElement, d: MapData) {
   const x = d3.scaleLinear().domain([4, 12.5]).range([0, iw])
   const y = d3.scaleBand<string>().domain(rows.map((r) => r.name)).range([0, ih]).padding(0.3)
   svg.attr('aria-label', 'Provinces: years of income in 2015 and the latest year.')
-  g.append('text').attr('class', 'label').attr('x', -m.l).attr('y', -28).text(`Provinces, years of income: 2015 (grey) and ${d.year} (red)`)
+  g.append('text').attr('class', 'label').attr('x', -m.l).attr('y', -28).text(`Provinces, years of income: 2015 (grey) and ${d.year} (purple)`)
   g.selectAll('.grid').data([4, 6, 8, 10, 12]).join('line').attr('class', 'grid').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', ih)
   g.selectAll('.tk').data([6, 8, 10, 12]).join('text').attr('class', 'tick').attr('x', x).attr('y', -9).attr('text-anchor', 'middle').text(String)
   const row = g.selectAll('g.row').data(rows).join('g').attr('class', 'row').attr('transform', (r) => `translate(0,${y(r.name)! + y.bandwidth() / 2})`)
@@ -305,14 +305,14 @@ export function drawTreemap(el: HTMLElement, d: Tenure) {
   leaves
     .filter((n) => n.x1 - n.x0 > 62 && n.y1 - n.y0 > 30)
     .append('text')
-    .attr('class', 'seg-label')
+    .attr('class', (n) => (keyOf(n) === 'owner' ? 'seg-label on-light' : 'seg-label'))
     .attr('x', 6)
     .attr('y', 16)
     .text((n) => n.data.name)
   leaves
     .filter((n) => n.x1 - n.x0 > 62 && n.y1 - n.y0 > 46)
     .append('text')
-    .attr('class', 'seg-label seg-value')
+    .attr('class', (n) => (keyOf(n) === 'owner' ? 'seg-label seg-value on-light' : 'seg-label seg-value'))
     .attr('x', 6)
     .attr('y', 31)
     .text((n) => `${Math.round(n.value! / 1000)}k`)
@@ -330,7 +330,13 @@ export function drawTreemap(el: HTMLElement, d: Tenure) {
     .attr('class', 'label-strong')
     .attr('x', (n) => n.x0 + 2)
     .attr('y', (n) => n.y0 + 14)
-    .text((n) => `${n.data.name} · ${((n.value! / total) * 100).toFixed(1)}%`)
+    .text((n) => `${n.data.name}, ${((n.value! / total) * 100).toFixed(1)}%`)
+    .each(function (n) {
+      const t = this as SVGTextElement
+      const room = n.x1 - n.x0 - 4
+      if (t.getComputedTextLength() > room) t.textContent = n.data.name
+      if (t.getComputedTextLength() > room) t.remove()
+    })
 }
 
 export function drawShares(el: HTMLElement, d: Tenure) {
@@ -347,7 +353,7 @@ export function drawShares(el: HTMLElement, d: Tenure) {
     for (const k of segs) {
       const w = x(r[k])
       row.append('rect').attr('class', TENURE_CLASS[k]).attr('x', x(acc) + 1).attr('width', Math.max(0, w - 2)).attr('y', 4).attr('height', 26).attr('rx', 3)
-      row.append('text').attr('class', 'seg-label').attr('x', x(acc) + 7).attr('y', 22).text(`${r[k].toFixed(1)}%`)
+      row.append('text').attr('class', k === 'owner' ? 'seg-label on-light' : 'seg-label').attr('x', x(acc) + 7).attr('y', 22).text(`${r[k].toFixed(1)}%`)
       acc += r[k]
     }
   })

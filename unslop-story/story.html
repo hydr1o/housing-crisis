@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1440" />
+    <title>Unslop story: The Country That Ran Out of Room</title>
+    <!-- unslop by @heydamir (CC BY 4.0). Render: node <unslop skill>/scripts/story.mjs unslop-story/story.html unslop-story.mp4 -->
+    <meta name="unslop-steps" content="Spacing, Color, Type and copy, Details" />
+    <meta name="unslop-frame" content="120 0 1200" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    />
+    <style>
+      /* --- step 0: the page as it was --------------------------------------------------- */
+      :root {
+        --paper: #fdfcfa;
+        --ink: #121212;
+        --ink-2: #4f4d49;
+        --ink-3: #6e6a63;
+        --rule: #dedad3;
+        --grid: #ebe8e2;
+        --axis: #b9b4ab;
+        --land-other: #f5f3ee;
+        --price: #c4472d;
+        --income: #2a6496;
+        --gap-wash: rgba(196, 71, 45, 0.1);
+        --hl: #f6e2a0;
+        --serif: "Newsreader", Georgia, serif;
+        --sans: "Libre Franklin", Arial, sans-serif;
+        --mono: "JetBrains Mono", Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 1240px; background: var(--paper); color: var(--ink); font-family: var(--serif); }
+      .folio {
+        display: flex; gap: 8px 24px; justify-content: space-between; align-items: center;
+        max-width: 1180px; margin: 0 auto; padding: 18px 24px 12px;
+        border-bottom: 1px solid var(--ink);
+        font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
+      }
+      .folio a { color: var(--income); }
+      .masthead { max-width: 880px; margin: 0 auto; padding: 64px 24px 40px; text-align: center; }
+      .kicker { margin: 0 0 18px; font: 600 13px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--price); }
+      h1 { margin: 0; font: 500 76px/1.02 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+      .dek { max-width: 640px; margin: 22px auto 0; font: 400 23px/1.4 var(--serif); color: var(--ink-2); text-wrap: pretty; }
+      .byline { margin: 28px 0 0; font: 400 13px/1.5 var(--sans); color: var(--ink-2); }
+      .reading-mode {
+        max-width: 640px; margin: 0 auto 8px; padding: 14px 18px;
+        border: 0 solid var(--rule); border-left: 3px solid var(--price); border-radius: 0;
+        background: var(--land-other); font: 400 14px/1.55 var(--sans); color: var(--ink-2);
+      }
+      .reading-mode p { margin: 0; }
+      .reading-mode strong { color: var(--ink); font-weight: 700; }
+      .spread {
+        display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start;
+        max-width: 1180px; margin: 56px auto 88px; padding: 0 24px;
+      }
+      .text { font-size: 19px; line-height: 1.62; }
+      .text p { margin: 0 0 1.05em; text-wrap: pretty; }
+      .text h2 { margin: 0 0 18px; font: 600 27px/1.2 var(--serif); }
+      .section-no { display: block; margin-bottom: 10px; font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+      .dropcap::first-letter { float: left; margin: 0.06em 0.08em 0 0; font: 500 4.1em/0.82 var(--serif); }
+      b { font-weight: 600; }
+      .viz-no { display: block; margin-bottom: 6px; font: 600 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+      .fig-title { margin: 0; font: 700 17px/1.3 var(--sans); }
+      .fig-sub { margin: 4px 0 0; font: 400 14px/1.45 var(--sans); color: var(--ink-2); }
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 6px; font: 500 13px/1.2 var(--sans); color: var(--ink-2); }
+      .legend span { display: inline-flex; align-items: center; gap: 7px; }
+      .key-line { width: 18px; height: 2px; border-radius: 1px; }
+      .key-dash { width: 18px; height: 0; border-top: 2px dashed var(--ink-3); }
+      .bg-price { background: var(--price); }
+      .bg-income { background: var(--income); }
+      .chart { margin-top: 6px; }
+      .chart svg { display: block; overflow: visible; }
+      .chart text { font-family: var(--sans); fill: var(--ink-2); font-size: 12px; }
+      .chart .tick { fill: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+      .chart .grid { stroke: var(--grid); }
+      .chart .axis { stroke: var(--axis); }
+      .chart .label-strong { fill: var(--ink); font-weight: 600; font-size: 13px; }
+      .chart .note-text { fill: var(--ink-2); font-size: 12.5px; }
+      .chart .leader { stroke: var(--ink-3); fill: none; }
+      .chart .halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+      .chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .chart .line.price { stroke: var(--price); }
+      .chart .line.income { stroke: var(--income); }
+      .chart .line.cpi { stroke: var(--ink-3); stroke-dasharray: 5 4; }
+      .chart .gap-area { fill: var(--gap-wash); }
+      .fig-source { margin: 10px 0 0; font: 400 12px/1.4 var(--sans); color: var(--ink-3); }
+      .notes { position: relative; margin-top: 14px; border-top: 1px solid var(--ink); }
+      .tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .tabs span {
+        position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 8px;
+        border-bottom: 1px solid var(--rule); font: 600 12px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);
+      }
+      .tabs span + span { border-left: 1px solid var(--rule); }
+      .tabs span.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--price); }
+      .dwell { position: absolute; left: 66.7%; bottom: -1px; width: 33.3%; height: 2px; background: var(--income); transform-origin: left center; }
+      .gaze-control { position: absolute; top: 64px; right: 140px; }
+      .gaze-button {
+        display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 10px;
+        border: 1px solid rgba(38, 38, 42, 0.12); border-radius: 10px;
+        background: rgba(252, 250, 246, 0.82); backdrop-filter: blur(12px);
+        box-shadow: 0 4px 14px rgba(38, 38, 42, 0.1);
+        font: 600 13px/1 var(--sans); color: var(--ink);
+      }
+      .gaze-button svg { width: 16px; height: 16px; }
+
+      /* --- step 1: spacing on the 4px scale ---------------------------------------------- */
+      .s1 .folio { padding: 16px 24px 12px; }
+      .s1 .kicker { margin-bottom: 16px; }
+      .s1 .dek { margin-top: 24px; }
+      .s1 .reading-mode { padding: 16px 20px; }
+      .s1 .section-no, .s1 .viz-no { margin-bottom: 8px; }
+      .s1 .text h2 { margin-bottom: 16px; }
+      .s1 .legend { gap: 8px 16px; margin: 16px 0 8px; }
+      .s1 .legend span { gap: 8px; }
+      .s1 .key-line, .s1 .key-dash { width: 16px; }
+      .s1 .chart { margin-top: 8px; }
+      .s1 .fig-source { margin-top: 8px; }
+      .s1 .notes { margin-top: 16px; }
+      .s1 .tabs span { padding: 12px 8px; }
+      .s1 .gaze-button { gap: 8px; height: 36px; padding: 0 12px; }
+
+      /* --- step 2: one purple accent, warm greys, no glass ---------------------------- */
+      html.s2 { --price: #6a3fa0; --income: #4f4d49; --gap-wash: rgba(106, 63, 160, 0.1); }
+      .s2 .folio { border-bottom-color: var(--rule); }
+      .s2 .folio a { color: #6a3fa0; }
+      .s2 .notes { border-top-color: var(--rule); }
+      .s2 .byline { color: var(--ink-3); }
+      .s2 .dwell { background: #6a3fa0; }
+      .s2 .gaze-button { background: #fdfcfa; backdrop-filter: blur(0); box-shadow: 0 1px 2px rgba(18, 18, 18, 0.06); }
+      .s2 .chart .line.cpi { stroke-dasharray: 4 4; }
+
+      /* --- step 3: Inter for the interface, mono for meta, sentence case, two weights --- */
+      html.s3 { --sans: "Inter", system-ui, sans-serif; }
+      .s3 .folio, .s3 .section-no, .s3 .viz-no { font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: 0; text-transform: none; }
+      .s3 .folio { color: var(--ink-2); }
+      .s3 .kicker { font-weight: 500; font-size: 14px; letter-spacing: 0; text-transform: none; }
+      .s3 .text h2 { font-weight: 500; font-size: 28px; }
+      .s3 .fig-title { font-weight: 500; }
+      .s3 .legend { font-weight: 400; }
+      .s3 .reading-mode strong, .s3 b { font-weight: 500; }
+      .s3 .tabs span { font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; }
+      .s3 .chart .tick { font-family: var(--mono); font-size: 11px; }
+      .s3 .chart .label-strong { font-weight: 500; }
+      .s3 .chart .note-text { font-size: 12px; }
+      .s3 .fig-source { font-family: var(--mono); font-size: 11px; }
+      .s3 .gaze-button { font-weight: 500; }
+
+      /* --- step 4: details, a card instead of a side stripe, the purple dwell line ------ */
+      .s4 .reading-mode { border-width: 1px; border-left-width: 1px; border-color: var(--rule); border-radius: 12px; }
+      .s4 .gaze-button { border-radius: 8px; border-color: rgba(18, 18, 18, 0.1); }
+    </style>
+  </head>
+  <body>
+    <div class="folio">
+      <span><span class="swap" data-at="3"><span class="from">The Housing Issue</span><span class="to">The housing issue</span></span></span>
+      <span>Visualising Data · University of Groningen · 2026/27</span>
+      <span><a href="#">Data and method</a></span>
+    </div>
+
+    <div class="gaze-control">
+      <span class="gaze-button" data-slop="Glass" data-radius>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+        </svg>
+        Eye tracking
+      </span>
+    </div>
+
+    <header class="masthead">
+      <p class="kicker" data-gap data-slop="Tracked caps">The Netherlands, 1921 to 2025</p>
+      <h1 data-gap>The Country That Ran Out of Room</h1>
+      <p class="dek" data-gap>
+        House prices have risen more than twice as fast as pay. The country builds fewer homes than it did fifty years ago.
+        Seven views of the same shortage, from the national ledger to the way parliament talks about it.
+      </p>
+      <p class="byline" data-gap>A group project for Visualising Data (BSc Data Science and Society) · Data: CBS StatLine, Eurostat, Tweede Kamer open data</p>
+    </header>
+
+    <aside class="reading-mode" data-gap data-slop="Side stripe" data-radius>
+      <p>
+        <strong>Read with your eyes.</strong> Switch on eye tracking
+        <span class="swap" data-at="3"><span class="from">(top right).</span><span class="to">(bottom right).</span></span>
+        Rest your eyes on a figure and its notes open; look at a tab to switch it; look away and the notes close again.
+      </p>
+    </aside>
+
+    <section class="spread">
+      <div class="text">
+        <span class="section-no">1 · Timeline</span>
+        <h2>Prices left pay behind</h2>
+        <p class="dropcap">
+          Since 1996 the price of an existing Dutch home has multiplied by <b>4.59</b>. Collective-agreement wages multiplied
+          by <b>2.09</b>, and consumer prices by <b>1.95</b>. Corrected for inflation, a home still costs <b>2.35</b> times
+          what it did.
+        </p>
+      </div>
+      <figure class="viz" style="margin: 0">
+        <span class="viz-no">Figure 1</span>
+        <p class="fig-title" data-slop="Weight 700">House prices more than quadrupled; wages and consumer prices roughly doubled</p>
+        <p class="fig-sub">Index, 1996 = 100.</p>
+        <div class="legend">
+          <span><i class="key-line bg-price"></i>House prices</span>
+          <span><i class="key-line bg-income"></i>Wages (collective agreements)</span>
+          <span><i class="key-dash"></i>Consumer prices</span>
+        </div>
+        <div class="chart">
+          <svg width="623" height="330" role="img" aria-label="House prices rose to 458.6 against wages 208.7 and consumer prices 195.2, 1996 = 100.">
+            <g transform="translate(40,16)">
+              <g>
+                <line class="grid" x1="0" x2="441" y1="288" y2="288"></line><line class="grid" x1="0" x2="441" y1="230.4" y2="230.4"></line>
+                <line class="grid" x1="0" x2="441" y1="172.8" y2="172.8"></line><line class="grid" x1="0" x2="441" y1="115.2" y2="115.2"></line>
+                <line class="grid" x1="0" x2="441" y1="57.6" y2="57.6"></line><line class="grid" x1="0" x2="441" y1="0" y2="0"></line>
+              </g>
+              <g>
+                <text class="tick" x="-8" y="292" text-anchor="end">0</text><text class="tick" x="-8" y="234.4" text-anchor="end">100</text>
+                <text class="tick" x="-8" y="176.8" text-anchor="end">200</text><text class="tick" x="-8" y="119.2" text-anchor="end">300</text>
+                <text class="tick" x="-8" y="61.6" text-anchor="end">400</text><text class="tick" x="-8" y="4" text-anchor="end">500</text>
+              </g>
+              <g>
+                <text class="tick" x="0" y="306" text-anchor="middle">1996</text><text class="tick" x="60.8" y="306" text-anchor="middle">2000</text>
+                <text class="tick" x="136.9" y="306" text-anchor="middle">2005</text><text class="tick" x="212.9" y="306" text-anchor="middle">2010</text>
+                <text class="tick" x="288.9" y="306" text-anchor="middle">2015</text><text class="tick" x="365" y="306" text-anchor="middle">2020</text>
+                <text class="tick" x="441" y="306" text-anchor="middle">2025</text>
+              </g>
+              <line class="axis" x1="0" x2="441" y1="230.4" y2="230.4"></line>
+              <path class="gap-area" id="gap"></path>
+              <path class="line cpi" d="M0,230.4C5.0,229.9,10.1,229.5,15.2,229.1C20.2,228.7,25.3,228.4,30.4,228.0C35.4,227.6,40.5,227.1,45.6,226.7C50.6,226.2,55.7,225.9,60.8,225.2C65.8,224.6,70.9,223.4,76.0,222.6C81.1,221.8,86.1,221.1,91.2,220.5C96.3,219.9,101.3,219.4,106.4,219.1C111.5,218.7,116.5,218.5,121.6,218.2C126.7,217.9,131.7,217.4,136.8,217.0C141.9,216.7,147,216.6,152.0,216.2C157.1,215.9,162.2,215.6,167.2,215.1C172.3,214.6,177.4,213.8,182.4,213.3C187.5,212.8,192.6,212.7,197.6,212.4C202.7,212.1,207.8,211.9,212.8,211.4C217.9,210.9,223.0,210.2,228.1,209.6C233.1,209.0,238.2,208.4,243.3,207.7C248.3,207.1,253.4,206.2,258.5,205.7C263.5,205.2,268.6,205.1,273.7,204.9C278.7,204.7,283.8,204.5,288.9,204.4C294,204.2,299.0,204.3,304.1,204.1C309.2,204.0,314.2,203.4,319.3,203.0C324.4,202.6,329.4,202.2,334.5,201.6C339.6,200.9,344.6,199.8,349.7,199.2C354.8,198.7,359.8,198.7,364.9,198.2C370.0,197.6,375.1,197.3,380.1,195.7C385.2,194.1,390.3,188.7,395.3,186.5C400.4,184.3,405.5,183.8,410.5,182.6C415.6,181.4,420.7,180.3,425.7,179.1C430.8,177.9,435.9,176.7,441,175.5"></path>
+              <path class="line income" id="wages" d="M0,230.4C5.0,230.0,10.1,229.7,15.2,229.2C20.2,228.7,25.3,228.2,30.4,227.6C35.4,227.0,40.5,226.4,45.6,225.7C50.6,225.1,55.7,224.5,60.8,223.7C65.8,222.9,70.9,221.9,76.0,221.0C81.1,220.2,86.1,219.3,91.2,218.5C96.3,217.8,101.3,217.1,106.4,216.6C111.5,216.1,116.5,216.0,121.6,215.7C126.7,215.5,131.7,215.5,136.8,215.1C141.9,214.8,147,214.2,152.0,213.6C157.1,213.1,162.2,212.8,167.2,212.1C172.3,211.4,177.4,210.3,182.4,209.5C187.5,208.7,192.6,207.9,197.6,207.4C202.7,206.8,207.8,206.7,212.8,206.4C217.9,206.1,223.0,205.9,228.1,205.5C233.1,205.2,238.2,204.7,243.3,204.3C248.3,204.0,253.4,203.7,258.5,203.5C263.5,203.2,268.6,202.9,273.7,202.6C278.7,202.2,283.8,201.9,288.9,201.4C294,200.9,299.0,200.1,304.1,199.6C309.2,199.2,314.2,199.0,319.3,198.5C324.4,198.0,329.4,197.4,334.5,196.7C339.6,196.0,344.6,195.2,349.7,194.4C354.8,193.6,359.8,192.6,364.9,191.8C370.0,191.1,375.1,190.7,380.1,189.9C385.2,189.0,390.3,188.2,395.3,186.7C400.4,185.2,405.5,182.8,410.5,180.6C415.6,178.4,420.7,175.6,425.7,173.5C430.8,171.3,435.9,169.5,441,167.7"></path>
+              <path class="line price" id="price" d="M0,230.4C5.0,228.2,10.1,226.0,15.2,223.8C20.2,221.6,25.3,220.1,30.4,217.1C35.4,214.1,40.5,210.1,45.6,205.8C50.6,201.5,55.7,195.4,60.8,191.1C65.8,186.9,70.9,183.3,76.0,180.4C81.1,177.4,86.1,175.4,91.2,173.6C96.3,171.8,101.3,170.9,106.4,169.4C111.5,167.9,116.5,166.1,121.6,164.5C126.7,162.8,131.7,161.4,136.8,159.7C141.9,157.9,147,155.8,152.0,153.9C157.1,151.9,162.2,149.7,167.2,148.0C172.3,146.3,177.4,143.6,182.4,143.6C187.5,143.6,192.6,147.0,197.6,148.2C202.7,149.5,207.8,150.0,212.8,151.0C217.9,152.0,223.0,152.3,228.1,154.2C233.1,156.1,238.2,159.8,243.3,162.5C248.3,165.2,253.4,170.4,258.5,170.4C263.5,170.4,268.6,169.9,273.7,169.1C278.7,168.2,283.8,166.9,288.9,165.1C294,163.4,299.0,161.4,304.1,158.5C309.2,155.6,314.2,151.7,319.3,147.8C324.4,143.9,329.4,138.9,334.5,135.0C339.6,131.0,344.6,128.1,349.7,124.1C354.8,120.2,359.8,117.9,364.9,111.3C370.0,104.7,375.1,93.5,380.1,84.6C385.2,75.6,390.3,57.6,395.3,57.6C400.4,57.6,405.5,64.3,410.5,64.3C415.6,64.3,420.7,51.4,425.7,44.6C430.8,37.9,435.9,30.8,441,23.8"></path>
+              <text class="label-strong halo" x="447" y="27.8">House prices 459</text>
+              <text class="label-strong halo" x="447" y="171.8">Wages 209</text>
+              <text class="label-strong halo" x="447" y="186.8">Consumer prices 195</text>
+              <line class="leader" x1="182.5" x2="182.5" y1="139.7" y2="117.7"></line>
+              <text class="note-text halo" x="182.5" y="113.7" text-anchor="middle">2008 peak</text>
+              <line class="leader" x1="258.5" x2="258.5" y1="166.5" y2="148.5"></line>
+              <text class="note-text halo" x="258.5" y="144.5" text-anchor="middle">2013: −19%</text>
+            </g>
+          </svg>
+        </div>
+        <p class="fig-source">Source: CBS StatLine 85773ENG, 85663NED, 83131ENG, 83932NED.</p>
+        <div class="notes">
+          <div class="tabs"><span>Data</span><span class="on">Method</span><span>Reading</span></div>
+          <i class="dwell" data-in="4"></i>
+        </div>
+      </figure>
+    </section>
+
+    <script>
+      // the wash between prices and wages: the price path, then the wage path walked backwards
+      const price = document.getElementById('price')
+      const wages = document.getElementById('wages')
+      const back = []
+      for (let i = 60; i >= 0; i--) {
+        const p = wages.getPointAtLength((wages.getTotalLength() * i) / 60)
+        back.push(`L${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+      }
+      document.getElementById('gap').setAttribute('d', price.getAttribute('d') + back.join('') + 'Z')
+    </script>
+  </body>
+</html>

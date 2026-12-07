@@ -1,0 +1,67 @@
+/* Hallmark · shape: longform, reading column beside sticky figures (kept) · genre: atmospheric · theme: custom · redesign: restyle · job: read the Dutch housing shortage in seven figures · idea: "the country after dark: a grey night ledger where purple marks only what to look at, the series each figure argues from and the reader's own gaze" · vibe: "nocturnal, exact, documentary, quiet, close"
+ * paper: oklch(0.14 0.010 300) · accent: oklch(0.70 0.13 300) · display: Newsreader · body: Archivo · hero: the title alone on the night ground, centred (kept) · nav: folio strip · footer: coda and method note · imagery: the seven figures, no photographs · signature: the dwell line that fills purple under a figure while the eyes rest on it
+ * axes: dark/roman-serif/chromatic-violet · posture: Restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a restyle keeps the argument the housing story already makes; the night ground and the gaze line carry the mood instead of new copy */
+/* Hallmark · waive 78 · section heads sit in a five-of-twelve reading column beside each sticky figure · at 52px the housing heads break into four lines there, so they stand at 36px */
+/* Hallmark · dismissed 58 · a restyle keeps the group's essay word for word; the seven figures and their notes are the course deliverable, so the copy stays the owner's */
+/* Hallmark · reworded "Where people move when they can't stay" to "Where people move when they can’t stay" · F1 names the straight quote */
+/* Hallmark · reworded "1 · Timeline" over each section head to "Figure 1, timeline" in its figure label, for all seven · 54 names the eyebrow */
+/* Hallmark · dropped 3years · not a figure: the record read the label "Figure 3" into the next title, "Years of income"; the label now reads "Figure 3, map" */
+@import url("./night/tokens.css");
+@import url("./night/base.css");
+
+/* Night: the story page after dark, in the spirit of the NFB's Bear 71 (a near-black ground, a grey
+   type ladder, one light that means "look here"). base.css and story.css are the printed
+   blueprint's too, so what only the night story does lives in this file. */
+
+/* --- what Hallmark's base resets, put back for a reading page ----------------------------- */
+
+body { font-family: var(--serif); }
+a { color: var(--accent); }
+@media print { .tabpanel[hidden] { display: block !important; } }
+
+/* --- type: lighter on the dark ground ------------------------------------------------------ */
+
+/* light text on a dark ground reads heavier, so the reading weight drops by 50 */
+.text, .columns, .coda, .dek, blockquote { font-weight: 350; }
+.text b, .columns b, .coda b { font-weight: 500; }
+
+h1 { font-weight: 400; letter-spacing: var(--tracking-display); }
+.years {
+  margin: var(--space-md) 0 0;
+  font: 400 var(--text-lead)/1.35 var(--serif);
+  color: var(--ink-3);
+}
+.masthead { padding: var(--space-3xl) var(--space-lg) var(--space-2xl); }
+@media (max-width: 600px) { .masthead { padding: var(--space-2xl) var(--space-md) var(--space-xl); } }
+
+.text h2,
+.wide-head h2 {
+  font-size: var(--text-h2);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.viz-no { font-size: 13px; }
+.fig-source { font-size: 12px; }
+.chart .tick { font-size: 12px; }
+
+/* the reading-mode card is as wide as its 65ch line, so the text fills the box */
+.reading-mode { max-width: calc(65ch + 42px); }
+.reading-mode p { max-width: none; }
+
+/* --- rhythm: 120px between reading spreads, more around the full-width sections ------------ */
+
+.spread { margin-block: var(--section-gap-s); }
+.wide { margin-block: var(--section-gap); }
+.coda { margin-top: var(--section-gap-l); margin-bottom: var(--section-gap); }
+
+/* --- surfaces: elevation is lightness, edges are hairlines --------------------------------- */
+
+.tip { border: 1px solid var(--rule); }
+.folio .mock { border-radius: var(--radius-control); }
+
+/* --- motion: fade only --------------------------------------------------------------------- */
+
+.panels > div,
+.notes.is-open .panels > div { transform: none; transition: opacity var(--dur-short) var(--ease-out); }

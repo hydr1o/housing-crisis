@@ -1,0 +1,22 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "restyle",
+  "scope": "page",
+  "shape": "longform, reading column beside sticky figures (kept)",
+  "theme": "custom",
+  "idea": "the country after dark: a night ledger where the one purple line is wherever the reader's eyes rest",
+  "axes": "dark/roman-serif/chromatic-violet",
+  "hero": "the title alone on the night ground, centred (kept)",
+  "nav": "folio strip",
+  "footer": "coda and method note",
+  "imagery": "the seven figures, no photographs",
+  "photos": 0,
+  "signature": "gaze dwell line",
+  "waived": [
+   "78"
+  ],
+  "prompt": "a data story on the Dutch housing shortage in seven figures, read with eye tracking",
+  "date": "2026-12-07"
+ }
+]

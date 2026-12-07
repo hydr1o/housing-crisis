@@ -9,19 +9,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@300..600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300..600&display=swap"
     />
+    <link rel="stylesheet" href="./src/story/base.css" />
+    <link rel="stylesheet" href="./src/story/story.css" />
+    <link rel="stylesheet" href="./src/story/night.css" />
   </head>
   <body>
     <div class="folio">
-      <span>The Housing Issue</span>
-      <span>Visualising Data · University of Groningen · 2026/27</span>
+      <span>The housing issue</span>
+      <span>Visualising Data, University of Groningen, 2026/27</span>
       <span><a href="#about">Data and method</a></span>
     </div>
 
     <header class="masthead">
-      <p class="kicker">The Netherlands, 1921 to 2025</p>
       <h1>The Country That Ran Out of Room</h1>
+      <p class="years">The Netherlands, 1921 to 2025</p>
       <p class="dek">
         House prices have risen more than twice as fast as pay. The country builds fewer homes than it did fifty years
         ago. Seven views of the same shortage, from the national ledger to the way parliament talks about it.
@@ -31,7 +34,7 @@
 
     <aside class="reading-mode" aria-label="How to read this page">
       <p>
-        <strong>Read with your eyes.</strong> Switch on eye tracking (top right). Rest your eyes on a figure and its notes
+        <strong>Read with your eyes.</strong> Switch on eye tracking (bottom right). Rest your eyes on a figure and its notes
         open; look at a tab to switch it; look away and the notes close again. No camera? Click a tab to pin the
         notes open (click it again to close them); the arrow keys move between tabs.
       </p>
@@ -41,7 +44,6 @@
       <!-- 1. timeline: prices, wages, consumer prices -->
       <section class="spread" id="s1">
         <div class="text">
-          <span class="section-no">1 · Timeline</span>
           <h2>Prices left pay behind</h2>
           <p class="dropcap">
             Since 1996 the price of an existing Dutch home has multiplied by
@@ -65,7 +67,7 @@
         </div>
         <figure class="viz" id="fig-1" data-gaze="fig-1">
           <figcaption>
-            <span class="viz-no">Figure 1</span>
+            <span class="viz-no">Figure 1, timeline</span>
             <p class="fig-title">House prices more than quadrupled; wages and consumer prices roughly doubled</p>
             <p class="fig-sub">Index, 1996 = 100. Lower panel: average sale price in years of median disposable household income.</p>
           </figcaption>
@@ -106,10 +108,9 @@
       <!-- 2. timeline: building -->
       <section class="spread spread--flip" id="s2">
         <div class="text">
-          <span class="section-no">2 · Timeline</span>
           <h2>It has been done before</h2>
           <p>
-            The government's answer to the shortage is a number: 100,000 new homes a year from 2022. It has not been
+            The government’s answer to the shortage is a number: 100,000 new homes a year from 2022. It has not been
             reached once. In <span data-fact="building:facts.last.year"></span> the country completed
             <b data-fact="building:facts.last.homes" data-fmt="int"></b> new homes,
             <span data-fact="building:facts.last.shortOfTarget" data-fmt="int"></span> short of the target.
@@ -120,7 +121,7 @@
             <span data-fact="building:facts.over100.first"></span> to
             <span data-fact="building:facts.over100.last"></span>, and
             <b data-fact="building:facts.peak.homes" data-fmt="int"></b> in
-            <span data-fact="building:facts.peak.year"></span> alone, for a population about three-quarters of today's. Since 2015 the
+            <span data-fact="building:facts.peak.year"></span> alone, for a population about three-quarters of today’s. Since 2015 the
             average has been <span data-fact="building:facts.mean2015" data-fmt="int"></span>.
           </p>
           <p>
@@ -130,8 +131,8 @@
         </div>
         <figure class="viz" id="fig-2" data-gaze="fig-2">
           <figcaption>
-            <span class="viz-no">Figure 2</span>
-            <p class="fig-title">A century of new homes, against today's target</p>
+            <span class="viz-no">Figure 2, timeline</span>
+            <p class="fig-title">A century of new homes, against today’s target</p>
             <p class="fig-sub">New-build homes completed per year, 1926 to 2025</p>
           </figcaption>
           <div class="legend" aria-hidden="true">
@@ -153,13 +154,13 @@
               homes by 2030).
             </div>
             <div class="tabpanel" role="tabpanel" data-tab="method" hidden>
-              One bar per year, coloured by what the eye should compare: years at or above 100,000 in blue, years under
-              the current target in red, the rest grey. The target is drawn only where it applies, from 2022.
+              One bar per year, coloured by what the eye should compare: years at or above 100,000 in dark grey, years under
+              the current target in purple, the rest light grey. The target is drawn only where it applies, from 2022.
               Other additions, mostly offices and shops turned into homes, are left out: since 2015 they added 18,000 to
               31,000 homes a year.
             </div>
             <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>
-              Counting new builds alone is the strict reading of the target. CBS's broader count, new builds plus other
+              Counting new builds alone is the strict reading of the target. CBS’s broader count, new builds plus other
               additions minus other withdrawals, reached 79,910 in 2025: closer, still short. Comparing with the 1970s ignores what changed since: land prices,
               nitrogen rules, construction costs and the size of homes. The bars show capacity, not need.
             </div>
@@ -170,11 +171,10 @@
       <!-- 3. map -->
       <section class="spread" id="s3">
         <div class="text">
-          <span class="section-no">3 · Map</span>
           <h2>A crisis with a postcode</h2>
           <p>
             In <span data-fact="map:year"></span>, buying the average home in the middle municipality took
-            <b data-fact="map:facts.median" data-fmt="1"></b> years of the median household's disposable income. In
+            <b data-fact="map:facts.median" data-fmt="1"></b> years of the median household’s disposable income. In
             <b data-fact="map:facts.above10" data-fmt="int"></b> of the
             <span data-fact="map:facts.count" data-fmt="int"></span> municipalities with enough sales it took ten years
             or more.
@@ -193,7 +193,7 @@
         </div>
         <figure class="viz" id="fig-3" data-gaze="fig-3">
           <figcaption>
-            <span class="viz-no">Figure 3</span>
+            <span class="viz-no">Figure 3, map</span>
             <p class="fig-title">Years of income to buy the average home, by municipality</p>
             <p class="fig-sub">Average sale price of existing homes divided by median disposable household income, <span data-fact="map:year"></span></p>
           </figcaption>
@@ -229,8 +229,7 @@
       <!-- 4. network: moves -->
       <section class="spread spread--flip" id="s4">
         <div class="text">
-          <span class="section-no">4 · Network</span>
-          <h2>Where people move when they can't stay</h2>
+          <h2>Where people move when they can’t stay</h2>
           <p>
             In 2025, <b data-fact="moves:facts.total" data-fmt="int"></b> people moved from one Dutch municipality to
             another, along <span data-fact="moves:facts.edges" data-fmt="int"></span> routes. Given nothing but who moved
@@ -245,11 +244,11 @@
             (<span data-fact="moves:facts.pricier" data-fmt="int"></span>) as to a cheaper one
             (<span data-fact="moves:facts.cheaper" data-fmt="int"></span>): being priced out is a big-city story.
           </p>
-          <p class="more"><a href="/moves.html">Open the full interactive network →</a></p>
+          <p class="more"><a href="/moves.html">Open the full interactive network</a></p>
         </div>
         <figure class="viz" id="fig-4" data-gaze="fig-4">
           <figcaption>
-            <span class="viz-no">Figure 4</span>
+            <span class="viz-no">Figure 4, network</span>
             <p class="fig-title">The moves network: eight housing regions</p>
             <p class="fig-sub">Municipalities placed by their strongest moving ties, coloured by detected region. Hover a dot.</p>
           </figcaption>
@@ -273,13 +272,13 @@
               Louvain community detection on the undirected move counts (resolution 1, fixed seed); over 20 other seeds
               the regions agree with a mean adjusted Rand index of
               <span data-fact="moves:facts.stability.ariMean" data-fmt="2"></span>. Tie strength is the flow divided by
-              the geometric mean of both towns' totals, so big cities do not pull every link; each town keeps its six
+              the geometric mean of both towns’ totals, so big cities do not pull every link; each town keeps its six
               strongest ties for the force layout.
             </div>
             <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>
               The number of regions is a setting, not a fact: at resolution 0.6 Louvain finds
               <span data-fact="moves:facts.stability.resolutions.0.regions"></span>, at 1.5 it finds
-              <span data-fact="moves:facts.stability.resolutions.4.regions"></span>. "Cheaper" uses each municipality's
+              <span data-fact="moves:facts.stability.resolutions.4.regions"></span>. “Cheaper” uses each municipality’s
               average sale price for every mover, renters and students included, which is an inference about places,
               not people. The layout keeps only strong ties, so it shows structure, not volume.
             </div>
@@ -290,13 +289,12 @@
       <!-- 5. text network -->
       <section class="spread" id="s5">
         <div class="text">
-          <span class="section-no">5 · Text network</span>
           <h2>How parliament talks about housing</h2>
           <div id="text-5"><p>Loading the motions…</p></div>
         </div>
         <figure class="viz" id="fig-5" data-gaze="fig-5">
           <figcaption>
-            <span class="viz-no">Figure 5</span>
+            <span class="viz-no">Figure 5, text network</span>
             <p class="fig-title">The vocabulary of housing motions in the Tweede Kamer</p>
             <p class="fig-sub">Terms linked when they appear in the same motion more often than chance. Size: share of motions using the term. Colour: theme. Hover a dot.</p>
           </figcaption>
@@ -318,7 +316,6 @@
       <!-- 6. tree: ownership -->
       <section class="spread spread--flip" id="s6">
         <div class="text">
-          <span class="section-no">6 · Tree</span>
           <h2>Who owns the homes</h2>
           <p>
             Of the <b data-fact="tenure:facts.last.total" data-fmt="int"></b> homes in the country at the start of
@@ -335,12 +332,12 @@
         </div>
         <figure class="viz" id="fig-6" data-gaze="fig-6">
           <figcaption>
-            <span class="viz-no">Figure 6</span>
+            <span class="viz-no">Figure 6, tree</span>
             <p class="fig-title">The housing stock as a tree: tenure, landlord, province</p>
-            <p class="fig-sub">Each rectangle is a province's homes in one tenure; area is the number of homes, <span data-fact="tenure:tree.year"></span></p>
+            <p class="fig-sub">Each rectangle is a province’s homes in one tenure; area is the number of homes, <span data-fact="tenure:tree.year"></span></p>
           </figcaption>
           <div class="legend" aria-hidden="true">
-            <span><i class="key-block bg-income"></i>Owner-occupied</span>
+            <span><i class="key-block bg-owner"></i>Owner-occupied</span>
             <span><i class="key-block bg-price"></i>Housing association</span>
             <span><i class="key-block bg-private"></i>Other landlords</span>
           </div>
@@ -361,7 +358,7 @@
               shares for the first and last year, so change is not read from areas.
             </div>
             <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>
-              "Other landlords" mixes a parent renting one flat with an investor owning thousands. Tenure is a legal
+              “Other landlords” mixes a parent renting one flat with an investor owning thousands. Tenure is a legal
               category, not rent level: some association homes rent above the social limit and some private homes
               below it. Treemaps make small categories almost invisible: the 0.1% of homes with an unknown owner are
               left out of the drawing.
@@ -373,7 +370,6 @@
       <!-- 7. hybrid: Europe -->
       <section class="spread" id="s7">
         <div class="text">
-          <span class="section-no">7 · Hybrid</span>
           <h2>Seen from Europe</h2>
           <p>
             Between 2015 and <span data-fact="europe:hpiYear"></span>, Dutch house prices rose by
@@ -391,9 +387,9 @@
         </div>
         <figure class="viz" id="fig-7" data-gaze="fig-7">
           <figcaption>
-            <span class="viz-no">Figure 7</span>
+            <span class="viz-no">Figure 7, hybrid</span>
             <p class="fig-title">Price growth and the burden on market-rent tenants, EU countries</p>
-            <p class="fig-sub">Each dot a country in <span data-fact="europe:hpiYear"></span>; the red line is the Netherlands year by year since 2015.</p>
+            <p class="fig-sub">Each dot a country in <span data-fact="europe:hpiYear"></span>; the purple line is the Netherlands year by year since 2015.</p>
           </figcaption>
           <div class="legend" aria-hidden="true">
             <span><i class="key-dot bg-muted"></i>EU country</span>
@@ -407,12 +403,12 @@
               <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
             </div>
             <div class="tabpanel" role="tabpanel" data-tab="data">
-              Eurostat's annual house price index (all dwellings, 2015 = 100) and the housing cost overburden rate from
+              Eurostat’s annual house price index (all dwellings, 2015 = 100) and the housing cost overburden rate from
               EU-SILC: the share of people in households that spend more than 40% of disposable income on housing,
               by tenure. Tenants at market price are shown; owners and reduced-rent tenants sit far lower.
             </div>
             <div class="tabpanel" role="tabpanel" data-tab="method" hidden>
-              A scatter of the 27 member states for the latest year, with the Netherlands' own path from 2015 joined
+              A scatter of the 27 member states for the latest year, with the Netherlands’ own path from 2015 joined
               year by year: a connected scatter, so one chart holds both the comparison and the change. Axes start at
               zero so distances are honest.
             </div>
@@ -431,7 +427,7 @@
         <p>
           The pieces fit together. Prices outran pay (1) because building fell to half its old pace (2). The squeeze
           is sharpest around Amsterdam and Utrecht (3), pushes people outward along regional lines (4), and has moved
-          parliament's vocabulary (5). Ownership barely changed, but renting shifted from associations to private
+          parliament’s vocabulary (5). Ownership barely changed, but renting shifted from associations to private
           landlords (6), and it is those private tenants who carry a burden unusual in Europe (7).
         </p>
         <p class="note">
