@@ -45,6 +45,68 @@
         </div>
       </section>
 
+      <!-- 1. introduction -->
+      <section class="sp" id="v1" data-chapter="Background and prerequisites" data-title="The Netherlands" aria-labelledby="v1-h">
+        <div class="page page--text text">
+          <p class="runhead">Background and prerequisites, 1</p>
+          <h2 id="v1-h">A full country</h2>
+          <dl class="bigfigs">
+            <div><dt>people</dt><dd data-fact="v1:totals.people" data-fmt="int"></dd></div>
+            <div><dt>households</dt><dd data-fact="v1:totals.households" data-fmt="int"></dd></div>
+            <div><dt>homes</dt><dd data-fact="v1:totals.homes" data-fmt="int"></dd></div>
+          </dl>
+          <p>
+            On 1 January <span data-fact="v1:totals.year"></span> the Netherlands had more households than homes. It is one
+            of the most crowded countries in Europe: <span data-fact="v1:nlDensity" data-fmt="1"></span> people per km²
+            in <span data-fact="v1:densityYear"></span>, against <span data-fact="v1:euAverage" data-fmt="int"></span> for
+            the EU as a whole; only Malta is denser.
+          </p>
+          <p>
+            The Dutch live close together, in small homes and long rows of terraced houses, in cities built for walking and
+            the bicycle. Much of the land is man-made: about <b data-fact="v1:belowSea" data-fmt="int"></b>% of it lies below
+            sea level, kept dry by dikes and pumps, and a whole province, Flevoland, was won from the water.
+          </p>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v1-density" data-gaze="fig-v1-density">
+            <figcaption>
+              <span class="viz-no">Figure 1.1, choropleth</span>
+              <p class="fig-title">Where the country is full</p>
+              <p class="fig-sub">People per km² of land per municipality, 1 January 2025</p>
+            </figcaption>
+            <div class="legend" id="legend-v1-density" aria-hidden="true"></div>
+            <div class="art" id="art-v1" aria-hidden="true"></div>
+            <div class="chart" id="chart-v1-density"></div>
+            <p class="fig-source">Source: CBS StatLine 86165NED (key figures for districts and neighbourhoods, 2025). Map: CBS/PDOK cartomap 2025.</p>
+            <div class="notes" data-for="fig-v1-density">
+              <div class="tabs" role="tablist" aria-label="Figure 1.1 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Inhabitants on 1 January 2025 divided by land area, water left out, for each of the 342 municipalities.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Five classes, each holding a fifth of the municipalities, on the map ramp; lighter is denser. The province outlines help find the way.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Density is an average over a municipality’s land, farms and nature included: a city with a large rural fringe looks emptier than its streets are.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v1-eu" data-gaze="fig-v1-eu">
+            <figcaption>
+              <span class="viz-no">Figure 1.2, dots</span>
+              <p class="fig-title">Second only to Malta</p>
+              <p class="fig-sub">People per km², EU countries, 2024, log scale</p>
+            </figcaption>
+            <div class="chart" id="chart-v1-eu"></div>
+            <p class="fig-source">Source: Eurostat tps00003 (population density).</p>
+            <div class="notes" data-for="fig-v1-eu">
+              <div class="tabs" role="tablist" aria-label="Figure 1.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Eurostat’s population density: inhabitants per km² of land, for the 27 EU members and the EU as a whole.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One dot per country on a log scale, so each gridline step multiplies density; the Netherlands in purple; the line is the EU average.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Malta is a single small island state; among countries of any size the Netherlands is the densest in the EU.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
       <!-- 2. construction -->
       <section class="sp" id="v2" data-chapter="Background and prerequisites" data-title="Construction of the Netherlands" aria-labelledby="v2-h">
         <div class="page page--text text">

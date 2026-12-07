@@ -97,3 +97,16 @@ export interface V11 {
   cities: { code: string; name: string; people: number }[]
   sources: Record<string, unknown>
 }
+
+/** Visual 1, introduction (scripts/data/spreads/v1.mjs). */
+export interface V1 {
+  totals: { people: number; households: number; homes: number; year: number }
+  density: Record<string, number>
+  eu: { geo: string; name: string; density: number }[]
+  nlDensity: number
+  euAverage: number
+  nlRank: number
+  densityYear: number
+  belowSea: ManualFigure | null
+  sources: Record<string, unknown>
+}

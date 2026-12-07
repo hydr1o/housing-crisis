@@ -91,3 +91,13 @@
   .sp--wide > .page--visual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-2xl); align-content: center; }
   .sp--wide > .page--visual > .runhead, .sp--wide .viz--span { grid-column: 1 / -1; }
 }
+
+/* the introduction's large figures and the ship behind the density map */
+.bigfigs { display: flex; flex-wrap: wrap; gap: var(--space-lg) var(--space-xl); margin: var(--space-lg) 0; }
+.bigfigs div { display: flex; flex-direction: column-reverse; }
+.bigfigs dt { font: 400 13px/1.2 var(--label); color: var(--ink-3); }
+.bigfigs dd { margin: 0; font: 400 var(--text-2xl)/1.1 var(--serif); font-variant-numeric: tabular-nums; color: var(--ink); }
+#fig-v1-density { position: relative; }
+.art { position: absolute; inset: auto 0 0 auto; width: 70%; color: var(--ink-3); opacity: 0.16; pointer-events: none; z-index: 0; }
+.art svg { width: 100%; height: auto; display: block; }
+#fig-v1-density .chart { position: relative; z-index: 1; }
