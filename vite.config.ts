@@ -30,6 +30,7 @@ export default defineConfig({
         magazine: resolve(__dirname, 'magazine.html'),
         datasets: resolve(__dirname, 'datasets.html'),
         moves: resolve(__dirname, 'moves.html'),
+        blueprint: resolve(__dirname, 'blueprint.html'),
       },
     },
   },

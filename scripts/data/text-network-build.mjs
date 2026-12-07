@@ -70,8 +70,9 @@ const SELECTION_RULE_TEXT =
   SELECTION_RULES.map(([k]) => k).join(', ') +
   ' (regular expressions and a short context-exclusion list in text-network-build.mjs).';
 
-// Hand-audited selection precision. The 50 motions were read by a team member and judged
-// "is this about housing (dwellings, rent, ownership, mortgages, homelessness, construction of homes)?".
+// Audited selection precision. The 50 motions were read and judged by an AI assistant (Claude) during
+// development, not yet by a person: "is this about housing (dwellings, rent, ownership, mortgages,
+// homelessness, construction of homes)?". A team member should repeat the check and update these counts.
 // Reproduce the sample with: node scripts/data/text-network-build.mjs --audit=77
 const PRECISION_AUDIT = {
   finalRule: {
@@ -94,7 +95,7 @@ const PRECISION_AUDIT = {
   recall: 'Not measured: motions about housing that use none of the keywords are not in the snapshot.',
 };
 
-// Hand-checked variant merges applied after plural folding (term -> canonical term).
+// Variant merges (checked against the corpus) applied after plural folding (term -> canonical term).
 const ALIASES = {
   corporatie: 'woningcorporatie',
   corporaties: 'woningcorporatie',
@@ -404,7 +405,7 @@ if (process.argv.includes('--folds'))
   console.error(Object.entries(foldTable).filter(([c]) => vocabSet.has(c)).map(([c, v]) => `${c} <- ${v.join(',')}`).join('\n'));
 if (process.argv.includes('--top')) console.error('mean terms per motion', (docs.reduce((a, d) => a + d.size, 0) / N).toFixed(2));
 console.error(`corpus ${N}; vocab ${vocab.length}; candidate edges ${candidates.length}; kept ${edges.length}; nodes ${nodeIds.length}; communities ${order.length}; modularity ${main.modularity.toFixed(3)}`);
-// 6. glossary (hand-written) ------------------------------------------------------------------
+// 6. glossary (AI-drafted, to be checked) ------------------------------------------------------------------
 const glossary = JSON.parse(await readFile(GLOSSARY, 'utf8'));
 const missingGloss = nodeIds.filter((n) => !glossary.terms[n]);
 const missingLabels = order.filter((c) => !glossary.communityLabels[c.ns[0]]);

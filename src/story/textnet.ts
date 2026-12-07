@@ -201,8 +201,8 @@ export function textNetText(textEl: HTMLElement, notes: Record<'data' | 'method'
     ${meta.dateRange[1]} whose one-sentence summary names a housing word (<i>woning</i>, <i>huur</i>, <i>bouw</i>,
     <i>daklo</i> and similar), with ${meta.duplicatesRemoved} repeated amended motions removed:
     ${fmtInt(meta.corpusSize)} motions, split ${meta.periods.map((p) => `${p.motions} (${span(p.label)})`).join(', ')}.
-    In a hand-checked random sample, ${a.relevant} of ${a.sampleSize} selected motions were about housing (precision
-    ${a.precision.toFixed(2)}); recall was not measured. Snapshot retrieved ${meta.snapshotRetrievedAtUtc.slice(0, 10)}.`
+    In a random sample, ${a.relevant} of ${a.sampleSize} selected motions were about housing (precision
+    ${a.precision.toFixed(2)}; judged by an AI assistant, to be confirmed by hand); recall was not measured. Snapshot retrieved ${meta.snapshotRetrievedAtUtc.slice(0, 10)}.`
 
   const t = meta.thresholds
   const s = meta.stability

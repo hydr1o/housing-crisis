@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-written English glosses for every term kept in the network, plus a label per community keyed by its most frequent term. Glosses are one-sentence-summary translations written by the project team, not dictionary lookups; they give the sense in which the term is used in housing motions.",
+  "_note": "English glosses for every term kept in the network, plus a label per community keyed by its most frequent term. Drafted with an AI assistant (Claude) during development; the group should check every gloss before submission. Glosses are translations in the sense used in motion summaries, not dictionary lookups; they give the sense in which the term is used in housing motions.",
   "terms": {
     "aandeel": "share (of the stock)",
     "aanpak": "approach, plan of action",

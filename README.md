@@ -1,4 +1,108 @@
-# Margins — interactive magazine prototype
+# The Country That Ran Out of Room
+
+The Dutch housing crisis in seven visualisations, built for Visualising Data (CFBDS04A05, BSc Data
+Science and Society, University of Groningen). Every chart and every number in the text is built from
+open data: CBS StatLine, Eurostat and the Tweede Kamer. Each figure carries notes on its data, method and
+how to read it; with eye tracking on, the notes open while you look at the figure and close when you look
+away.
+
+```bash
+npm install
+npm run dev            # story at http://localhost:5173, blueprint at /blueprint.html
+```
+
+| Page | What it is |
+| --- | --- |
+| `index.html` | The story: seven figures (timelines, map, network, text network, tree, hybrid) |
+| `blueprint.html` | The course blueprint as an A4 document; print it with Ctrl+P, "Save as PDF" |
+| `datasets.html` | Dataset explorer: every table considered, with live API previews |
+| `moves.html` | The full moves network (52,135 routes) |
+| `magazine.html` | The earlier 3D magazine prototype (illustrative data) |
+
+## Data pipeline
+
+```bash
+npm run data:fetch     # download every source once into data/raw (about 5 minutes)
+npm run data:build     # rebuild public/data and public/moves from data/raw only (no network)
+npm run data:audit     # print the 50 motions used for the text-network precision check
+```
+
+- `data/raw` holds the untouched snapshots. `MANIFEST.json` (and `MANIFEST.tk.json` for the motions)
+  records each file's source URL, retrieval time, row count and SHA-256; the build refuses a file whose
+  checksum does not match.
+- The build is deterministic: running it twice gives byte-identical files.
+- `scripts/data/lib.mjs` holds the CBS OData helpers. CBS keys are padded with spaces, so filters use
+  `startswith`.
+- `scripts/data/build.mjs` writes the files for figures 1, 2, 3, 6 and 7; `moves-build.mjs` the moves
+  network (Louvain regions plus a stability check over 20 seeds and a resolution sweep);
+  `text-network-build.mjs` the motions network (method in `docs/methods/text-network.md`).
+
+| Figure | Structure | Sources |
+| --- | --- | --- |
+| 1 Prices left pay behind | timeline | CBS 85773ENG, 85663NED, 83131ENG, 83932NED |
+| 2 A century of new homes | timeline | CBS 82235NED |
+| 3 A crisis with a postcode | map | CBS 83625NED, 86380NED; boundaries via cartomap |
+| 4 Where people move | network | CBS 81734NED, 86165NED, 83625NED |
+| 5 How parliament talks about housing | text | Tweede Kamer OData v4 (motions) |
+| 6 Who owns the homes | tree | CBS 82900NED |
+| 7 Seen from Europe | hybrid | Eurostat prc_hpi_a, ilc_lvho07c |
+
+## Code
+
+| Path | Role |
+| --- | --- |
+| `src/story/main.ts` | Loads the data, fills every `data-fact="file:path"` in the text, draws the figures |
+| `src/story/charts.ts` | D3 figures 1, 2, 3, 6 and 7, with tooltips |
+| `src/story/network.ts`, `textnet.ts` | Figures 4 (canvas) and 5 (SVG) |
+| `src/story/tabs.ts` | Figure notes: gaze targets, dwell feedback, click to pin, WAI-ARIA tabs |
+| `src/story/base.css`, `story.css` | Editorial type and chart marks; palettes checked for colour-vision deficiency |
+| `src/gaze/gaze.ts` | Camera, calibration, accuracy check, gaze dot and the hysteresis that picks a target |
+| `src/gaze/oneEuro.ts` | One Euro filter (Casiez et al., 2012), tuned from the reader's own calibration noise |
+| `src/blueprint/` | The blueprint page, drawn with the story's chart code |
+
+## Eye tracking
+
+Gaze comes from [WebEyeTrack](https://github.com/RedForestAI/WebEyeTrack) (MIT), vendored as source in
+`vendor/webeyetrack`; the BlazeGaze weights are in `public/web/`. Its `dist/` is not in the repository
+yet, so build it once:
+
+```bash
+git clone https://github.com/RedForestAI/WebEyeTrack.git
+cd WebEyeTrack
+git checkout $(git rev-list -1 --before=2026-09-01 origin/main)
+git apply ../housing-crisis-vis/vendor/webeyetrack/magazine-visuals.patch
+cd js && npm install --ignore-scripts && npx webpack
+cp -r dist ../../housing-crisis-vis/vendor/webeyetrack/dist
+```
+
+Then commit `vendor/webeyetrack/dist` (`.gitignore` only ignores the top-level `/dist`). Without it the
+site runs normally: Vite resolves `webeyetrack` to a stub, and the eye-tracking control explains that
+the library is missing. Mouse, touch and keyboard always work.
+
+How the notes respond:
+
+1. Calibration: five dots, one click each after a short look, then a held-out point measures accuracy
+   and noise. The One Euro filter's settings are derived from that noise.
+2. A figure or tab becomes the target once it holds 60% of the gaze samples in a 600 ms window
+   (`enterMs`), within 60 px (`enterPx`); tabs are checked first.
+3. The notes close after the eyes have mostly been elsewhere for 1.1 s (`leaveMs`), so a glance at the
+   text does not close them. A thin bar shows a target gathering looks.
+4. A click pins the notes open; clicking the open tab again unpins them. Arrow keys, Home and End move
+   between tabs; Escape unpins.
+
+MediaPipe's face model and WASM download from Google and jsDelivr at first use; the video never leaves
+the browser. In development, `window.__gaze(x, y)` feeds a gaze point and `window.__tabs` exposes the
+notes' gaze host, for testing without a camera.
+
+## Use of AI
+
+Much of the pipeline, the charts, the text network and the blueprint draft were written with Claude Code
+(Claude Opus 5.5). The English glosses, theme labels and the 50-motion precision judgement were made by
+the AI and still need checking by a group member. See Appendix A of the blueprint.
+
+---
+
+# The 3D magazine prototype (`magazine.html`)
 
 A 3D magazine (via [leafthrough](https://github.com/dmtrbrl/leafthrough)) whose pages are **live
 canvases** instead of flat images, so elements on the paper can react to hover and click while
@@ -6,7 +110,7 @@ keeping the paper's lighting, bend and shadows.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:5173/magazine.html
 ```
 
 ## How it works
@@ -53,43 +157,3 @@ alpha, so keep backgrounds transparent.
 - Text is canvas text: wrapping is a simple greedy wrap, no hyphenation or rich inline styles.
 - Screen readers get each page's `alt`/`text`; interactive elements are mouse/touch only so far.
 - `prefers-reduced-motion` isn't honoured by the page animations yet.
-
----
-
-# Housing mock — `housing.html`
-
-An editorial feature on the Dutch housing crisis with **invented data**: text runs beside
-five charts, and highlighted phrases in the text light up the marks they refer to (hover or
-keyboard focus). Open http://localhost:5173/housing.html with `npm run dev`.
-
-| File | Role |
-| --- | --- |
-| `housing.html` | The article: copy, figures, highlighted phrases (`<span class="ref" data-ref="key">`) |
-| `src/housing/data.ts` | All mock data, in one place to swap for real sources |
-| `src/housing/charts.ts` | D3 charts; marks carry `data-key="…"` that phrases point at |
-| `src/housing/main.ts` | Draw-on-resize and the phrase → chart highlighting |
-| `src/housing/style.css` | Editorial type, layout, light/dark tokens (palette validated for CVD) |
-| `src/housing/countries.json` | NL/BE/DE outlines from holdenhub geocodes (Eurostat 1:20M), reprojected EPSG:3035 → lon/lat |
-
-To link a new phrase: give chart marks a key (`data-key="rotterdam"`) and wrap the phrase in
-`<span class="ref" data-ref="rotterdam">`. Marks with class `focus-only` appear only when lit.
-
----
-
-# Eye tracking
-
-The main page reads gaze with [WebEyeTrack](https://github.com/RedForestAI/WebEyeTrack) (MIT),
-built from its `main` branch (2026-08-31) and vendored in `vendor/webeyetrack`; the BlazeGaze
-weights are in `public/web/`. To update: rebuild `js/` in that repo (`npm install --ignore-scripts
-&& npx webpack`), copy `dist/` over `vendor/webeyetrack/dist`, and `examples/minimal-example/public/web`
-over `public/web`.
-
-- `src/gaze.ts`: calibration (5 dots, one click each after a short look, then a held-out
-  accuracy check), the gaze point, and the hysteresis that turns noisy samples into stable
-  targets (`ENTER_PX`, `ENTER_MS`, `LEAVE_MS`).
-- Targets come from the page: phrases (`RefSpan.gaze`) and every chart's `paint.gaze`, which maps
-  a point to the keys of the mark under it.
-- The library learns from every click on the page (it keeps the last five), so clicking while
-  looking at something keeps calibration fresh.
-- MediaPipe's face model and WASM download from Google / jsDelivr at first use; the video never
-  leaves the browser.
