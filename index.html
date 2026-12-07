@@ -57,17 +57,24 @@
             <span data-fact="building:facts.last.shortOfTarget" data-fmt="int"></span> short of the target.
           </p>
           <p>
-            Yet the Netherlands built more than 100,000 homes a year in
-            <span data-fact="building:facts.over100.years"></span> of the 27 years from
-            <span data-fact="building:facts.over100.first"></span> to
-            <span data-fact="building:facts.over100.last"></span>, and
-            <b data-fact="building:facts.peak.homes" data-fmt="int"></b> in
-            <span data-fact="building:facts.peak.year"></span> alone, for a population about three-quarters of today’s. Since 2015 the
-            average has been <span data-fact="building:facts.mean2015" data-fmt="int"></span>.
+            After the war, rebuilding came first, and output climbed year after year through the 1950s. By the 1960s it
+            passed 100,000: in <span data-fact="building:facts.over100.years"></span> of the 27 years from
+            <span data-fact="building:facts.over100.first"></span> to <span data-fact="building:facts.over100.last"></span>
+            the country built more than that, and <b data-fact="building:facts.peak.homes" data-fmt="int"></b> in
+            <span data-fact="building:facts.peak.year"></span> alone, for a population about three-quarters of today’s.
           </p>
           <p>
-            The shortage is not a single bad decade. It is the slow arithmetic of a country that kept adding
-            households while it built at half the pace of its post-war peak.
+            Then the pace fell and stayed down. Since 2015 the average has been
+            <span data-fact="building:facts.mean2015" data-fmt="int"></span> a year. Building got dearer, but selling got
+            dearer faster: since <span data-fact="v2:costVsPrice.from"></span> building costs rose
+            <b data-fact="v2:costVsPrice.costX" data-fmt="1"></b> times and house prices
+            <b data-fact="v2:costVsPrice.priceX" data-fmt="1"></b> times.
+          </p>
+          <p>
+            Today the pipeline is stuck between permit and key. From <span data-fact="v2:gap.from"></span> to
+            <span data-fact="v2:gap.to"></span>, <span data-fact="v2:gap.permitted" data-fmt="int"></span> homes were
+            permitted and <span data-fact="v2:gap.completed" data-fmt="int"></span> completed:
+            <b data-fact="v2:gap.difference" data-fmt="int"></b> permitted but not finished.
           </p>
         </div>
         <div class="page page--visual">
@@ -106,6 +113,82 @@
                 additions minus other withdrawals, reached 79,910 in 2025: closer, still short. Comparing with the 1970s ignores what changed since: land prices,
                 nitrogen rules, construction costs and the size of homes. The bars show capacity, not need.
               </div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v2-pipeline" data-gaze="fig-v2-pipeline">
+            <figcaption>
+              <span class="viz-no">Figure 2.2, lines</span>
+              <p class="fig-title">More permits than finished homes</p>
+              <p class="fig-sub">New-build homes permitted, started and completed per year, 2015 to 2025</p>
+            </figcaption>
+            <div class="legend" aria-hidden="true"><span><i class="key-line bg-income"></i>Permits</span><span><i class="key-line bg-muted"></i>Starts</span><span><i class="key-line bg-price"></i>Completed</span></div>
+            <div class="chart" id="chart-v2-pipeline"></div>
+            <p class="fig-source">Source: CBS StatLine 86098ENG (building permits, starts and completions of new homes).</p>
+            <div class="notes" data-for="fig-v2-pipeline">
+              <div class="tabs" role="tablist" aria-label="Figure 2.2 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS counts permits for new homes when they are granted, starts when building begins and completions when a home is added to the register. Yearly totals for the Netherlands.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Three lines on one scale, one per stage. The gap is the sum of permits minus the sum of completions over the whole period, not one year’s difference.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A permit is not a promise to build: some lapse, some are renewed, and a home permitted in one year is finished two or three years later. The gap is a measure of the pipeline’s backlog, not a count of cancelled homes.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sp sp--wide" id="v2b" data-part-of="v2" data-chapter="Background and prerequisites" aria-label="Construction costs and the size of new homes">
+        <div class="page page--visual">
+          <p class="runhead">Background and prerequisites, 2 continued</p>
+          <figure class="viz viz--span" id="fig-v2-costs" data-gaze="fig-v2-costs">
+            <figcaption>
+              <span class="viz-no">Figure 2.3, heatmap</span>
+              <p class="fig-title">Materials first, then wages</p>
+              <p class="fig-sub">Change in the cost of building a new home on a year earlier, per month, January 2019 to October 2026</p>
+            </figcaption>
+            <div class="chart" id="chart-v2-costs"></div>
+            <p class="fig-source">Source: CBS StatLine 85728ENG (input price indices, new-build homes; 2021 = 100).</p>
+            <div class="notes" data-for="fig-v2-costs">
+              <div class="tabs" role="tablist" aria-label="Figure 2.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS’s input price index for new-build homes splits the cost of building into materials and wages. Each cell is one month’s index against the same month a year earlier.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two strips on one time axis. Purple means costs rose faster than a year earlier, green that they fell, grey no change; the scale is the same for both strips.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Material prices spiked when energy and supply chains broke in 2021 and 2022; wages followed later, through collective agreements. The index measures input prices, not contractors’ margins or land.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v2-lag" data-gaze="fig-v2-lag">
+            <figcaption>
+              <span class="viz-no">Figure 2.4, lag correlation</span>
+              <p class="fig-title">Do rising costs hold back building?</p>
+              <p class="fig-sub" id="sub-v2-lag">Correlation between cost changes and later starts</p>
+            </figcaption>
+            <div class="chart" id="chart-v2-lag"></div>
+            <p class="fig-source">Source: CBS StatLine 85728ENG and 86098ENG; own calculation.</p>
+            <div class="notes" data-for="fig-v2-lag">
+              <div class="tabs" role="tablist" aria-label="Figure 2.4 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Materials: year-on-year change of the monthly input price index (85728ENG). Starts: year-on-year change of monthly starts of new homes (86098ENG), from January 2019.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Pearson r between the materials change in one month and the starts change a given number of months later, for 0 to 24 months. The shaded band is ±2/√n, roughly what chance alone would produce. Year-on-year changes are autocorrelated: neighbouring months share eleven of their twelve months, so the real number of independent observations is far below n and the band overstates significance.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A correlation at one lag is a pattern, not a cause. Interest rates rose over the same months as material prices fell back, and both move starts.</div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v2-sizes" data-gaze="fig-v2-sizes">
+            <figcaption>
+              <span class="viz-no">Figure 2.5, lines</span>
+              <p class="fig-title">New homes are getting smaller</p>
+              <p class="fig-sub">Share of new-build homes by floor area, 2018 to 2024</p>
+            </figcaption>
+            <div class="legend" aria-hidden="true"><span><i class="key-line bg-price"></i>under 75 m²</span><span><i class="key-line bg-muted"></i>other sizes</span></div>
+            <div class="chart" id="chart-v2-sizes"></div>
+            <p class="fig-source">Source: CBS StatLine 86084NED (new-build homes by floor area).</p>
+            <div class="notes" data-for="fig-v2-sizes">
+              <div class="tabs" role="tablist" aria-label="Figure 2.5 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS classes new homes by usable floor area as registered in the BAG. Shares are of all new-build homes in a year; the class of unknown size is left out (below 0.5% in every year).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One line per floor-area class; the two smallest classes in purple, the rest grey. The label marks the first year 50 to 75 m² was larger than 100 to 150 m².</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Smaller homes follow smaller households and rising land prices, and many are flats for one or two people. A smaller home is not a worse one, but it is a different market from the family homes most first-time buyers look for.</div>
             </div>
           </figure>
         </div>

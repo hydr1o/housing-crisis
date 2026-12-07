@@ -1,7 +1,8 @@
 // Builds the spreads edition's own files (public/data/vN.json) from data/raw and data/manual.
 // Each visual has its own module in scripts/data/spreads/; this runs every one that exists.
 import { writeOut } from './lib.mjs'
+import { buildV2 } from './spreads/v2.mjs'
 
-const VISUALS = {}
+const VISUALS = { v2: buildV2 }
 
 for (const [name, build] of Object.entries(VISUALS)) writeOut(name, build())

@@ -85,3 +85,9 @@
   .page + .page { border: 0; }
   .reading-mode, .gaze-control { display: none !important; }
 }
+
+/* a wide spread: one page across the screen, its figures two by two */
+@media (min-width: 900px) {
+  .sp--wide > .page--visual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-2xl); align-content: center; }
+  .sp--wide > .page--visual > .runhead, .sp--wide .viz--span { grid-column: 1 / -1; }
+}

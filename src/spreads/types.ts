@@ -8,3 +8,16 @@ export interface ManualFigure {
   source: string
   label: string | null
 }
+
+type Lag = { lag: number; r: number; n: number }
+
+/** Visual 2, construction (scripts/data/spreads/v2.mjs). */
+export interface V2 {
+  costs: { month: string; materials: number; wages: number; materialsYoY: number | null; wagesYoY: number | null }[]
+  pipeline: { year: number; permits: number; starts: number; completions: number }[]
+  gap: { from: number; to: number; permitted: number; completed: number; difference: number }
+  sizes: { year: number; classes: { label: string; share: number }[] }[]
+  lag: { results: Lag[]; best: Lag; band: number; clear: boolean; months: { first: string; last: string } }
+  costVsPrice: { from: number; to: number; costX: number; priceX: number }
+  sources: Record<string, unknown>
+}
