@@ -260,7 +260,56 @@
       <section class="sp" id="v5" data-chapter="The crisis" data-title="The shortage: demand" aria-labelledby="v5-h">
         <div class="page page--text text">
           <p class="runhead">The crisis, 5</p>
-          <h2 id="v5-h">Seen from Europe</h2>
+          <h2 id="v5-h">What a shortage means</h2>
+          <p class="hero"><b data-fact="v5:shortage" data-fmt="int"></b> homes short,
+            <b data-fact="v5:shortagePct" data-fmt="1"></b>% of the stock
+            <span class="hero-sub">A healthy market runs about <span data-fact="v5:healthyPct"></span>% short.</span></p>
+          <p>
+            A housing shortage is the gap between the households that need a home of their own and the homes there are,
+            plus a small reserve so people can move. Primos counts <span data-fact="v5:searching" data-fmt="int"></span>
+            households looking for a home against <span data-fact="v5:free" data-fmt="int"></span> homes standing free.
+          </p>
+          <p>
+            The number of households grows faster than the population because households keep getting smaller: people
+            live longer, alone more often, and leave a partner or their parents. Every split needs one more front door.
+          </p>
+          <dl class="risk">
+            <div><dt>homeless people, <span data-fact="v5:homeless.year"></span></dt><dd><span data-fact="v5:homeless.last" data-fmt="int"></span>, up <span data-fact="v5:homeless.since2022Pct" data-fmt="0"></span>% since 2022</dd></div>
+            <div><dt>student homes short, 2025/26</dt><dd><span data-fact="v5:students" data-fmt="int"></span></dd></div>
+            <div><dt>income spent on housing by the poorest fifth of private renters, <span data-fact="v5:burdenYear"></span></dt><dd><span data-fact="v5:poorestPrivateBurden" data-fmt="0"></span>%</dd></div>
+          </dl>
+          <aside class="myth">
+            <p class="myth-q">But homes stand empty?</p>
+            <p>In <span data-fact="v5:vacancyYear"></span>, <span data-fact="v5:vacancyPct" data-fmt="1"></span>% of homes were
+            empty, most of them only for a while, between one occupant and the next. Primos counts <span data-fact="v5:free" data-fmt="int"></span>
+            empty for a year or more: about a tenth of the shortage.</p>
+          </aside>
+        </div>
+        <div class="page page--visual">
+          <figure class="viz" id="fig-v5-people" data-gaze="fig-v5-people">
+            <figcaption>
+              <span class="viz-no">Figure 5.1, pictogram</span>
+              <p class="fig-title">More than a quarter cannot leave home</p>
+              <p class="fig-sub">Of every 100 young adults living with their parents, the number who want to move and cannot find a home, 2024</p>
+            </figcaption>
+            <div class="chart" id="chart-v5-people"></div>
+            <p class="fig-source">Source: CBS, WoON 2024 (Woononderzoek Nederland), news release of 17 April 2025.</p>
+            <div class="notes" data-for="fig-v5-people">
+              <div class="tabs" role="tablist" aria-label="Figure 5.1 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS’s housing survey asks young adults who live with their parents whether they want to move within two years and whether they can find a home. The figure counts those who say they cannot find a home, not those who have stopped looking.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One hundred figures; the filled ones are the share rounded to a whole number.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The share rose from 7.7% in 2018 to 13.1% in 2021 and 26.5% in 2024. Among all adults, 9.5% want to move and cannot find a home.</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sp" id="v5b" data-part-of="v5" data-chapter="The crisis" aria-labelledby="v5b-h">
+        <div class="page page--text text">
+          <p class="runhead">The crisis, 5 continued</p>
+          <h2 id="v5b-h">Seen from Europe</h2>
           <p>
             Between 2015 and <span data-fact="europe:hpiYear"></span>, Dutch house prices rose by
             <b data-fact="europe:facts.nl.hpiGrowth" data-fmt="0"></b>%, the
@@ -278,7 +327,7 @@
         <div class="page page--visual">
           <figure class="viz" id="fig-v5-europe" data-gaze="fig-v5-europe">
             <figcaption>
-              <span class="viz-no">Figure 5.1, hybrid</span>
+              <span class="viz-no">Figure 5.2, hybrid</span>
               <p class="fig-title">Price growth and the burden on market-rent tenants, EU countries (proxy)</p>
               <p class="fig-sub">A proxy: no EU measure of housing shortage exists. Each dot a country in <span data-fact="europe:hpiYear"></span>; the purple line is the Netherlands year by year since 2015.</p>
             </figcaption>
@@ -290,7 +339,7 @@
             <div class="chart" id="chart-v5-europe"></div>
             <p class="fig-source">Source: Eurostat prc_hpi_a (house price index, 2015 = 100), ilc_lvho07c (housing cost overburden rate by tenure).</p>
             <div class="notes" data-for="fig-v5-europe">
-              <div class="tabs" role="tablist" aria-label="Figure 5.1 notes">
+              <div class="tabs" role="tablist" aria-label="Figure 5.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
               <div class="tabpanel" role="tabpanel" data-tab="data">
@@ -310,6 +359,23 @@
                 that step with caution. A price index measures change, not level, so a country starting cheap can grow
                 fast. Market-rent tenants are a different share of households in each country.
               </div>
+            </div>
+          </figure>
+          <figure class="viz" id="fig-v5-proxies" data-gaze="fig-v5-proxies">
+            <figcaption>
+              <span class="viz-no">Figure 5.3, lines</span>
+              <p class="fig-title">Proxies: no EU measure of housing shortage exists</p>
+              <p class="fig-sub">Share of people in overcrowded homes, and spending more than 40% of disposable income on housing, Netherlands and EU</p>
+            </figcaption>
+            <div class="chart" id="chart-v5-proxies"></div>
+            <p class="fig-source">Source: Eurostat ilc_lvho05a (overcrowding rate) and ilc_lvho07a (housing cost overburden rate), total population.</p>
+            <div class="notes" data-for="fig-v5-proxies">
+              <div class="tabs" role="tablist" aria-label="Figure 5.3 notes">
+                <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
+              </div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Eurostat’s survey on income and living conditions (EU-SILC). Overcrowded: fewer rooms than the household needs by Eurostat’s rule. Overburdened: housing costs, net of allowances, above 40% of disposable income.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two panels, each on its own scale, the Netherlands in purple against the EU average in grey.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Neither is a shortage. A country can be short of homes while few are overcrowded, because the young stay with their parents or share, and few are overburdened, because rents are regulated. The Dutch shortage shows up elsewhere: in waiting lists and in who cannot leave home.</div>
             </div>
           </figure>
         </div>

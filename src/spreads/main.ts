@@ -1,16 +1,16 @@
-import { drawEurope } from '../story/charts'
 import { fillFacts } from '../story/facts'
 import { setupTabs } from '../story/tabs'
 import { textNetText, type TextNet } from '../story/textnet'
 import { setupNav } from './nav'
 import { drawV1 } from './v1'
 import { drawV2 } from './v2'
+import { drawV5 } from './v5'
 import { drawV6 } from './v6'
 import { drawV7 } from './v7'
 import { drawV8, drawV8Text } from './v8'
 import { drawV9 } from './v9'
 import { drawV11 } from './v11'
-import type { Affordability, Building, Europe, Geo, MapData, Moves, Tenure, V1, V2, V6, V7, V8, V9, V11 } from './types'
+import type { Affordability, Building, Europe, Geo, MapData, Moves, Tenure, V1, V2, V5, V6, V7, V8, V9, V11 } from './types'
 
 const BASE = import.meta.env.BASE_URL
 // a visual's own file joins this list in the task that builds it, so a missing file is a real error
@@ -25,6 +25,7 @@ const FILES = {
   'text-network': 'data/text-network.json',
   v1: 'data/v1.json',
   v2: 'data/v2.json',
+  v5: 'data/v5.json',
   v6: 'data/v6.json',
   v7: 'data/v7.json',
   v8: 'data/v8.json',
@@ -44,6 +45,7 @@ export interface Data {
   'text-network': TextNet
   v1: V1
   v2: V2
+  v5: V5
   v6: V6
   v7: V7
   v8: V8
@@ -56,7 +58,7 @@ export const $ = (id: string) => document.getElementById(id) as HTMLElement
 const VISUALS: [string, (d: Partial<Data>) => void][] = [
   ['v1', drawV1],
   ['v2', drawV2],
-  ['v5', (d) => drawEurope($('chart-v5-europe'), d.europe!)],
+  ['v5', drawV5],
   ['v6', drawV6],
   ['v7', drawV7],
   ['v8', drawV8],

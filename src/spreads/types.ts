@@ -110,3 +110,24 @@ export interface V1 {
   belowSea: ManualFigure | null
   sources: Record<string, unknown>
 }
+
+type Proxy = { measure: 'overcrowding' | 'overburden'; series: { geo: 'NL' | 'EU27_2020'; points: { year: number; value: number }[] }[] }
+
+/** Visual 5, the shortage (scripts/data/spreads/v5.mjs). */
+export interface V5 {
+  shortage: ManualFigure
+  shortagePct: ManualFigure
+  healthyPct: ManualFigure
+  searching: ManualFigure
+  free: ManualFigure
+  proxies: Proxy[]
+  homeless: { last: number; year: number; since2022Pct: number }
+  vacancyPct: number
+  vacancyYear: number
+  youngStuck: ManualFigure
+  adultsStuck: ManualFigure
+  students: ManualFigure
+  poorestPrivateBurden: number
+  burdenYear: number
+  sources: Record<string, unknown>
+}
