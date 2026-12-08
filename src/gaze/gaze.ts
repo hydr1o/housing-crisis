@@ -174,7 +174,10 @@ export function setupGaze(host: GazeHost, timing: { enterPx?: number; enterMs?: 
     }
     status.textContent = 'Loading the eye model…'
     try {
-      const { WebcamClient, WebEyeTrackProxy } = await import('webeyetrack')
+      const mod = await import('webeyetrack')
+      // the dev server pre-bundles the UMD build as CommonJS, so the classes can sit on `default`
+      const lib = typeof mod.WebcamClient === 'function' ? mod : (mod as unknown as { default: typeof mod }).default
+      const { WebcamClient, WebEyeTrackProxy } = lib
       video.hidden = false
       webcam = new WebcamClient(video.id)
       proxy = new WebEyeTrackProxy(webcam)
