@@ -1,4 +1,6 @@
 import * as d3 from 'd3'
+// d3 is marked free of side effects, so a production build drops selection.transition unless it is imported here
+import 'd3-transition'
 import { hideTip, showTip } from './charts'
 import { regionColours } from './network'
 
