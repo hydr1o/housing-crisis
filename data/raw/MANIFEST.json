@@ -428,5 +428,29 @@
     "retrieved": "2026-12-11T20:42:53.780Z",
     "bytes": 537717,
     "sha256": "16cf75f8fe752e22965f769ed980ce5fb2832bce8358aadd19d3655e2adcb7d8"
+  },
+  "cbs-80444NED-input-prices-long": {
+    "file": "data/raw/cbs-80444NED-input-prices-long.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/80444ned/TypedDataSet?%24format=json",
+    "retrieved": "2026-12-11T23:18:17.817Z",
+    "rows": 478,
+    "bytes": 108172,
+    "sha256": "c6a5ad225e5994affeec8a35aee640017222b8de2f9039b05215a470362e7fe0"
+  },
+  "cbs-37548-permits-1995": {
+    "file": "data/raw/cbs-37548-permits-1995.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/37548/TypedDataSet?%24format=json&%24filter=startswith%28RegioS%2C%27NL01%27%29+and+substringof%28%27MM%27%2CPerioden%29&%24select=Perioden%2CTotaal_1",
+    "retrieved": "2026-12-11T23:18:18.197Z",
+    "rows": 216,
+    "bytes": 8656,
+    "sha256": "d43dd6203ace0481509a353ef6a7f3be42f9d0803772af2a67060d1090c9d819"
+  },
+  "cbs-83668NED-permits-2012": {
+    "file": "data/raw/cbs-83668NED-permits-2012.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83668NED/TypedDataSet?%24format=json&%24filter=substringof%28%27MM%27%2CPerioden%29&%24select=Perioden%2CWoningen_1",
+    "retrieved": "2026-12-11T23:18:18.550Z",
+    "rows": 160,
+    "bytes": 6721,
+    "sha256": "e7ae3fad554b6f56643dd2a0a3ddf9fd5130b5e541d5c3b8604492436834c022"
   }
 }
