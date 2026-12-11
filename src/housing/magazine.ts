@@ -263,13 +263,8 @@ function introSpread() {
   L.add(new BlueEtching({ x: PAGE_W - M - ew, y: 118, w: ew, h: eh }, 'velde-winter'))
   txt(L, PAGE_W - M - ew, 118 + eh + 10, ew, 'Esaias van de Velde, winter landscape with skaters and a mill, etching', serif(400, 12.5, true), 16, C.ink3)
 
-  // the land, all of it, in one strip
-  const ly = txt(L, M, 548, W, 'Where the land goes', sans(700, 18), 23, C.ink)
-  txt(L, M, ly + 3, W, 'Use of all Dutch land, 2022. Homes include their gardens and the streets that reach them.', sans(400, 14), 19, C.ink2)
-  L.add(new LandStrip({ x: M, y: ly + 36, w: W, h: 80 }))
-
-  // text below, figures beside it
-  const top = 790
+  // text under the etching, figures beside it
+  const top = 556
   const colW = 330
   const gap = 32
   const paras = [
@@ -289,19 +284,24 @@ function introSpread() {
   if (rt.overflow) console.warn('introSpread: the text runs past its columns')
 
   const figs: [string, string][] = [
-    ['18.0m', 'people'],
-    ['8.43m', 'households'],
-    ['8.27m', 'homes'],
-    ['26%', 'of the land lies below sea level'],
+    ['18.0 mil', 'people'],
+    ['8.43 mil', 'households'],
+    ['8.27 mil', 'homes'],
+    ['26%', 'of the land lies\nbelow sea level'],
   ]
   const fx = M + 2 * colW + gap + 110
   const fw = (PAGE_W - M - fx - 40) / 2
   figs.forEach(([n, cap], i) => {
     const x = fx + (i % 2) * (fw + 40)
-    const y = top - 4 + Math.floor(i / 2) * 128
-    const yy = txt(L, x, y, fw, n, sans(700, 50), 50, C.ink, { tracking: -1.6 })
-    txt(L, x, yy + 6, fw, cap, serif(400, 14), 19, C.ink2)
+    const y = top - 4 + Math.floor(i / 2) * 148
+    const yy = txt(L, x, y, fw, n, sans(700, 58), 58, C.ink, { tracking: -1.8 })
+    txt(L, x, yy + 6, fw, cap, serif(400, 22), 27, C.ink)
   })
+
+  // the land, all of it, in one strip, above the tulips
+  const ly = txt(L, M, Math.max(top + half, top + 340) + 64, W, 'Where the land goes', sans(700, 18), 23, C.ink)
+  txt(L, M, ly + 3, W, 'Use of all Dutch land, 2022. Homes include their gardens and the streets that reach them.', sans(400, 14), 19, C.ink2)
+  L.add(new LandStrip({ x: M, y: ly + 36, w: W, h: 80 }))
 
   // a tulip opening, along the foot of the page
   L.add(new TulipRow({ x: M + 40, y: PAGE_H - M - 146, w: W - 80, h: 146 }))

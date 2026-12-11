@@ -47,7 +47,7 @@ interface Data {
 }
 
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-const DURATION = REDUCED ? 1 : 1000
+const DURATION = REDUCED ? 1 : 620
 const RED = '#c8432b'
 const PALE = '#CBD5E5'
 const NL_SOFT = '#7f9dd4'
@@ -431,13 +431,60 @@ function label(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, f
   ctx.fillText(s, x, y)
 }
 
-/** Draws the map as it is now, in spread coordinates. */
+/** Draws the map as it is now, in spread coordinates. Moving between its places it goes fast, and
+ * blurs with its speed, as the eye sees a thing in motion: most in mid-flight, sharp as it lands.
+ * The map is drawn in tiles, so each frame is drawn whole offscreen and blurred as one image. */
+let flight: { canvas: HTMLCanvasElement; k: number; texel: number; box: Rect } | null = null
 function drawMap(ctx: CanvasRenderingContext2D) {
+  const k = openness()
+  const t = clamp01((performance.now() - state.start) / DURATION)
+  // the eased move's speed, 1 at its fastest (the cubic's slope peaks at 3, half way)
+  const speed = k > 0 && k < 1 ? (t < 0.5 ? 12 * t * t : 12 * (1 - t) * (1 - t)) / 3 : 0
+  const blur = 16 * speed
+  if (!data || blur < 0.6 || typeof ctx.filter !== 'string') return drawFlat(ctx)
+  const texel = Math.hypot(ctx.getTransform().a, ctx.getTransform().b)
+  // drawn at a third of the page's resolution: the blur hides it, and it's a third of the work
+  const lo = texel / 3
+  // both pages draw the same frame: render it once
+  if (!flight || flight.k !== k || flight.texel !== lo) {
+    const f = boxAt(k)
+    const pad = 4
+    const box = { x: f.x - pad, y: f.y - pad, w: f.w + 2 * pad, h: f.h + 2 * pad }
+    // one canvas, big enough for the opened map, kept for every flight
+    let canvas = flight?.canvas
+    const big = fitOpen()
+    const cw = Math.ceil((big.w + 2 * pad) * lo), ch = Math.ceil((big.h + 2 * pad) * lo)
+    if (!canvas || canvas.width < cw || canvas.height < ch) {
+      canvas = document.createElement('canvas')
+      canvas.width = cw
+      canvas.height = ch
+    }
+    const off = canvas.getContext('2d')!
+    off.setTransform(1, 0, 0, 1, 0, 0)
+    off.clearRect(0, 0, canvas.width, canvas.height)
+    off.setTransform(lo, 0, 0, lo, -box.x * lo, -box.y * lo)
+    drawFlat(off, true)
+    flight = { canvas, k, texel: lo, box }
+  }
+  const { canvas, box } = flight
+  ctx.save()
+  // (a filter's lengths are in the canvas's pixels, not its transformed units)
+  ctx.filter = `blur(${(blur * texel).toFixed(1)}px)`
+  ctx.drawImage(canvas, 0, 0, Math.ceil(box.w * lo), Math.ceil(box.h * lo), box.x, box.y, box.w, box.h)
+  ctx.restore()
+}
+
+/** The image the map moves as: one size whatever the scale it's drawn at, so it is rendered once
+ * (warm() makes it before the first click). */
+const movingMap = () => baseMap(Math.min(fitOpen().w * state.texel, 1800))
+
+function drawFlat(ctx: CanvasRenderingContext2D, offscreen = false) {
   const d = data
   if (!d) return
   const t = ctx.getTransform()
   const texel = Math.hypot(t.a, t.b)
-  state.texel = texel
+  // the page's own scale; the blurred flight frame is drawn smaller and mustn't change it
+  if (!offscreen) state.texel = texel
   const k = openness()
   const f = boxAt(k)
   const [x0, , , y1] = d.bounds
@@ -445,6 +492,7 @@ function drawMap(ctx: CanvasRenderingContext2D) {
 
   // the map leans back as it opens; closed, it tilts a touch toward the pointer
   const [rx, ry] = [state.tilt[1] * 0.11, state.tilt[0] * 0.11]
+  // it leans back as it goes
   const project = projector(f, PITCH * k, rx, ry)
   const toPage = (X: number, Y: number) => project(f.x + (X - x0) * f.s, f.y + (y1 - Y) * f.s)
 
@@ -455,7 +503,7 @@ function drawMap(ctx: CanvasRenderingContext2D) {
   } else if (k === 0 && rx === 0 && ry === 0) ctx.drawImage(baseMap(f.w * texel), f.x, f.y, f.w, f.h)
   else {
     // while it moves: the flat map as an image, each tile drawn through its projected corners
-    const img = baseMap((moving ? Math.min(fitOpen().w, 1800 / texel) : f.w) * texel)
+    const img = moving ? movingMap() : baseMap(f.w * texel)
     const N = k > 0 ? 10 : 12
     const NY = k > 0 ? 30 : 12
     const sw = img.width / N, sh = img.height / NY
@@ -480,7 +528,7 @@ function drawMap(ctx: CanvasRenderingContext2D) {
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     // two passes, a hair apart, as a pen goes round twice
-    for (const [w, a, wob] of [[1.7, 0.9, 0], [0.9, 0.45, 1.6]] as const) {
+    for (const [w, a, wob] of [[3, 0.95, 0], [1.5, 0.55, 2.2]] as const) {
       ctx.beginPath()
       for (let i = 0; i < n; i++) {
         const [x, y] = pts[i]
@@ -494,7 +542,7 @@ function drawMap(ctx: CanvasRenderingContext2D) {
     }
     ctx.globalAlpha = clamp01((state.loop - 0.6) / 0.4)
     const [lx, ly] = toPage(84000, 495000)
-    label(ctx, 'Randstad', lx - 6, ly, serif(400, 17, true), RED, 'right', 4)
+    label(ctx, 'Randstad', lx - 8, ly, serif(400, 34, true), RED, 'right', 6)
     ctx.restore()
   }
 
@@ -566,7 +614,7 @@ function warm() {
   if (warmed || !data) return
   warmed = true
   const go = () => {
-    baseMap(Math.min(fitOpen().w, 1800 / state.texel) * state.texel)
+    movingMap()
     setTimeout(() => openMap(state.texel), 0)
   }
   if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 600 })
@@ -645,6 +693,8 @@ class Bars extends El {
   private xs: number[] = []
   private slotX = 0
   private slotW = 0
+  /** the density at the top of the chart, eased when a municipality outgrows the countries */
+  private scaleMax = 0
   private emph: number[] = []
   private last = 0
 
@@ -717,6 +767,8 @@ class Bars extends El {
     })
     this.slotX = step(this.slotX, slot * pitch)
     this.slotW = step(this.slotW, on ? 1 : 0)
+    const most = Math.max(d.eu[0].density, on && state.muni ? state.muni.density : 0)
+    this.scaleMax = this.scaleMax ? step(this.scaleMax, most) : most
     return moving
   }
 
@@ -726,26 +778,13 @@ class Bars extends El {
     if (!this.xs.length) this.animate()
     const top = 30
     const base = this.h - 92
-    const cap = 640
-    const y = (v: number) => base - (Math.min(v, cap) / cap) * (base - top)
+    // one scale for every bar, no breaks: it grows to take in a municipality denser than Malta,
+    // and every country shrinks with it
+    const y = (v: number) => base - (v / this.scaleMax) * (base - top)
     const pitch = this.pitch()
     const bw = pitch * 0.56
     const active = this.active()
     const nl = d.eu.findIndex((c) => c.geo === 'NL')
-
-    const broken = (x: number, w: number) => {
-      ctx.fillStyle = C.paper
-      ctx.beginPath()
-      const by = top + 22
-      ctx.moveTo(x - 2, by)
-      ctx.lineTo(x + w / 2, by - 5)
-      ctx.lineTo(x + w + 2, by)
-      ctx.lineTo(x + w + 2, by + 6)
-      ctx.lineTo(x + w / 2, by + 1)
-      ctx.lineTo(x - 2, by + 6)
-      ctx.closePath()
-      ctx.fill()
-    }
 
     d.eu.forEach((c, i) => {
       const x = this.xs[i] + (pitch - bw) / 2
@@ -755,7 +794,6 @@ class Bars extends El {
       ctx.fillStyle = isActive ? BLUE : i === nl ? NL_SOFT : PALE
       ctx.fillRect(x, y(c.density), bw, base - y(c.density))
       ctx.globalAlpha = 1
-      if (c.density > cap) broken(x, bw)
       // the name, tilted
       ctx.save()
       ctx.translate(x + bw / 2 + 3, base + 12)
@@ -764,7 +802,6 @@ class Bars extends El {
       label(ctx, c.name, 0, 0, sans(isActive ? 700 : 400, 12.5), isActive ? C.ink : C.ink2, 'right')
       ctx.restore()
     })
-    if (d.eu[0].density > cap) label(ctx, fmt(Math.round(d.eu[0].density)), this.xs[0] + pitch / 2, top - 8, sans(400, 12), C.ink3, 'center')
 
     // the municipality's slot
     const m = state.muni
@@ -773,7 +810,6 @@ class Bars extends El {
       ctx.globalAlpha = this.slotW
       ctx.fillStyle = RED
       ctx.fillRect(x, y(m.density), bw * this.slotW, base - y(m.density))
-      if (m.density > cap) broken(x, bw * this.slotW)
       ctx.save()
       ctx.translate(x + bw / 2 + 3, base + 12)
       ctx.rotate(-Math.PI / 4)
@@ -796,8 +832,9 @@ class Bars extends El {
     ctx.fillStyle = C.ink
     ctx.fillRect(0, base, this.w, 0.8)
 
-    // the tooltip: the active country, or the municipality in its slot
-    if (active !== null) {
+    // the tooltip: a country pointed at, or the municipality in its slot (the Netherlands, shown
+    // when nothing is pointed at, is only highlighted)
+    if (active !== null && this.hover !== null) {
       const c = d.eu[active]
       const r = c.density / d.euAverage
       this.tooltip(ctx, this.xs[active] + (pitch + bw) / 2, y(c.density), [

@@ -52,9 +52,10 @@ PLATE_FIGURES = {
 # `ink` is 'luma' for black on toned paper; 'value' (the brightest channel) for a sheet printed
 # over a coloured grid, which then reads as paper.
 # Line weight per figure, where its source's default doesn't suit: 1 thickens by a pixel each
-# side, 2 by two, values between are blends (0.5: halfway between the drawn line and 1). The tulips are drawn at one height, so the fine early
+# side, 2 by two, values between are blends (0.5: halfway between the drawn line and 1), and below
+# 0 thins toward a pixel's erosion. The tulips are drawn at one height, so the fine early
 # buds and the open flower (shrunk more) need more than the inked middle stages to match.
-BOLD = {'tulip-1': 1, 'tulip-2': 1, 'tulip-3': 0.5, 'tulip-4': 0, 'tulip-5': 0, 'tulip-6': 1}
+BOLD = {'tulip-1': 0.5, 'tulip-2': 0.5, 'tulip-3': 0.2, 'tulip-4': -0.3, 'tulip-5': -0.3, 'tulip-6': 0.5}
 
 SOURCES = [
     ('B-582.jpg', 'luma', {name: (*fig, False) for name, fig in PLATE_FIGURES.items()}, False),
@@ -183,7 +184,11 @@ def main():
                 a = a[:, ::-1]
             mask = Image.fromarray((a * 255).round().astype(np.uint8), 'L')
             weight = BOLD.get(name, 1 if bold else 0)
-            if weight:
+            if weight < 0:
+                # thinner than drawn: part of the way to a pixel's erosion
+                thin = np.asarray(mask.filter(ImageFilter.MinFilter(3)), dtype=np.float32)
+                mask = Image.fromarray((np.asarray(mask, dtype=np.float32) * (1 + weight) - thin * weight).round().astype(np.uint8), 'L')
+            elif weight:
                 steps = [np.asarray(mask, dtype=np.float32), np.asarray(mask.filter(ImageFilter.MaxFilter(3)), dtype=np.float32), np.asarray(mask.filter(ImageFilter.MaxFilter(5)), dtype=np.float32)]
                 lo = min(1, int(weight))
                 k = weight - lo
