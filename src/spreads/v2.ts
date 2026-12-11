@@ -56,7 +56,7 @@ export function drawPipeline(el: HTMLElement, d: V2, marks: { date: string; labe
   const last = s.at(-1)!
   endLabels(g, iw, series.map((sr) => ({ y: y(last[sr.key]), text: sr.label, strong: sr.key === 'completions' })))
   if (!marks.length)
-    g.append('text').attr('class', 'note-text halo').attr('x', 0).attr('y', -14).text(`Permitted but not finished since ${d.gap.from}: ${fmt(d.gap.difference)}`)
+    g.append('text').attr('class', 'note-text halo').attr('x', 0).attr('y', -14).text(`Permits minus completions since ${d.gap.from}: ${fmt(d.gap.difference)}`)
 }
 
 /** Two one-row heatmaps on one monthly axis: year-on-year change in material and wage costs. */
@@ -120,7 +120,7 @@ export function drawLag(el: HTMLElement, d: V2) {
   g.append('text').attr('class', 'tick').attr('x', iw / 2).attr('y', ih + 34).attr('text-anchor', 'middle').text('months after the cost change')
   const bx = x(L.best.lag)! + x.bandwidth() / 2
   g.append('text').attr('class', 'label-strong halo').attr('x', bx).attr('y', y(L.best.r) + (L.best.r < 0 ? 16 : -6)).attr('text-anchor', 'middle').text(`${L.best.lag} months: r = ${minus(L.best.r)}`)
-  g.append('text').attr('class', 'note-text halo').attr('x', iw).attr('y', y(L.band) - 6).attr('text-anchor', 'end').text(`chance band ±${L.band.toFixed(2)}`)
+  g.append('text').attr('class', 'note-text halo').attr('x', iw).attr('y', y(L.band) - 6).attr('text-anchor', 'end').text(`naive band ±${L.band.toFixed(2)}`)
   const sub = document.getElementById('sub-v2-lag')
   if (sub) sub.textContent = lagSentence(d)
 }
@@ -129,9 +129,9 @@ export function lagSentence(d: V2) {
   const b = d.lag.best
   const { first, last } = d.lag.months
   const span = `${monthName(first)} to ${monthName(last)}`
-  if (!d.lag.clear) return `No clear link between material costs and starts at any lag from 0 to 24 months, ${span}.`
-  const dir = b.r < 0 ? 'fall' : 'rise'
-  return `When material costs rise faster, starts ${dir} about ${b.lag} months later (r = ${minus(b.r)}, ${b.n} months, ${span}).`
+  if (!d.lag.clear) return `No lag passed the chart's screening rule from 0 to 24 months, ${span}. Autocorrelation limits inference.`
+  const dir = b.r < 0 ? 'negative' : 'positive'
+  return `The strongest observed correlation is ${dir} at a ${b.lag}-month lag (r = ${minus(b.r)}, ${b.n} months, ${span}); this does not establish causation.`
 }
 
 /** Share of new homes per floor-area class per year: the small classes in colour, the rest grey. */

@@ -187,39 +187,38 @@ export function textNetText(textEl: HTMLElement, notes: Record<'data' | 'method'
   const end = new Date(meta.dateRange[1]).getFullYear()
 
   textEl.innerHTML = `
-    <p>Between ${start} and ${end}, members of the Tweede Kamer filed <b>${fmtInt(meta.corpusSize)}</b> motions about
-    housing. Linking the words that their summaries use together more often than chance gives a network of
-    ${meta.nodeCount} terms in ${meta.communities.length} themes, led by ${lead.map((c) => c.label).join('; ')}.</p>
-    <p>The vocabulary moved with the crisis. Motions touching the construction theme rose from
+    <p>The selected <b>${fmtInt(meta.corpusSize)}</b> Tweede Kamer motions run from ${start} to ${end}.
+    Lines link terms that share summaries more often than chance would suggest. There are ${meta.nodeCount} terms across
+    ${meta.communities.length} themes; the largest are ${lead.map((c) => c.label).join('; ')}.</p>
+    <p>Construction terms became more common in these summaries. The construction theme rose from
     <b>${pct(build.shareByPeriod[0])}</b> of the total in ${span(p0.label)} to <b>${pct(build.shareByPeriod[2])}</b> in ${span(p2.label)}.
-    "Housing construction" went from ${pct(rate('woningbouw', 0))} of motions to ${pct(rate('woningbouw', 2))},
-    "affordable" from ${pct(rate('betaalbaar', 0))} to ${pct(rate('betaalbaar', 2))}, and "homeless" from
+    "Housing construction" appeared in ${pct(rate('woningbouw', 0))} of motions in the first period and ${pct(rate('woningbouw', 2))} in the last;
+    "affordable" rose from ${pct(rate('betaalbaar', 0))} to ${pct(rate('betaalbaar', 2))}, and "homeless" from
     ${pct(rate('dakloos', 0))} to ${pct(rate('dakloos', 2))}.</p>
-    <p>One word nearly vanished: the landlord levy, a tax on housing associations, appeared in
-    ${pct(rate('verhuurderheffing', 0))} of motions in ${span(p0.label)} and ${pct(rate('verhuurderheffing', 2))} in ${span(p2.label)},
-    after it was abolished in 2023. Switch the period above the figure to watch the network change size.</p>`
+    <p>Mentions of the landlord levy, a tax on housing associations, fell from
+    ${pct(rate('verhuurderheffing', 0))} of motions in ${span(p0.label)} to ${pct(rate('verhuurderheffing', 2))} in ${span(p2.label)}.
+    These periods span its abolition in 2023. Choose a period above the chart to compare term shares.</p>`
 
   const a = meta.precisionAudit.finalRule
-  notes.data.innerHTML = `Every motion (<i>motie</i>) in the Tweede Kamer's open data (OData v4) from ${meta.dateRange[0]} to
-    ${meta.dateRange[1]} whose one-sentence summary names a housing word (<i>woning</i>, <i>huur</i>, <i>bouw</i>,
-    <i>daklo</i> and similar), with ${meta.duplicatesRemoved} repeated amended motions removed:
-    ${fmtInt(meta.corpusSize)} motions, split ${meta.periods.map((p) => `${p.motions} (${span(p.label)})`).join(', ')}.
-    In a random sample, ${a.relevant} of ${a.sampleSize} selected motions were about housing (precision
-    ${a.precision.toFixed(2)}; judged by an AI assistant, to be confirmed by hand); recall was not measured. Snapshot retrieved ${meta.snapshotRetrievedAtUtc.slice(0, 10)}.`
+  notes.data.innerHTML = `The selection uses motions (<i>moties</i>) from the Tweede Kamer's open data (OData v4), dated ${meta.dateRange[0]} to
+    ${meta.dateRange[1]}. Their one-sentence summaries name a housing word such as <i>woning</i>, <i>huur</i>, <i>bouw</i> or
+    <i>daklo</i>. Removing ${meta.duplicatesRemoved} repeated amended motions leaves ${fmtInt(meta.corpusSize)} motions:
+    ${meta.periods.map((p) => `${p.motions} (${span(p.label)})`).join(', ')}.
+    An AI assistant judged ${a.relevant} of ${a.sampleSize} sampled selections relevant (precision ${a.precision.toFixed(2)}).
+    Human validation remains outstanding; recall has not been measured. Snapshot retrieved ${meta.snapshotRetrievedAtUtc.slice(0, 10)}.`
 
   const t = meta.thresholds
   const s = meta.stability
-  notes.method.innerHTML = `Dutch stopwords and boilerplate (<i>verzoekt de regering</i>) are removed and word forms
-    folded. Terms in at least ${t.minDocFreq} motions become nodes; two terms are linked when they share at least
-    ${t.minCooccurrence} motions with a normalised pointwise mutual information of ${t.minNpmi} or more, keeping each
-    term's ${t.topKPerNode} strongest links (${meta.nodeCount} terms, ${meta.edgeCount} links). Louvain (resolution
-    ${meta.louvain.resolution}) finds the themes, modularity ${meta.modularity.toFixed(2)}; over ${s.runs} other seeds they
-    agree with a mean adjusted Rand index of ${s.meanAdjustedRandIndex.toFixed(2)} (lowest ${s.minAdjustedRandIndex.toFixed(2)}).
-    Positions are computed once with d3-force. Dot size is the share of motions using the term, on one scale for all periods.`
+  notes.method.innerHTML = `Processing removes Dutch stopwords and parliamentary boilerplate, such as <i>verzoekt de regering</i>, and folds related word forms.
+    Terms in at least ${t.minDocFreq} motions become nodes. A link needs at least ${t.minCooccurrence} shared motions and
+    normalised pointwise mutual information of ${t.minNpmi} or more. Keeping each term's ${t.topKPerNode} strongest links gives
+    ${meta.nodeCount} terms and ${meta.edgeCount} links. Louvain at resolution ${meta.louvain.resolution} finds the themes, with modularity
+    ${meta.modularity.toFixed(2)}. Across ${s.runs} other seeds, adjusted Rand agreement averages ${s.meanAdjustedRandIndex.toFixed(2)}
+    and reaches a minimum of ${s.minAdjustedRandIndex.toFixed(2)}. Positions are computed once with d3-force.
+    Dot size shows the share of motions using a term, with the same scale for every period.`
 
-  notes.reading.innerHTML = `Summaries got longer, about 16 words early on and 22 lately, so part of any rise is style, not
-    attention. Every motion contains a housing keyword, so those words link by construction. A motion is a party's
-    signal, not policy: ${Math.round(meta.adoptedShareOfDecided * 100)}% of decided motions were adopted. The network
-    cannot show stance (a motion to freeze rents and one to raise them use the same words), and the theme names are
-    our reading of the top terms.`
+  notes.reading.innerHTML = `Summaries lengthened from about 16 to 22 words, giving terms more chances to appear.
+    Requiring a housing keyword for selection also affects the links. Motions propose action; adoption does not establish implementation.
+    Of those with a decided outcome, ${Math.round(meta.adoptedShareOfDecided * 100)}% were adopted. Co-occurrence cannot distinguish support from opposition:
+    motions to freeze and raise rents can share the same words. We name the themes by interpreting their leading terms.`
 }
