@@ -1,23 +1,36 @@
 # The Country That Ran Out of Room
 
-The Dutch housing crisis in seven visualisations, built for Visualising Data (CFBDS04A05, BSc Data
-Science and Society, University of Groningen). Every chart and every number in the text is built from
-open data: CBS StatLine, Eurostat and the Tweede Kamer. Each figure carries notes on its data, method and
-how to read it; with eye tracking on, the notes open while you look at the figure and close when you look
-away.
+The Dutch housing crisis in eleven flat spreads and a seven-figure story, built for Visualising Data
+(CFBDS04A05, BSc Data Science and Society, University of Groningen).
+
+By Diogo, Morrison, Bogdan, Máté and Nazar.
+
+[Published website](https://diogommpires-glitch.github.io/housing-crisis-vis/) · [Shared code and data](https://github.com/hydr1o/housing-crisis/tree/spreads-edition)
+
+The site combines CBS StatLine, Eurostat, ECB and Tweede Kamer data with documented manual inputs.
+Pending manual-source checks are marked on the page. Each figure carries data, method and reading
+notes; with eye tracking on, these open while you look at the figure and close when you look away.
 
 ```bash
 npm install
-npm run dev            # story at http://localhost:5173, blueprint at /blueprint.html
+npm run dev            # spreads at http://localhost:5173, blueprint at /blueprint.html
 ```
 
 | Page | What it is |
 | --- | --- |
-| `index.html` | The story: seven figures (timelines, map, network, text network, tree, hybrid) |
+| `index.html` | Eleven flat spreads in four chapters |
+| `story.html` | Seven figures: timelines, map, network, text network, tree and hybrid |
 | `blueprint.html` | The course blueprint as an A4 document; print it with Ctrl+P, "Save as PDF" |
 | `datasets.html` | Dataset explorer: every table considered, with live API previews |
 | `moves.html` | The full moves network (52,135 routes) |
 | `magazine.html` | The earlier 3D magazine prototype (illustrative data) |
+
+## Published version
+
+The shared repository's `spreads-edition` branch contains this edition; its original `main` is retained.
+The website is hosted through GitHub Pages from the private development repository. To prepare its
+repository path, run `npm run build -- --base=/housing-crisis-vis/` and publish `dist/` to that
+repository's `gh-pages` branch. The repository visibility stays private; the built website is public.
 
 ## Data pipeline
 
@@ -96,9 +109,10 @@ notes' gaze host, for testing without a camera.
 
 ## Use of AI
 
-Much of the pipeline, the charts, the text network and the blueprint draft were written with Claude Code
-(Claude Opus 5.5). The English glosses, theme labels and the 50-motion precision judgement were made by
-the AI and still need checking by a group member. See Appendix A of the blueprint.
+AI assisted background research, grammar correction and graph making, including data-processing and
+visualisation code, analysis, graph design, drafting and rewriting. Claude Code, Codex and Humanizer
+were used. AI output is not independent evidence. English glosses, theme labels, manual-source
+checks and the motion precision audit still need group review. See Appendix A of the blueprint.
 
 ---
 

@@ -2,7 +2,7 @@
  * One Euro filter (Casiez, Roussel and Vogel, CHI 2012) for the gaze point, with its settings
  * derived from the measured prediction noise instead of hand-tuned.
  *
- * TypeScript port of `OneEuroSmoother` from Diogo Pires's EyeTrax fork
+ * TypeScript port of `OneEuroSmoother` from Diogo's EyeTrax fork
  * (src/eyetrax/filters/one_euro.py, branch local/fixes, November 2026), where it beat a Kalman
  * filter on frame-to-frame jitter and step response in a synthetic benchmark. The maths is
  * unchanged; only the screen geometry comes from the browser.

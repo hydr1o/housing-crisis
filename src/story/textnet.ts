@@ -187,38 +187,34 @@ export function textNetText(textEl: HTMLElement, notes: Record<'data' | 'method'
   const end = new Date(meta.dateRange[1]).getFullYear()
 
   textEl.innerHTML = `
-    <p>The selected <b>${fmtInt(meta.corpusSize)}</b> Tweede Kamer motions run from ${start} to ${end}.
-    Lines link terms that share summaries more often than chance would suggest. There are ${meta.nodeCount} terms across
-    ${meta.communities.length} themes; the largest are ${lead.map((c) => c.label).join('; ')}.</p>
-    <p>Construction terms became more common in these summaries. The construction theme rose from
-    <b>${pct(build.shareByPeriod[0])}</b> of the total in ${span(p0.label)} to <b>${pct(build.shareByPeriod[2])}</b> in ${span(p2.label)}.
-    "Housing construction" appeared in ${pct(rate('woningbouw', 0))} of motions in the first period and ${pct(rate('woningbouw', 2))} in the last;
-    "affordable" rose from ${pct(rate('betaalbaar', 0))} to ${pct(rate('betaalbaar', 2))}, and "homeless" from
-    ${pct(rate('dakloos', 0))} to ${pct(rate('dakloos', 2))}.</p>
-    <p>Mentions of the landlord levy, a tax on housing associations, fell from
-    ${pct(rate('verhuurderheffing', 0))} of motions in ${span(p0.label)} to ${pct(rate('verhuurderheffing', 2))} in ${span(p2.label)}.
-    These periods span its abolition in 2023. Choose a period above the chart to compare term shares.</p>`
+    <p>Total: <b>${fmtInt(meta.corpusSize)}</b> motions from ${start} to ${end}. Lines between keywords indicate that they occur more often than expected in the same motion (see method below).
+    Total ${meta.nodeCount} keywords are distinguished in ${meta.communities.length} themes; the most important themes are: ${lead.map((c) => c.label).join('; ')}.</p>
+    <p>Keywords about building occur more often in time (see method below). From the construction theme:
+    <b>${pct(build.shareByPeriod[0])}</b> of all motions contain this theme in the period ${span(p0.label)} and in the period ${span(p2.label)} this is <b>${pct(build.shareByPeriod[2])}</b>.
+    ‘Housing construction’ occurs in ${pct(rate('woningbouw', 0))} of all motions in the first period and in ${pct(rate('woningbouw', 2))} in the last period,
+    ‘affordable’ in respectively ${pct(rate('betaalbaar', 0))} and ${pct(rate('betaalbaar', 2))} and ‘homeless’ in respectively ${pct(rate('dakloos', 0))} and ${pct(rate('dakloos', 2))}.</p>
+    <p>The keyword ‘landlord levy’ (a tax for housing corporations) occurs in ${pct(rate('verhuurderheffing', 0))} of all motions in the period ${span(p0.label)} and in ${pct(rate('verhuurderheffing', 2))} in the period ${span(p2.label)}
+    (note: the periods partly overlap the moment that this tax was taken away (2023)). Choose a period above the graph to see the developments in keywords per period.</p>`
 
   const a = meta.precisionAudit.finalRule
-  notes.data.innerHTML = `The selection uses motions (<i>moties</i>) from the Tweede Kamer's open data (OData v4), dated ${meta.dateRange[0]} to
-    ${meta.dateRange[1]}. Their one-sentence summaries name a housing word such as <i>woning</i>, <i>huur</i>, <i>bouw</i> or
-    <i>daklo</i>. Removing ${meta.duplicatesRemoved} repeated amended motions leaves ${fmtInt(meta.corpusSize)} motions:
-    ${meta.periods.map((p) => `${p.motions} (${span(p.label)})`).join(', ')}.
-    An AI assistant judged ${a.relevant} of ${a.sampleSize} sampled selections relevant (precision ${a.precision.toFixed(2)}).
-    Human validation remains outstanding; recall has not been measured. Snapshot retrieved ${meta.snapshotRetrievedAtUtc.slice(0, 10)}.`
+  notes.data.innerHTML = `Moties (motions) from the open data (OData v4) of the Tweede Kamer between ${meta.dateRange[0]} and ${meta.dateRange[1]} that include in the description (summary of one sentence)
+    a keyword related to housing (like <i>woning</i>, <i>huur</i>, <i>bouw</i>, <i>dakloos</i>, …), excluding ${meta.duplicatesRemoved} motions that appear more times because of changes = total ${fmtInt(meta.corpusSize)} motions
+    (${meta.periods.map((p) => `${p.motions} (${span(p.label)})`).join(', ')}).
+    Precision is ${a.precision.toFixed(2)} (an AI assistant judged ${a.relevant} out of ${a.sampleSize} sampled motions as relevant).
+    Still to do: relevance checked by humans; no indication on completeness. Moment of asking the data: ${meta.snapshotRetrievedAtUtc.slice(0, 10)}.`
 
   const t = meta.thresholds
   const s = meta.stability
-  notes.method.innerHTML = `Processing removes Dutch stopwords and parliamentary boilerplate, such as <i>verzoekt de regering</i>, and folds related word forms.
-    Terms in at least ${t.minDocFreq} motions become nodes. A link needs at least ${t.minCooccurrence} shared motions and
-    normalised pointwise mutual information of ${t.minNpmi} or more. Keeping each term's ${t.topKPerNode} strongest links gives
-    ${meta.nodeCount} terms and ${meta.edgeCount} links. Louvain at resolution ${meta.louvain.resolution} finds the themes, with modularity
-    ${meta.modularity.toFixed(2)}. Across ${s.runs} other seeds, adjusted Rand agreement averages ${s.meanAdjustedRandIndex.toFixed(2)}
-    and reaches a minimum of ${s.minAdjustedRandIndex.toFixed(2)}. Positions are computed once with d3-force.
-    Dot size shows the share of motions using a term, with the same scale for every period.`
+  notes.method.innerHTML = `Further the stop words (in Dutch) and standard sentences (like <i>verzoekt de regering</i>) are taken away and comparable words are merged together.
+    All keywords that occur in minimum ${t.minDocFreq} motions are shown as circles. Lines are shown when minimum ${t.minCooccurrence} motions include both keywords and the normalised pointwise mutual information is ${t.minNpmi} or higher.
+    Per keyword only the ${t.topKPerNode} strongest lines are kept (total ${meta.nodeCount} keywords and ${meta.edgeCount} lines).
+    Themes (colour) are calculated with Louvain (resolution ${meta.louvain.resolution}) and have a modularity of ${meta.modularity.toFixed(2)}.
+    Themes are quite robust: using ${s.runs} other start situations (seeds) they are almost the same (mean adjusted Rand index ${s.meanAdjustedRandIndex.toFixed(2)}, minimum ${s.minAdjustedRandIndex.toFixed(2)}).
+    The place of the circles is calculated one time with d3-force. The size of the circle indicates the % of all motions in which the keyword occurs (same indication for all periods).`
 
-  notes.reading.innerHTML = `Summaries lengthened from about 16 to 22 words, giving terms more chances to appear.
-    Requiring a housing keyword for selection also affects the links. Motions propose action; adoption does not establish implementation.
-    Of those with a decided outcome, ${Math.round(meta.adoptedShareOfDecided * 100)}% were adopted. Co-occurrence cannot distinguish support from opposition:
-    motions to freeze and raise rents can share the same words. We name the themes by interpreting their leading terms.`
+  notes.reading.innerHTML = `Note that the sentences (summaries of the motions) became longer in time (from ca. 16 words to ca. 22 words) so that keywords have more chance to occur.
+    Note that motions are selected when including one of the housing related keywords, this also influences the lines.
+    Motions are ideas and not always adopted (of motions with known result ${Math.round(meta.adoptedShareOfDecided * 100)}% is adopted), adoption says nothing about realisation.
+    Co-occurrence cannot distinguish if a motion is for or against something (motions to raise or freeze rents can include comparable keywords).
+    Themes are named by us after looking at the most important keywords within a theme.`
 }

@@ -99,7 +99,7 @@
 (async()=>{
 const cv=document.getElementById("cv"), ctx=cv.getContext("2d"), tip=document.getElementById("tip");
 const fmt=v=>Math.round(v).toLocaleString("en-US"), eur=v=>"€"+Math.round(v/1000).toLocaleString("en-US")+"k";
-const D=await (await fetch("/moves/moves-2025.json")).json();
+const D=await (await fetch("./moves/moves-2025.json")).json();
 document.getElementById("status").remove();
 const N=D.nodes, F=D.facts, E=[]; for(let i=0;i<D.edges.length;i+=3) E.push({a:D.edges[i],b:D.edges[i+1],n:D.edges[i+2]});
 E.sort((x,y)=>x.n-y.n);  // small first, big on top

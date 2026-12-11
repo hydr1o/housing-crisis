@@ -27,10 +27,11 @@
         <div class="page page--text">
           <h1 id="contents-h">The Country That Ran Out of Room</h1>
           <p class="years">The Netherlands, 1921 to 2026</p>
-          <p class="dek">Eleven visuals follow the Dutch housing shortage: what holds back construction, who struggles to find a home, how prices spread across the map, and how much land the missing homes would need.</p>
-          <p class="byline">A group project for Visualising Data (BSc Data Science and Society) · Data: CBS StatLine, Eurostat, ECB, Tweede Kamer open data</p>
+          <p class="dek">Eleven visuals in four chapters show us where the missing homes could fit, explain the human toll of a housing crisis and show how the problem developed across our country.</p>
+          <p class="byline">Diogo, Morrison, Bogdan, Máté and Nazar</p>
+      <p class="byline">A group project for Visualising Data (BSc Data Science and Society) · Data: CBS StatLine, Eurostat, ECB, Tweede Kamer open data</p>
           <aside class="reading-mode" aria-label="How to read this page">
-            <p><strong>Read with your eyes.</strong> Turn on eye tracking at the bottom right. Looking at a figure opens its notes; resting your gaze on a tab switches the note. Look away and the notes close. You can also click a tab to pin it open, click again to close it, or use the arrow keys to move between tabs.</p>
+            <p><strong>To explore these graphics with your eyes only</strong> turn on eye tracking in the options menu (bottom right of this page). Look at charts to expand the notes. Look at a tab to switch notes. Look elsewhere on the page to collapse notes. You can also pin notes open by clicking on the tab (click again to close them), or use the arrow keys to navigate between tabs.</p>
           </aside>
         </div>
         <div class="page page--visual">
@@ -48,15 +49,15 @@
             <div><dt>households</dt><dd data-fact="v1:totals.households" data-fmt="int"></dd></div>
             <div><dt>homes</dt><dd data-fact="v1:totals.homes" data-fmt="int"></dd></div>
           </dl>
-          <p>On 1 January <span data-fact="v1:totals.year"></span>, the Netherlands had more households than homes. In <span data-fact="v1:densityYear"></span>, <span data-fact="v1:nlDensity" data-fmt="1"></span> people lived per km² of land, against an EU average of <span data-fact="v1:euAverage" data-fmt="int"></span>. Only Malta had a higher population density.</p>
-          <p>Terraced houses and streets shared by walkers and cyclists are familiar features of Dutch towns. Some stand on land reclaimed from water. About <b data-fact="v1:belowSea" data-fmt="int"></b>% of the country is below sea level and kept dry by dikes and pumps; Flevoland is an entire reclaimed province.</p>
+          <p>As at 1 January <span data-fact="v1:totals.year"></span> there are more households than homes in the Netherlands. In <span data-fact="v1:densityYear"></span> there were <span data-fact="v1:nlDensity" data-fmt="1"></span> people living per km² in the Netherlands (EU average: <span data-fact="v1:euAverage" data-fmt="int"></span>, only Malta had a higher population density).</p>
+          <p>The Netherlands consists of many cities with terraced houses where people walk and cycle. Around <b data-fact="v1:belowSea" data-fmt="int"></b>% of the Netherlands is below sea level (entire provinces such as Flevoland have been won back from the water) and is kept dry thanks to pumps and dikes.</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v1-density" data-gaze="fig-v1-density">
             <figcaption>
               <span class="viz-no">Figure 1.1, choropleth</span>
               <p class="fig-title">Where the country is full</p>
-              <p class="fig-sub">People per km² of land in each municipality, 1 January 2025</p>
+              <p class="fig-sub">Number of inhabitants per km2 (excluding water) per municipality, 1 January 2025</p>
             </figcaption>
             <div class="legend" id="legend-v1-density" aria-hidden="true"></div>
             <div class="art" id="art-v1" aria-hidden="true"></div>
@@ -66,16 +67,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 1.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">For each of the 342 municipalities, the calculation divides population on 1 January 2025 by land area. Water is excluded.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each of the five colour classes contains about a fifth of the municipalities. Lighter colours mean greater density. Province outlines provide landmarks.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Municipal density includes farmland and nature. A city with a large rural fringe can therefore look much less crowded on this map than it feels on the street.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">For each of the 342 municipalities the number of inhabitants (1 January 2025) divided by the size (km2, excluding water) of the municipality is calculated.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Lighter colours on the map ramp mean that the municipalities in that class (one fifth of all municipalities each class) are on average more densely populated (per area including non-residential areas such as farms and nature areas; province boundaries shown for orientation).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Note that cities with a lot of surrounding farmland or nature within their municipal boundaries will on average appear less densely populated than may be apparent from their city streets.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v1-eu" data-gaze="fig-v1-eu">
             <figcaption>
               <span class="viz-no">Figure 1.2, dots</span>
               <p class="fig-title">Second only to Malta</p>
-              <p class="fig-sub">People per km² of land, EU countries, 2024, logarithmic scale</p>
+              <p class="fig-sub">Number of inhabitants per km2 (excluding water), countries of the EU, 2024, logarithmic scale</p>
             </figcaption>
             <div class="chart" id="chart-v1-eu"></div>
             <p class="fig-source">Source: Eurostat tps00003 (population density).</p>
@@ -83,9 +84,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 1.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">Eurostat gives population per km² of land for all 27 EU members and for the EU as a whole.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each dot represents a country. The logarithmic scale shows proportional differences in density. The Netherlands is purple; the reference line marks the EU average.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The Netherlands ranks behind Malta, a much smaller island country. Keep that difference in scale in mind when comparing them.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Source: Eurostat. For all countries that are members (27) of the EU and for the EU itself the number of inhabitants per km2 (excluding water) is shown.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Purple dot: The Netherlands. Line: EU average. Log scale (each gridline step represents a multiplication of population density). One dot per country.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Malta is a much smaller island country; otherwise the Netherlands is the most densely populated country in the EU (regardless of country size).</div>
             </div>
           </figure>
         </div>
@@ -96,17 +97,17 @@
         <div class="page page--text text">
           <p class="runhead">Background and prerequisites, 2</p>
           <h2 id="v2-h">It has been done before</h2>
-          <p>Since 2022, the national ambition has been 100,000 additional homes a year. New construction alone has fallen short: <b data-fact="building:facts.last.homes" data-fmt="int"></b> homes were completed in <span data-fact="building:facts.last.year"></span>, leaving a gap of <span data-fact="building:facts.last.shortOfTarget" data-fmt="int"></span> against that benchmark. Conversions and other additions are counted separately below.</p>
-          <p>Post-war rebuilding brought construction to a sustained high. More than 100,000 homes were completed in <span data-fact="building:facts.over100.years"></span> of the 27 years from <span data-fact="building:facts.over100.first"></span> to <span data-fact="building:facts.over100.last"></span>, with a peak of <b data-fact="building:facts.peak.homes" data-fmt="int"></b> in <span data-fact="building:facts.peak.year"></span>. The population then was about three-quarters of today's.</p>
-          <p>Construction has slowed since those decades. An average of <span data-fact="building:facts.mean2015" data-fmt="int"></span> homes a year has been completed since 2015. Over the period starting in <span data-fact="v2:costVsPrice.from"></span>, building costs reached <b data-fact="v2:costVsPrice.costX" data-fmt="1"></b> times their starting level, while house prices reached <b data-fact="v2:costVsPrice.priceX" data-fmt="1"></b> times theirs.</p>
-          <p>Between <span data-fact="v2:gap.from"></span> and <span data-fact="v2:gap.to"></span>, permits were issued for <span data-fact="v2:gap.permitted" data-fmt="int"></span> homes and <span data-fact="v2:gap.completed" data-fmt="int"></span> homes were completed, a difference of <b data-fact="v2:gap.difference" data-fmt="int"></b>. They are different project cohorts: the totals do not tell us how many of the permitted homes are still waiting to be built.</p>
+          <p>From 2022 onwards, the Netherlands wants to build 100,000 houses per year (this ambition includes more than new construction: in <span data-fact="building:facts.last.year"></span>, <b data-fact="building:facts.last.homes" data-fmt="int"></b> new-build houses were completed; there is still a gap of <span data-fact="building:facts.last.shortOfTarget" data-fmt="int"></span> houses. Conversions and other forms of increasing the number of homes will be explained later on).</p>
+          <p>After the Second World War, housing construction in the Netherlands picked up and stayed at a high level: in <span data-fact="building:facts.over100.years"></span> out of 27 years between <span data-fact="building:facts.over100.first"></span> and <span data-fact="building:facts.over100.last"></span> more than 100,000 homes were completed, peaking at <b data-fact="building:facts.peak.homes" data-fmt="int"></b> in <span data-fact="building:facts.peak.year"></span> (at the time, the Netherlands had around three quarters of the population it has now).</p>
+          <p>Housing construction in the Netherlands has slowed down since then: since 2015 an average of <span data-fact="building:facts.mean2015" data-fmt="int"></span> homes have been completed every year. Since <span data-fact="v2:costVsPrice.from"></span> the price of building is <b data-fact="v2:costVsPrice.costX" data-fmt="1"></b> times as high, house prices are <b data-fact="v2:costVsPrice.priceX" data-fmt="1"></b> times as high.</p>
+          <p>Between <span data-fact="v2:gap.from"></span> and <span data-fact="v2:gap.to"></span>, permits were issued for <span data-fact="v2:gap.permitted" data-fmt="int"></span> houses, and <span data-fact="v2:gap.completed" data-fmt="int"></span> houses were completed. There are thus <b data-fact="v2:gap.difference" data-fmt="int"></b> more permits than built houses (although, as these are different sets of houses, it is not exactly clear how many houses for which permits have been issued still need to be built).</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v2-built" data-gaze="fig-v2-built">
             <figcaption>
               <span class="viz-no">Figure 2.1, timeline</span>
-              <p class="fig-title">A century of construction, compared with today's target</p>
-              <p class="fig-sub">New-build homes completed each year, 1926 to 2025</p>
+              <p class="fig-title">Building homes: a century of experience compared to today’s norm</p>
+              <p class="fig-sub">Number of newly built homes that were finished per year, 1926-2025</p>
             </figcaption>
             <div class="legend" aria-hidden="true">
               <span><i class="key-block bg-muted"></i>New homes</span>
@@ -120,16 +121,17 @@
               <div class="tabs" role="tablist" aria-label="Figure 2.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS table 82235NED records the housing stock and changes to it from 1921, including construction, other additions, demolition and year-end stock. The construction series begins in 1926 and has wartime gaps. The 2022 national agenda set an ambition of 900,000 homes by 2030, or about 100,000 a year.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>There is one bar per year. Years at or above 100,000 are dark grey; years since the target began are purple; the remaining years are light grey. The target line starts in 2022. The bars exclude other additions, such as converted offices and shops, which contributed 18,000 to 31,000 homes a year from 2015 onwards.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>New construction is only part of housing supply. CBS's broader measure, new homes plus other additions minus other withdrawals, reached 79,910 in 2025 and was also below 100,000. Comparisons with the 1970s need care because land prices, construction costs, nitrogen rules and home sizes have changed. The chart measures output; it does not measure how many homes were needed.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Housing target: add 100,000 homes per year (2022 Dutch housing agenda; part of plan to add 900,000 homes by 2030 to address housing shortage). CBS table 82235NED records the housing stock and changes to it from 1921, including construction, other additions, demolition and year-end stock. The construction series begins in 1926 and has wartime gaps.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Purple bars = building less than current target number of homes per year from 2022; light grey bars = earlier years below 100,000; dark grey bars = building ≥100,000 homes per year. Housing target line only shown from 2022 as this is when target applies. The bars exclude other additions.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>- Housing target includes other additions (conversion of non-residential buildings and other additions have added between 18,000 and 31,000 new homes per year since 2015, such as conversion of office and retail space; including these ‘other housing supply’ and subtracting ‘other housing withdrawal’, the total Dutch housing supply grew by 79,910 in 2025 according to CBS, still short of target).
+- Building 100,000 homes per year as in the 1970s would look very different these days (different house sizes; building and land much more expensive; stringent requirements around nitrogen emissions etc). The bars show output, not how many homes were needed.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v2-pipeline" data-gaze="fig-v2-pipeline">
             <figcaption>
               <span class="viz-no">Figure 2.2, lines</span>
               <p class="fig-title">More permits than finished homes</p>
-              <p class="fig-sub">New-build homes permitted, started and completed each year, 2015 to 2025</p>
+              <p class="fig-sub">Number of homes for which a building permit was received, that building was started and that were finished per year, 2015-2025</p>
             </figcaption>
             <div class="legend" aria-hidden="true"><span><i class="key-line bg-income"></i>Permits</span><span><i class="key-line bg-muted"></i>Starts</span><span><i class="key-line bg-price"></i>Completed</span></div>
             <div class="chart" id="chart-v2-pipeline"></div>
@@ -138,9 +140,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 2.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS records permits when granted, starts when construction begins, and completions when homes enter the register. These are annual totals for the Netherlands.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The three stages share one scale. The cumulative gap subtracts completions from permits across the period; it is not the difference for a single year.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Permits can lapse or be renewed, and construction can take several years. Homes completed during this period may have been permitted before it began. The cumulative difference therefore describes the balance between these flows, not a verified backlog or a count of cancelled homes.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Data on permits, housing construction starts and completions. Permits counted in the year they are granted, completions when the house is added to the register, starts in the year construction starts. Yearly totals for the Netherlands.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Three lines on one scale, one per stage. The cumulative difference between housing permits and completions subtracts completions from permits across the whole period, not one year; it is not a verified backlog or a count of cancelled homes.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Not all permitted houses get built (permits can expire or be extended; houses can take 2-3 years from permit to completion). Homes completed during this period may have been permitted before it began.</div>
             </div>
           </figure>
         </div>
@@ -161,16 +163,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 2.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS separates construction input prices into materials and wages. Each cell compares a month's index with the same month a year earlier.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Both strips use the same time axis and colour scale. Purple shows a year-on-year increase, green a decrease, and grey no change.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Material prices rose sharply during the energy and supply-chain disruption of 2021 and 2022. Wage increases followed later through collective agreements. Land costs and contractors' margins are outside this index.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Change in prices of materials and labour required to build a new house (not including profit margins or land costs), relative to same month in previous year</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>negative values in green indicate prices decreased relative to previous year; positive values in purple indicate an increase; no change shown in grey; same colour scale used for both plots</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Material costs increased sharply during supply chain and energy issues in 2021-2022; labour costs followed suit (partly as increases are agreed upon in labour agreements).</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v2-lag" data-gaze="fig-v2-lag">
             <figcaption>
               <span class="viz-no">Figure 2.4, lag correlation</span>
-              <p class="fig-title">Do rising costs hold back construction?</p>
-              <p class="fig-sub" id="sub-v2-lag">Correlation between changes in costs and later construction starts</p>
+              <p class="fig-title">Does the increase in costs limit building homes?</p>
+              <p class="fig-sub" id="sub-v2-lag">Correlation between changes in costs and later starts</p>
             </figcaption>
             <div class="chart" id="chart-v2-lag"></div>
             <p class="fig-source">Source: CBS StatLine 85728ENG and 86098ENG; own calculation.</p>
@@ -178,16 +180,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 2.4 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The calculation uses monthly year-on-year changes in material prices from 85728ENG and construction starts from 86098ENG, beginning in January 2019.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Pearson's r compares material-price changes with changes in starts 0 to 24 months later. The shaded band is ±2/√n. It is only a rough reference: overlapping year-on-year observations are strongly dependent, so n overstates the amount of independent information. Treating this band as a significance test would be misleading.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A lagged correlation cannot establish what caused construction to change. Interest rates rose during some of the same months in which material prices fell back, making their separate effects difficult to identify here.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">The plot shows Pearson correlation coefficient between y-o-y change in materials costs (85728ENG) in a given month and y-o-y change in housing construction starts (86098ENG) 0-24 months later (since January 2019).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Shaded area indicates values that could reasonably be expected by chance (±2/√n). Note: as y-o-y changes overlap (share 11/12 of months), data points are strongly autocorrelated and there are considerably fewer than n independent datapoints, meaning the shaded area likely indicates higher significance than is actually the case.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Correlation does not imply causation! E.g. interest rates increased during the time that material costs decreased again, both of these factors likely also effect housing construction starts.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v2-sizes" data-gaze="fig-v2-sizes">
             <figcaption>
               <span class="viz-no">Figure 2.5, lines</span>
               <p class="fig-title">New homes are getting smaller</p>
-              <p class="fig-sub">Share of new-build homes by floor area, 2018 to 2024</p>
+              <p class="fig-sub">Share of new-built homes by floor area (m2), 2018-2024</p>
             </figcaption>
             <div class="legend" aria-hidden="true"><span><i class="key-line bg-price"></i>under 75 m²</span><span><i class="key-line bg-muted"></i>other sizes</span></div>
             <div class="chart" id="chart-v2-sizes"></div>
@@ -196,9 +198,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 2.5 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS groups new homes by usable floor area in the BAG register. Each share is a percentage of that year's new homes. The unknown-size category is excluded and accounts for less than 0.5% in every year.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Size classes indicate the floor (usable) area of the house according to BAG; shows percentage of all new-build houses that fall within each size class each year (apart from ‘unknown’ size category which is always &lt;0.5%).</div>
               <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each floor-area class has a line. The two smallest classes are purple and the others grey. The annotation identifies when the 50 to 75 m² class first overtook the 100 to 150 m² class.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The mix of new homes has shifted towards smaller properties, including flats for one or two people. These may suit smaller households, but they serve a different need from larger family homes. The chart alone cannot explain the shift.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Many new-build properties are apartments, many of these are intended for 1-2 person households. Smaller households and increasing land costs may drive increase in demand for smaller properties (not necessarily ‘worse’ properties but less suited to households with children). The chart alone cannot explain the shift.</div>
             </div>
           </figure>
         </div>
@@ -209,20 +211,20 @@
         <div class="page page--text text">
           <p class="runhead">Background and prerequisites, 3</p>
           <h2 id="v3-h">A trace of nitrogen</h2>
-          <p>Nitrogen-sensitive Natura 2000 habitats are protected under EU law, and many already receive more nitrogen than their critical deposition values. The Council of State's 2019 ruling changed how projects must demonstrate that they will not harm protected sites. The legal dates and thresholds in this section still require the source checks marked below.</p>
+          <p>Areas of natural value are protected in the Netherlands (and Europe) under Natura 2000 regulations. Many nitrogen-sensitive Natura 2000 habitats in the Netherlands currently receive nitrogen deposition above their critical load (tolerable value for nitrogen deposition). The Council of State’s 2019 ruling changed how projects must show no adverse effects on protected Natura 2000 sites. The legal dates and thresholds in this section still require the source checks marked below.</p>
           <ol class="timeline" id="timeline-v3" aria-label="Nitrogen rulings and rules"></ol>
-          <p>The source material puts the model's reporting threshold at <b data-fact="v3:ruler.threshold"></b> mol per hectare per year and mentions a proposed threshold of <span data-fact="v3:ruler.planned"></span> mol. A proposal is not an adopted rule. Both figures still need the source checks marked on this page.</p>
+          <p>The reporting threshold for deposition in the model discussed is <b data-fact="v3:ruler.threshold"></b> mol per hectare per year according to the literature consulted. A proposed limit value of <span data-fact="v3:ruler.planned"></span> mol is mentioned as well. A proposed value is not necessarily a decided one. These values need to be checked further.</p>
           <aside class="myth">
             <p class="myth-q">Who’s counting?</p>
-            <p>Bouwend Nederland puts the number of blocked homes at <span data-fact="v3:counting.bouwend" data-fmt="int"></span>. EIB estimates an effect of no more than <span data-fact="v3:counting.eib"></span>% of housing production. One estimate concerns exposure to nitrogen rules; the other concerns permits refused or delayed. Their methods and sources need checking before the figures can be compared as measures of the same problem.</p>
+            <p>According to Bouwend Nederland, <span data-fact="v3:counting.bouwend" data-fmt="int"></span> houses cannot be built because of this, according to the EIB the influence is at most <span data-fact="v3:counting.eib"></span>% of the number of houses that can be built. These are different things (affected by nitrogen deposition rules on the one hand and building permits that have been denied or take longer on the other hand). The figures and sources used to calculate these need to be checked further.</p>
           </aside>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v3-ruler" data-gaze="fig-v3-ruler">
             <figcaption>
               <span class="viz-no">Figure 3.1, log scale</span>
-              <p class="fig-title">From a trace to a load</p>
-              <p class="fig-sub">Nitrogen deposition in mol per hectare per year, on a log scale</p>
+              <p class="fig-title">From deposition to load</p>
+              <p class="fig-sub">log scale, mol N depositions per hectare per year</p>
             </figcaption>
             <div class="art art--plate" id="art-v3" aria-hidden="true"></div>
             <div class="chart" id="chart-v3-ruler"></div>
@@ -231,9 +233,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 3.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The material cited here reports an AERIUS calculation threshold of 0.005 mol per hectare per year. This is distinct from a legal permission to add nitrogen to an overloaded habitat. The average shown is RIVM's estimate for nitrogen-sensitive Natura 2000 habitats in 2024. Check the cited legal advice and report before relying on these comparisons.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Nitrogen deposition contributions can (according to government calculations using the AERIUS Calculator) be as little as 0.005 mol N ha-1 yr-1, this calculation threshold is not a legal permission to add nitrogen to overloaded Natura 2000 areas. Average nitrogen deposition (RIVM estimate) onto nitrogen sensitive Natura 2000 areas in the Netherlands in 2024 shown. Check the cited legal advice and report before relying on these comparisons.</div>
               <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each step to the right on the logarithmic scale represents a tenfold increase. The dots compare the reporting threshold, the proposed threshold and average deposition.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Machinery on a building site can add a small, temporary contribution to deposition. Agriculture, traffic and industry contribute to the wider load. Small additions still matter when protected habitats already receive too much nitrogen.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Nitrogen deposition contributions from building plots likely only temporary (during building phase) and small (mostly due to use of machines etc.) compared to other anthropogenic sources of nitrogen deposition (e.g. agriculture, traffic, industry). However as critical loads are already being exceeded even small temporary contributions count!</div>
             </div>
           </figure>
           <dl class="risk" aria-label="EIB, March 2025">
@@ -252,7 +254,7 @@
             <figcaption>
               <span class="viz-no">Figure 3.2, lines</span>
               <p class="fig-title">The rulings on the pipeline</p>
-              <p class="fig-sub">New-build homes permitted, started and completed each year, with the Council of State's nitrogen rulings</p>
+              <p class="fig-sub">Building permits granted, construction started and completed each year, decisions of the Council of State shown</p>
             </figcaption>
             <div class="chart" id="chart-v3-pipeline"></div>
             <p class="fig-source">Source: CBS StatLine 86098ENG; rulings: Raad van State (ECLI numbers in the timeline file, pending a check).</p>
@@ -261,8 +263,8 @@
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
               <div class="tabpanel" role="tabpanel" data-tab="data">The construction pipeline from Figure 2.2 is shown alongside three Council of State rulings that affected project requirements. The ruling references remain marked for verification.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Three lines share a scale; vertical lines mark the rulings.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The lines show when permits, starts and completions changed. They cannot isolate the effect of nitrogen rulings from interest rates, construction costs or grid constraints over the same period.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Same scale for all three lines, decisions indicated with vertical lines</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Besides rulings there are other developments playing a role in the changes in permits, construction starts and completions: interest rates, development of energy related prices and costs and changes on the energy grid. From the figure it is not clear to what extent the rulings on nitrogen played a role in the decrease of growth.</div>
             </div>
           </figure>
           <dl class="risk viz--span" aria-label="IPO, October 2025">
@@ -278,17 +280,21 @@
         <div class="page page--text text">
           <p class="runhead">Background and prerequisites, 4</p>
           <h2 id="v4-h">A full grid</h2>
-          <p>Electrification puts new demands on existing cables and substations. Heat pumps, charging points and industrial equipment need power, while solar panels feed it back. Where network capacity is exhausted, new connections can have to wait for expansion.</p>
-          <p>By mid-2026, the regional operators had <b data-fact="v4:facts.queueLatest" data-fmt="int"></b> large-user requests in their queue, up from <span data-fact="v4:facts.queueFirst" data-fmt="int"></span> in 2022. ACM sets connection priorities. The timeline also describes changes for small users from July 2026, but its dates and rules still need source verification.</p>
-          <p class="gap-note">The sources collected here do not give a complete official count of homes waiting for a connection. Trade-press reports put at least <b data-fact="v4:facts.waitingAtLeast" data-fmt="int"></b> waiting homes with Enexis and Stedin together. Liander's figure is missing, and the operator reports still need checking.</p>
+          <p>Energy transition results in increasing demand for electricity while capacity of the grid grows slower: electrification of industry, feeding energy back to the grid by (solar) panels, increasing use of heat pumps, charging stations etc. If the transformer station is saturated, connections will be on hold until expansion of the grid.</p>
+          <p>By mid-2026 there were <b data-fact="v4:facts.queueLatest" data-fmt="int"></b> large-user offtake applications in the queue at regional network operators (in 2022: <span data-fact="v4:facts.queueFirst" data-fmt="int"></span> applications). ACM determines who gets connected first.
+
+The timeline shows important changes for small consumers (from July 2026 onwards)
+
+More checks are needed on the information provided here (particularly the dates and regulations).</p>
+          <p class="gap-note">Our sources do not provide an official complete figure on the number of homes waiting to be connected (yet). At least <b data-fact="v4:facts.waitingAtLeast" data-fmt="int"></b> homes are waiting for connections from Stedin and Enexis according to newspaper articles for professionals. The number for Liander is still lacking. More checks are needed on the information provided here (particularly the figures per network operator).</p>
           <ol class="timeline" id="timeline-v4" aria-label="Grid events"></ol>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v4-queue" data-gaze="fig-v4-queue">
             <figcaption>
               <span class="viz-no">Figure 4.1, two panels</span>
-              <p class="fig-title">Queues grow while new connections keep coming</p>
-              <p class="fig-sub">Regional operators' large-user offtake queues above; new small-consumer connections below</p>
+              <p class="fig-title">Waiting lists keep growing, while new connections continue</p>
+              <p class="fig-sub">Large-user offtake requests (top) and new small-consumer connections (bottom) at the regional grid operators</p>
             </figcaption>
             <div class="legend" aria-hidden="true"><span><i class="key-block bg-muted"></i>Queue</span><span><i class="key-block bg-income"></i>Connections a year, range</span><span><i class="key-block bg-price"></i>30 June 2026</span></div>
             <div class="chart" id="chart-v4-queue"></div>
@@ -297,16 +303,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 4.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The queue series counts requests from large users on regional grids, with annual observations and one at 30 June 2026. The connections series covers new small-consumer connections: a range of 104,000 to 110,000 annually in 2022 to 2025, plus a separate count for January to June 2026.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The panels share period labels but use separate vertical scales. The last connections count covers half a year and cannot be compared directly with annual connection totals. The queue values are snapshots at the stated dates.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The queue includes large users such as businesses, schools and care homes. Homes connect as small users, whose connection counts stayed fairly steady. These series do not measure the number of homes waiting.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Connections: number of new connections of small users per year (for 2022-2025 a range of 104,000 to 110,000 is given) and for the first half of 2026. Queue: waiting list (snapshots by year and for 30 June 2026) of requests for connection to the grid by large users at the regional distribution grids.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Note that the figures are presented on two graphs with the same x-axis (time) but different y-axes. The last connections data point refers to half a year; queue values are snapshots.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The waiting list consists of requests from large users (companies, institutions such as schools, nursing homes etc.). For households (small users) the waiting list is not given but their number of connections to the grid seems stable.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v4-operators" data-gaze="fig-v4-operators">
             <figcaption>
               <span class="viz-no">Figure 4.2, bars</span>
               <p class="fig-title">Homes waiting, by operator</p>
-              <p class="fig-sub">Homes registered for a connection in 2026 that can be connected and that wait, as reported in the trade press</p>
+              <p class="fig-sub">Number of households registered for a connection, including those that can be connected and those that wait, source: figures mentioned in energy business magazines</p>
             </figcaption>
             <div class="legend" aria-hidden="true"><span><i class="key-block bg-muted"></i>Connectable</span><span><i class="key-block bg-price"></i>Waiting</span></div>
             <div class="chart" id="chart-v4-operators"></div>
@@ -315,9 +321,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 4.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The trade press reports 140,000 registered homes for Enexis before 1 July 2026 and 270,000 for Stedin. These figures have not yet been checked against the operators' own publications.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each operator has two bars on the same scale. Liander is marked unknown because its figures were missing from the sources used here.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The waiting bars add up the available reports. They leave out Liander and still need checking against the operators' original sources.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">According to energy business magazines the number of households that signalled their interest in a connection is for Enexis 140,000 (situation before 1 July 2026) and for Stedin 270,000 households. We could not find this information in publications of the grid operators themselves.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Same scale for both series, per grid operator. Data for Liander unknown (not included in our data sources)</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Waiting lists are sum of available data (Liander not included) and still need to be validated against data sources of the grid operators</div>
             </div>
           </figure>
         </div>
@@ -329,8 +335,8 @@
           <figure class="viz viz--span" id="fig-v4-timeline" data-gaze="fig-v4-timeline">
             <figcaption>
               <span class="viz-no">Figure 4.3, time line</span>
-              <p class="fig-title">Nitrogen and the grid on one timeline</p>
-              <p class="fig-sub">Rulings and rules from 2019 to 2035. Hover over each event for its date and details.</p>
+              <p class="fig-title">Nitrogen and grid: developments in one timeline</p>
+              <p class="fig-sub">decisions and regulations between 2019 and 2035, one point per development (show date and development on hover)</p>
             </figcaption>
             <div class="chart" id="chart-v4-timeline"></div>
             <p class="fig-source">Source: Nitrogen: Raad van State, Rechtbank Den Haag and Staatsblad. Grid: ACM, LAN, VNG, Tweede Kamer and TenneT. Most dates not yet checked.</p>
@@ -338,9 +344,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 4.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The events come from two dated lists in data/manual. A month-only date is placed on that month's first day; a year-only date is placed on 1 January. That placement does not imply an exact event date.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Nitrogen and grid events occupy separate rows on one time axis. The shaded band marks the planned high-voltage expansion period of 2033 to 2035 cited for TenneT.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The nitrogen rulings begin in 2019. Grid events are concentrated in 2025 and 2026, while some planned expansion extends into the 2030s. Dates that have not been checked remain flagged.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">We collected some events with dates related to the energy transition and grid saturation and added them to the figure. The events are listed in two files in data/manual. Events with only a year or a month are added at the first day of the year or month. That placement does not imply an exact event date.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Again two rows on the same x-axis (time). On the right the shaded area indicates when expansion of the (regional) high-voltage grid by TenneT is expected (2033-2035).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Note that the rulings on nitrogen all date from 2019 onwards while most of the (grid) events are concentrated in 2025 and 2026 and solutions are expected in the 2030s. Dates that have not been checked remain flagged.</div>
             </div>
           </figure>
           <dl class="risk viz--span" aria-label="IPO, October 2025">
@@ -356,9 +362,9 @@
         <div class="page page--text text">
           <p class="runhead">The crisis, 5</p>
           <h2 id="v5-h">What a shortage means</h2>
-          <p class="hero"><b data-fact="v5:shortage" data-fmt="int"></b> homes short, <b data-fact="v5:shortagePct" data-fmt="1"></b>% of the stock. <span class="hero-sub">A healthy market runs about <span data-fact="v5:healthyPct"></span>% short.</span></p>
-          <p>Primos compares households looking for a home with the homes available to them: <span data-fact="v5:searching" data-fmt="int"></span> searching households and <span data-fact="v5:free" data-fmt="int"></span> available homes in the figures used here. The 2% shortage benchmark elsewhere in the story is a separate policy reference for a less pressured market.</p>
-          <p>Household size affects housing demand as well as population growth. More people living alone, longer lives and household separations can create additional households without an equivalent increase in population.</p>
+          <p class="hero"><b data-fact="v5:shortage" data-fmt="int"></b> = housing shortage in the Netherlands, <b data-fact="v5:shortagePct" data-fmt="1"></b>% of the stock. <span class="hero-sub">A healthy market runs about <span data-fact="v5:healthyPct"></span>% short.</span></p>
+          <p>Primos calculates the housing shortage by looking at the number of homes available for (re)location and the number of households looking for a home (<span data-fact="v5:searching" data-fmt="int"></span> households are looking for a home now; there are <span data-fact="v5:free" data-fmt="int"></span> homes available for relocation). The shortage of 2% mentioned elsewhere refers to a housing market that is under less pressure and is a policy figure.</p>
+          <p>Due to decreasing household size (people live longer, more often alone, break-up with parents or partner) the number of households increases faster than population: a separation can result in an additional household and housing demand.</p>
           <dl class="risk">
             <div><dt>homeless people, <span data-fact="v5:homeless.year"></span></dt><dd><span data-fact="v5:homeless.last" data-fmt="int"></span>, up <span data-fact="v5:homeless.since2022Pct" data-fmt="0"></span>% since 2022</dd></div>
             <div><dt>student homes short, 2025/26</dt><dd><span data-fact="v5:students" data-fmt="int"></span></dd></div>
@@ -366,15 +372,15 @@
           </dl>
           <aside class="myth">
             <p class="myth-q">But homes stand empty?</p>
-            <p>In <span data-fact="v5:vacancyYear"></span>, <span data-fact="v5:vacancyPct" data-fmt="1"></span>% of homes were vacant, many only between occupants. The Primos figure used here is narrower: <span data-fact="v5:free" data-fmt="int"></span> homes vacant for at least a year, roughly a tenth of the stated shortage. Vacancy does not necessarily mean a home is available to move into.</p>
+            <p>In <span data-fact="v5:vacancyYear"></span> there were <span data-fact="v5:vacancyPct" data-fmt="1"></span>% vacant homes in the Netherlands (many are only temporarily vacant between two inhabitants). The figure used by Primos (homes that have been vacant for at least a year: <span data-fact="v5:free" data-fmt="int"></span> = about a tenth of the mentioned housing shortage) does not imply availability: vacant homes do not necessarily mean that they can be moved into.</p>
           </aside>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v5-people" data-gaze="fig-v5-people">
             <figcaption>
               <span class="viz-no">Figure 5.1, pictogram</span>
-              <p class="fig-title">More than a quarter cannot leave home</p>
-              <p class="fig-sub">Of every 100 young adults living with their parents, the number who want to move and cannot find a home, 2024</p>
+              <p class="fig-title">Over a quarter cannot leave the parental home</p>
+              <p class="fig-sub">Young adults still living with their parents who indicate they would like to move (within 2 years time) but cannot find a suitable home, in % of all young adults still living with their parents, 2024</p>
             </figcaption>
             <div class="chart" id="chart-v5-people"></div>
             <p class="fig-source">Source: CBS, WoON 2024 (Woononderzoek Nederland), news release of 17 April 2025.</p>
@@ -382,9 +388,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 5.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS asks young adults living with their parents whether they want to move within two years and whether they can find a home. The figure shows those reporting that they cannot find one. It measures difficulty finding a home, rather than the share who have stopped searching.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each icon stands for one person out of 100. The highlighted share is rounded to the nearest whole person.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Among young adults living with their parents, the share rose from 7.7% in 2018 to 13.1% in 2021 and 26.5% in 2024. Across all adults, 9.5% wanted to move but could not find a home.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS asks in their survey on housing young adults still living with their parents if they would like to move (within 2 years time) and if so if they can find a suitable home. The graph shows the % that cannot find a suitable home (not the % that gave up looking for a home).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>1 pictogram = 1 out of 100 persons, percentage is rounded to whole number of persons</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>For all adults, 9.5% want to move but cannot find a home. Among young adults still living with their parents this figure increased from 7.7% (2018) via 13.1% (2021) to 26.5% (2024).</div>
             </div>
           </figure>
         </div>
@@ -394,15 +400,15 @@
         <div class="page page--text text">
           <p class="runhead">The crisis, 5 continued</p>
           <h2 id="v5b-h">Seen from Europe</h2>
-          <p>Dutch house prices rose <b data-fact="europe:facts.nl.hpiGrowth" data-fmt="0"></b>% between 2015 and <span data-fact="europe:hpiYear"></span>, against <span data-fact="europe:facts.eu.hpiGrowth" data-fmt="0"></span>% across the EU. The Netherlands ranked <span data-fact="europe:facts.nlRankHpi" data-fmt="ord"></span> among the <span data-fact="europe:facts.ranked"></span> EU countries with comparable figures.</p>
-          <p>Among people living in market-rent households, <b data-fact="europe:facts.nl.overburdenMarketRent" data-fmt="1"></b>% spent more than 40% of disposable household income on housing, compared with <span data-fact="europe:facts.eu.overburdenMarketRent" data-fmt="1"></span>% across the EU. The series shows a lower burden for owners and reduced-rent tenants.</p>
+          <p>House prices in the Netherlands have gone up <b data-fact="europe:facts.nl.hpiGrowth" data-fmt="0"></b>% between 2015 and <span data-fact="europe:hpiYear"></span> (EU average: <span data-fact="europe:facts.eu.hpiGrowth" data-fmt="0"></span>%; Netherlands ranks <span data-fact="europe:facts.nlRankHpi" data-fmt="ord"></span> out of <span data-fact="europe:facts.ranked"></span> EU countries for which comparable figures are available).</p>
+          <p>For people living in a house that they rent according to market rates, in <b data-fact="europe:facts.nl.overburdenMarketRent" data-fmt="1"></b>% of cases more than 40% of their household’s disposable income is spent on housing costs (EU average: <span data-fact="europe:facts.eu.overburdenMarketRent" data-fmt="1"></span>%). According to these figures, housing costs put a relatively smaller burden on people’s budgets if they own their home or rent it at a reduced rate.</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v5-europe" data-gaze="fig-v5-europe">
             <figcaption>
               <span class="viz-no">Figure 5.2, hybrid</span>
-              <p class="fig-title">House-price growth and housing-cost overburden among market-rent tenants, EU countries (proxy)</p>
-              <p class="fig-sub">These indicators describe housing pressure, rather than a harmonised shortage measure. Dots show countries in <span data-fact="europe:hpiYear"></span>; the purple path follows the Netherlands from 2015.</p>
+              <p class="fig-title">House price increase and housing-cost burden for tenants on the free market in European countries (proxy indicator)</p>
+              <p class="fig-sub">These are figures to indicate the pressure on the housing market (not uniformly calculated figures about the housing shortage). Countries in <span data-fact="europe:hpiYear"></span> are indicated with a dot; for the Netherlands the development since 2015 is indicated with a purple line.</p>
             </figcaption>
             <div class="legend" aria-hidden="true">
               <span><i class="key-dot bg-muted"></i>EU country</span>
@@ -415,16 +421,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 5.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">Eurostat's house price index covers all dwellings, with 2015 = 100. EU-SILC supplies the overburden rate: the share of people in households spending more than 40% of disposable income on housing. The chart uses market-rent tenants, whose rate is higher here than that of owners or reduced-rent tenants.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One connected scatter combines the country comparison with change over time. Countries with both values appear as dots for the latest year; the Netherlands' annual observations are joined from 2015. Both axes begin at zero.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>These measures cannot reproduce the Dutch Primos shortage estimate across countries. The Dutch overburden rate rises from 22.8% in 2020 to 40.7% in 2021. Eurostat supplies no break flag, but 2021 brought the new EU-SILC framework (EU 2019/1700) and was a pandemic year. The cause of the step is not established here. A price index measures growth from a starting point, and the share of households renting at market prices differs between countries.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">house price development (index all objects, 2015=100, source: Eurostat). housing cost overburden: % persons living in households spending more than 40% of their disposable income on housing (source: Eurostat based on EU-SILC data), split by tenure. Only tenants paying market rent are presented for overburden, for owners and tenants paying reduced rent the figures are much lower.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The graph presents for EU countries with both values available the situation in the most recent year for which data are available as a scatter plot and for the Netherlands the development since 2015 as a line (connecting the points for NL in subsequent years). By presenting the data this way (connected scatter plot) comparison between countries and development over time for NL are presented in one graph. Note that both axes start at 0 to avoid exaggeration of differences.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Note that housing cost overburden is just an indication of housing problems (high housing costs). These measures cannot reproduce the Dutch Primos shortage estimate across countries. Note that especially for NL the indicator jumps from 22.8% (2020) to 40.7% (2021). Eurostat does not signal a break in series but 2021 is the first year of implementation of the new EU-SILC regulation ((EU) 2019/1700) and also the year of the corona crisis so this jump in figures should be interpreted with care. Note that growth in house prices can be high for countries with initially low house prices (price development index does not give information on house price level). Note that the share of households that consists of tenants paying market rent differs between countries.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v5-proxies" data-gaze="fig-v5-proxies">
             <figcaption>
               <span class="viz-no">Figure 5.3, lines</span>
-              <p class="fig-title">Proxies: there is no EU measure of housing shortage</p>
-              <p class="fig-sub">Shares of people in overcrowded homes and spending more than 40% of disposable income on housing, Netherlands and EU</p>
+              <p class="fig-title">Proxy indicator, not an EU-wide housing-shortage measure</p>
+              <p class="fig-sub">Percentage of persons living in overcrowded accommodation and percentage of persons in households spending more than 40% of disposable household income for housing in the Netherlands and EU</p>
             </figcaption>
             <div class="chart" id="chart-v5-proxies"></div>
             <p class="fig-source">Source: Eurostat ilc_lvho05a (overcrowding rate) and ilc_lvho07a (housing cost overburden rate), total population.</p>
@@ -432,9 +438,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 5.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">Both series come from Eurostat's EU-SILC survey. Overcrowding means a home has fewer rooms than the household needs under Eurostat's rule. Overburden means housing costs, net of allowances, exceed 40% of disposable income.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The Netherlands is purple; the EU average is grey. The panels use separate vertical scales.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Low overcrowding or overburden rates can coexist with difficulty finding a home. Rent regulation can limit costs, while young adults may stay with parents or share accommodation. Waiting lists and unsuccessful searches capture pressures that these two measures miss.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Source: EU-SILC (survey on income and living conditions) of Eurostat. Overcrowding: persons living in households in dwellings with, according to definition of Eurostat, too little rooms. Overburdening: persons living in households that spend (after deducting benefits) more than 40% of their disposable income on housing costs.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Netherlands in purple, EU-average in gray. Different y-axis scales per graph</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Neither overcrowding nor overburdening directly measures housing shortage: countries can have a housing shortage but little overcrowding (even if young adults stay longer living with parents or choose to share a dwelling) and little overburdening (for instance because rents are controlled). For NL we see that housing shortage manifests itself elsewhere (lengthy waiting lists for social housing, many young adults that want to leave parents home but cannot find a dwelling).</div>
             </div>
           </figure>
         </div>
@@ -445,17 +451,17 @@
         <div class="page page--text text">
           <p class="runhead">The crisis, 6</p>
           <h2 id="v6-h">Prices left pay behind</h2>
-          <p>The house price index stands at <b data-fact="affordability:facts.priceX" data-fmt="2"></b> times its 1996 level. Collective-agreement wages stand at <b data-fact="affordability:facts.wagesX" data-fmt="2"></b> times their starting level and consumer prices at <b data-fact="affordability:facts.cpiX" data-fmt="2"></b> times. Adjusting for inflation leaves the house price index at <b data-fact="affordability:facts.realPriceX" data-fmt="2"></b> times its starting level.</p>
-          <p>House prices peaked in <span data-fact="affordability:facts.peak2008.year"></span>, then fell <span data-fact="affordability:facts.trough.fall" data-fmt="0"></span>% by <span data-fact="affordability:facts.trough.year"></span>. They have more than doubled since that low point.</p>
-          <p>In <span data-fact="affordability:facts.ratioLow.year"></span>, the average sale price was equivalent to <b data-fact="affordability:facts.ratioLow.ratio" data-fmt="1"></b> years of median disposable household income. In <span data-fact="affordability:facts.ratioLast.year"></span>, the figure was <b data-fact="affordability:facts.ratioLast.ratio" data-fmt="1"></b> years.</p>
-          <p>Lower interest rates make a larger loan easier to service. The Dutch rate on a new mortgage fell to <b data-fact="v6:rateLow.value" data-fmt="2"></b>% in <span data-fact="v6:facts.low"></span>, then rose to <b data-fact="v6:rateHigh.value" data-fmt="2"></b>% by <span data-fact="v6:facts.high"></span>. Financing costs therefore depend on rates as well as sale prices: a cheaper house can still mean a larger monthly payment.</p>
+          <p>Compared to 1996, house prices are <b data-fact="affordability:facts.priceX" data-fmt="2"></b> times as high now (wages according to collective labour agreements: <b data-fact="affordability:facts.wagesX" data-fmt="2"></b>; consumer prices: <b data-fact="affordability:facts.cpiX" data-fmt="2"></b>). If you correct house prices for inflation they are <b data-fact="affordability:facts.realPriceX" data-fmt="2"></b> times as high as in 1996.</p>
+          <p>House prices peaked in <span data-fact="affordability:facts.peak2008.year"></span> and subsequently dropped until <span data-fact="affordability:facts.trough.year"></span> (-<span data-fact="affordability:facts.trough.fall" data-fmt="0"></span>%). Since their lowest point house prices have more than doubled.</p>
+          <p>In <span data-fact="affordability:facts.ratioLow.year"></span> the average price of a house was the equivalent of <b data-fact="affordability:facts.ratioLow.ratio" data-fmt="1"></b> times the median annual disposable income of households. In <span data-fact="affordability:facts.ratioLast.year"></span> this figure is <b data-fact="affordability:facts.ratioLast.ratio" data-fmt="1"></b> times.</p>
+          <p>The lower the interest rate, the easier it is to repay a large loan. The interest rate on a new mortgage dropped until it reached <b data-fact="v6:rateLow.value" data-fmt="2"></b>% in <span data-fact="v6:facts.low"></span> and subsequently increased again (in <span data-fact="v6:facts.high"></span>: <b data-fact="v6:rateHigh.value" data-fmt="2"></b>%). Whether the costs of financing a house increase or decrease depends not only on house prices but also on the interest rate.</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v6-prices" data-gaze="fig-v6-prices">
             <figcaption>
               <span class="viz-no">Figure 6.1, timeline</span>
-              <p class="fig-title">House prices more than quadrupled; wages and consumer prices roughly doubled</p>
-              <p class="fig-sub">Indices, 1996 = 100. Below: average sale price in years of median disposable household income.</p>
+              <p class="fig-title">House prices increased with more than a factor 4, wages and consumer prices with almost a factor 2</p>
+              <p class="fig-sub">Indices with 1996=100. Bottom graph: average selling price expressed in years of median disposable income of households</p>
             </figcaption>
             <div class="legend" aria-hidden="true">
               <span><i class="key-line bg-price"></i>House prices</span>
@@ -469,9 +475,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 6.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The four annual CBS tables cover existing-home prices and average sale prices (85773ENG, based on Kadaster sales), monthly collective-agreement wages including special payments across all sectors (85663NED), consumer prices (83131ENG), and median disposable household income from 2011 (83932NED). The latest observations are partly provisional.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>All three indices start at 100 in 1996, the first year covered by the CPI table. This lets them share one axis. Real house prices divide the price index by the CPI. The income ratio divides a mean sale price by median income across all households, including renters.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The starting year affects the apparent gap between rebased indices. Wages measure pay per job, whereas households may have several earners. The price-to-income ratio is a comparison of two national statistics; mortgage rates, savings and parental help affect what an individual buyer can afford.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Sources: five different indicators from CBS: 1) house price index (HPI) for existing houses (owner occupied), 2) house price (average transaction price for owner occupied houses based on transaction data of Kadaster; publication 85773ENG), 3) collective agreement wages per month (all sectors, including special payments; publication 85663NED), 4) consumer price index (publication 83131ENG) and 5) disposable income of private households (median; publication 83932NED; since 2011). All series are annual, the figures for the most recent year are partly provisional.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>All indices are recalculated with base 1996 (first year for which CPI data are presented). This way three different developments can be presented on one axis (otherwise two axes would be needed). Real house price development = development of house price index deflated with development of CPI. House price divided by income = average house price divided by median disposable income of households (so: average divided by median and income of all types of households (also tenants)).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Choosing 2013 as base year the differences look less pronounced than choosing 1996 as base year. Wages per job do not equal income per household (households with two jobs earn more). The indicator house price divided by income is a common indicator to measure housing affordability but does not directly indicate what households actually pay for housing (determined by mortgage interest rate, own capital, gifts of parents etc).</div>
             </div>
           </figure>
         </div>
@@ -484,7 +490,7 @@
             <figcaption>
               <span class="viz-no">Figure 6.2, lines</span>
               <p class="fig-title">Money got cheap, then dear</p>
-              <p class="fig-sub">Interest rate on new mortgages for house purchase, monthly, January 2003 to October 2026</p>
+              <p class="fig-sub">Annual mortgage interest rate, monthly observations, for a new mortgage for home ownership from January 2003 to October 2026</p>
             </figcaption>
             <div class="legend" aria-hidden="true"><span><i class="key-line bg-price"></i>Netherlands</span><span><i class="key-line bg-muted"></i>Euro area</span></div>
             <div class="chart" id="chart-v6-rates"></div>
@@ -493,16 +499,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 6.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The ECB series measures interest on newly agreed household loans for house purchase in the Netherlands and euro area, combining all rate-fixation periods. Loans enter the series in the month they are agreed.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Both rates share one axis, with the Netherlands in purple and the euro area in grey. Dots mark the Dutch minimum in 2020 to 2022 and maximum in 2022 to 2024.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>This is an average across newly agreed loans with different fixed-rate periods. It does not describe the rate paid on every existing mortgage. Income-based lending limits and loan-to-value rules also affect how much a buyer can borrow.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Mortgage interest rate = interest rate on new credits for house purchase granted to households (all fixation periods), for NL and euro area. Credits are included in figures in the month in which they were agreed upon.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Purple: the Netherlands. Grey: the euro area. Dots: min (2020-2022) and max (2022-2024) Dutch value.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>These averages cover new loans with different fixation periods, not rates on existing mortgages. Besides interest rates, lending practices (maximum loan-to-value ratio, maximum loan relative to income) play an important role in determining mortgage affordability.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v6-provinces" data-gaze="fig-v6-provinces">
             <figcaption>
               <span class="viz-no">Figure 6.3, slope</span>
-              <p class="fig-title">Prices doubled, or nearly doubled, in every province</p>
-              <p class="fig-sub">Average sale price of existing homes by province, 2013 and 2025</p>
+              <p class="fig-title">About a factor 2 in all provinces</p>
+              <p class="fig-sub">Average selling price existing homes per province in 2013 and 2025</p>
             </figcaption>
             <div class="chart" id="chart-v6-provinces"></div>
             <p class="fig-source">Source: CBS StatLine 83625NED (existing owner-occupied homes; average sale prices).</p>
@@ -510,9 +516,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 6.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">For each province and year, CBS divides the total value of Kadaster-registered sales by the number of sales.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each province has a line from the 2013 trough to 2025. The fastest and slowest increases are purple. The label on the right divides the 2025 price by the 2013 price.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>These nominal averages depend on which homes sold. A greater share of flats, for example, can lower the average even without a comparable fall in the price of each type of home. Inflation is not removed.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS divides the total of transaction prices registered at the Kadaster per province and year by the amount of transactions to calculate these average transaction prices.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Line per province from the post-2008-crisis bottom (2013) to 2025. Purple: steepest and least increases. Multiplier to the right indicates the price of 2025 divided by that of 2013.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The average transaction price is an average over all transactions: years in which proportionally more apartments are sold can have a lower average transaction price. Transaction prices have not been corrected for inflation.</div>
             </div>
           </figure>
         </div>
@@ -523,17 +529,17 @@
         <div class="page page--text text">
           <p class="runhead">The crisis, 7</p>
           <h2 id="v7-h">Who owns the homes</h2>
-          <p>At the beginning of <span data-fact="tenure:facts.last.year"></span>, the Netherlands had <b data-fact="tenure:facts.last.total" data-fmt="int"></b> homes. Of these, <span data-fact="tenure:facts.last.owner" data-fmt="1"></span>% were owner-occupied, <span data-fact="tenure:facts.last.social" data-fmt="1"></span>% belonged to housing associations and <span data-fact="tenure:facts.last.private" data-fmt="1"></span>% to other landlords.</p>
-          <p>Housing associations owned <span data-fact="tenure:facts.first.social" data-fmt="1"></span>% of homes in <span data-fact="tenure:facts.first.year"></span>, while other landlords owned <span data-fact="tenure:facts.first.private" data-fmt="1"></span>%. Since then, the association share has fallen and the other-landlord share has grown. The owner-occupied share has changed much less.</p>
-          <p>Since <span data-fact="tenure:facts.first.year"></span>, the housing stock has grown by <span data-fact="v7:corporations.added" data-fmt="int"></span> homes. Housing associations own <b data-fact="v7:corporations.addedByCorporations" data-fmt="int"></b> more homes than at the start of that period. They also paid the landlord levy on regulated rental homes from 2013 to 2022. These counts alone do not show what effect the levy had on construction.</p>
-          <p>The 2026 social-rent threshold shown here is €<span data-fact="v7:socialCap" data-fmt="2"></span> a month. Registration time often determines access, alongside separate routes for urgent cases and lotteries. The Amsterdam-region average was <b data-fact="v7:waitLatest" data-fmt="1"></b> years in <span data-fact="v7:waitLatest.period"></span>; each advertised home in Utrecht drew <b data-fact="v7:responses" data-fmt="int"></b> responses. In 2024, <span data-fact="v7:turnover" data-fmt="1"></span> of every 100 association homes received a new tenant. The figures entered by hand still need the source checks marked on this page.</p>
+          <p>At the beginning of <span data-fact="tenure:facts.last.year"></span> there were <b data-fact="tenure:facts.last.total" data-fmt="int"></b> homes in the Netherlands: <span data-fact="tenure:facts.last.owner" data-fmt="1"></span>% were owned by their inhabitants, <span data-fact="tenure:facts.last.social" data-fmt="1"></span>% belonged to housing corporations and <span data-fact="tenure:facts.last.private" data-fmt="1"></span>% to other landlords.</p>
+          <p>In <span data-fact="tenure:facts.first.year"></span> <span data-fact="tenure:facts.first.social" data-fmt="1"></span>% of all homes belonged to housing corporations and <span data-fact="tenure:facts.first.private" data-fmt="1"></span>% to other landlords. The proportion of homes owned by housing corporations has gone down since then, that of other landlords has gone up. The proportion of homes that are owned by their inhabitant has hardly changed.</p>
+          <p>Since <span data-fact="tenure:facts.first.year"></span> the number of homes has increased with <span data-fact="v7:corporations.added" data-fmt="int"></span>. Housing corporations own <b data-fact="v7:corporations.addedByCorporations" data-fmt="int"></b> more homes than at the start of this period. From 2013 until 2022 housing corporations also paid a so-called ‘landlord’s tax’ for their homes that fall under rent regulation. From these figures alone it is not clear what influence this tax had on building activity.</p>
+          <p>The social-rent threshold in 2026 (see figure): €<span data-fact="v7:socialCap" data-fmt="2"></span> per month. Often it is registration time that determines who gets a socially regulated home (there are also separate procedures for people in an urgent situation and lotteries to get one of these homes). In <span data-fact="v7:waitLatest.period"></span> it took on average <b data-fact="v7:waitLatest" data-fmt="1"></b> years in the Amsterdam region before someone who put their name down for a socially regulated home got one; for every socially regulated home put up for rent in Utrecht an average of <b data-fact="v7:responses" data-fmt="int"></b> responses were received. In 2024 an average of <span data-fact="v7:turnover" data-fmt="1"></span> homes per 100 homes owned by a housing corporation got a new tenant. More checks are needed on the information provided here (particularly the figures that were added by hand).</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v7-tree" data-gaze="fig-v7-tree">
             <figcaption>
               <span class="viz-no">Figure 7.1, tree</span>
               <p class="fig-title">Overview of the Dutch housing stock by type of owner, type of landlord and province</p>
-              <p class="fig-sub">Homes by province and tenure in <span data-fact="tenure:tree.year"></span>; each rectangle's area represents the number of homes</p>
+              <p class="fig-sub">Per province: number of homes per form of ownership (size of field = number of homes) in <span data-fact="tenure:tree.year"></span></p>
             </figcaption>
             <div class="legend" aria-hidden="true">
               <span><i class="key-block bg-owner"></i>Owner-occupied</span>
@@ -547,16 +553,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 7.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS 82900NED records ownership on 1 January for the Netherlands and each province from 2012 to 2025. Categories are owner-occupied, housing association, other landlords, and unknown. Other landlords include individuals, investors and companies.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The D3 squarified treemap follows tenure, landlord type and province. Rectangle area represents homes, allowing comparisons across branches. Two 100% bars underneath show national shares in the first and last years, where changes are easier to compare.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The category 'other landlords' includes both a parent letting one flat and investors with large portfolios. Ownership does not determine rent level: some association homes rent above the social threshold and some private homes below it. The 0.1% with unknown owners is too small to show clearly and is omitted from the treemap.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS 82900NED counts the number of dwellings (as of 1 January) in the Netherlands and per province in the following tenure categories: owner-occupied, housing association, other landlords (investors, companies, individuals) and unknown tenure for the years 2012 through 2025.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Squarified treemap (D3 treemap). Tree consists of three levels: tenure, further divided into landlord types, further divided into provinces. Rectangle area represents homes, allowing comparisons across branches. Bars underneath show national tenure shares for the first and last year.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>‘Other landlords’ is a broad category, ranging from thousands of owner-investors to parents renting out one apartment to their child. Tenure is a legal distinction and does not necessarily correspond to high or low rents: some housing association dwellings are rented out above the social rent ceiling and some private dwellings below it. Categories are difficult to visualise with treemaps when they are very small: dwellings with unknown tenure (0.1%) are not visualised.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v7-queue" data-gaze="fig-v7-queue">
             <figcaption>
               <span class="viz-no">Figure 7.2, pictogram</span>
               <p class="fig-title">A decade in line</p>
-              <p class="fig-sub">Each figure represents one year of the average wait for a housing association home, Amsterdam region</p>
+              <p class="fig-sub">Average waiting period for a house from a housing association in the Amsterdam region, one figure per year of waiting</p>
             </figcaption>
             <div class="chart" id="chart-v7-queue"></div>
             <p class="fig-source">Source: Woonruimteverdeling in de regio Amsterdam, Jaarrapportage 2024 (PWNR and AFWC), p. 49.</p>
@@ -564,9 +570,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 7.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">This is the average registration time of people offered an association home in the Amsterdam region in 2024, excluding urgent cases. The 2023 average was 12.1 years.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each icon represents one year. The count is rounded up, with a faint final icon showing the fractional year. The figures grow from a child to an adult to suggest the time between registering and receiving an offer.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The average conceals different experiences. Urgency or a lottery can bring an earlier offer, while a household looking for a family home may wait much longer. This regional average should not be treated as a national waiting time.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Average registration time (without emergency situations) of people offered an association home in the Amsterdam region in 2024. In 2023 the waiting time was 12.1 years.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Numbers rounded up, last icon visualised paler as it represents a fractional year. Icons get bigger since waiting time increases from child to adult: many people register when they’re young and only get an offer much later on.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Since it’s an average waiting time it conceals large differences: some people receive an offer relatively quickly (for instance because of an emergency situation or winning a lottery), others wait much longer (for instance for a dwelling suitable for a family). This regional average should not be treated as a national waiting time.</div>
             </div>
           </figure>
         </div>
@@ -577,16 +583,16 @@
         <div class="page page--text text">
           <p class="runhead">The crisis, 8</p>
           <h2 id="v8-h">Rent only goes up</h2>
-          <p>CBS records the annual rent change each 1 July. Linking those changes gives an index that rises from 100 in 1959 to <b data-fact="v8:facts.rentLast.rent" data-fmt="int"></b> in <span data-fact="v8:facts.rentLast.year"></span>. National rents rose every year in this series; that does not mean every tenant's rent did.</p>
-          <p>From 1996 to <span data-fact="v8:since1996.to"></span>, rents rose <b data-fact="v8:since1996.rentPct" data-fmt="0"></b>%, against a <b data-fact="v8:since1996.cpiPct" data-fmt="0"></b>% increase in consumer prices.</p>
-          <p>Lower-income private renters face the heaviest burden. In <span data-fact="v8:burdenYear"></span>, the median private renter spent <b data-fact="v8:facts.burden.private" data-fmt="0"></b>% of disposable income on housing. The poorest fifth spent <b data-fact="v8:facts.burden.poorestPrivate" data-fmt="0"></b>%, compared with <span data-fact="v8:facts.burden.association" data-fmt="0"></span>% for association tenants and <span data-fact="v8:facts.burden.owners" data-fmt="0"></span>% for owners.</p>
+          <p>Every 1 July the CBS notes an increase in rents. If you string these increases together you get an index in which rents were 100 in 1959 and <b data-fact="v8:facts.rentLast.rent" data-fmt="int"></b> in <span data-fact="v8:facts.rentLast.year"></span>. This concerns the development of rents nationally; it does not necessarily mean that everybody’s rent went up every year.</p>
+          <p>From 1996 until <span data-fact="v8:since1996.to"></span> rents went up <b data-fact="v8:since1996.rentPct" data-fmt="0"></b>% (consumer prices: <b data-fact="v8:since1996.cpiPct" data-fmt="0"></b>%).</p>
+          <p>Especially people that rent their home from private landlords experience housing costs as a burden: in <span data-fact="v8:burdenYear"></span> the median person in this group spent <b data-fact="v8:facts.burden.private" data-fmt="0"></b>% of their disposable income on housing costs. This percentage is <b data-fact="v8:facts.burden.poorestPrivate" data-fmt="0"></b>% for the poorest fifth in this category (tenants in homes regulated by a housing corporation: <span data-fact="v8:facts.burden.association" data-fmt="0"></span>%; homeowners: <span data-fact="v8:facts.burden.owners" data-fmt="0"></span>%).</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v8-index" data-gaze="fig-v8-index">
             <figcaption>
               <span class="viz-no">Figure 8.1, lines</span>
-              <p class="fig-title">National rents have risen each year since 1959</p>
-              <p class="fig-sub">Rent index, 1959 = 100, with consumer prices from 1996. Lower panel: the yearly rise by type of rental since 2015, %.</p>
+              <p class="fig-title">Every year since 1959 rents went up</p>
+              <p class="fig-sub">Development of rent price index (1959 = 100; consumer prices since 1996). Graph underneath: development (%) per type of rental dwelling since 2015.</p>
             </figcaption>
             <div class="legend" aria-hidden="true"><span><i class="key-line bg-price"></i>Rent</span><span><i class="key-line key-dash"></i>Consumer prices</span></div>
             <div class="chart" id="chart-v8-index"></div>
@@ -596,16 +602,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 8.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS measures July rent changes for the same homes and includes rent harmonisation when a new tenant pays more than the previous one. The index chains annual changes from 1959 = 100. The CPI begins at the rent index's 1996 level for comparison.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>As in Figure 6.1, the lines share one axis: rent is purple and consumer prices dashed. The source's mid-rent column is empty, so the lower panel shows associations, other regulated landlords and the liberalised sector.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>This index follows rents in existing homes, including changes of tenant. It differs from advertised asking rents faced by someone searching today. The low increase in 2021 coincides with that year's freeze on regulated rents; it does not mean the national rent level fell.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS measures the price increase (also taking into account harmonisation of rents, i.e. a higher rent for a new tenant compared to the previous tenant in the same dwelling) on 1 July each year for the same dwellings. By linking these annual developments an index since 1959 (1959 = 100) is formed. Consumer prices are the CBS consumer price index starting from the value of the rent price index in 1996.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>For consistency with fig. 6.1 one axis: rents in purple, consumer prices in dashed line. Since the source’s intermediate-rent column is empty (there’s literally a hole in the data), the graph underneath only shows housing associations, other regulated landlords and liberalised rental dwellings.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Development of rents in dwellings that are continuously occupied or in which the tenant has changed; not the development of advertised asking rents new tenants encounter. Low increase in 2021 coincides with the rent freeze for regulated dwellings that year; this does not mean the national rent level fell.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v8-burden" data-gaze="fig-v8-burden">
             <figcaption>
               <span class="viz-no">Figure 8.2, bars</span>
-              <p class="fig-title">Private renters face the heaviest housing bill</p>
-              <p class="fig-sub">Median share of disposable income spent on housing, by tenure</p>
+              <p class="fig-title">Private renter pays most</p>
+              <p class="fig-sub">Median percentage of disposable income that is spent on housing by ownership group</p>
             </figcaption>
             <div class="chart" id="chart-v8-burden"></div>
             <p class="fig-source">Source: CBS StatLine 85949NED (housing costs and housing burden of households).</p>
@@ -613,9 +619,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 8.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The woonquote expresses housing costs as a share of disposable household income. Costs include rent or mortgage costs, service charges, energy and local charges, with housing benefit deducted from the costs. Each bar shows the median for its group.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Bars are sorted by housing burden, with private renters in purple. The poorest-fifth category selects private renters within the lowest income quintile of all households.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>A median leaves the highest burdens out of view. Owners' measured costs include mortgage interest but exclude repayment of principal, which builds equity. Rent payments do not create ownership of the home.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Woonquote = housing costs (mortgage or rent) including service and energy costs and municipal taxes corrected for housing allowance divided by disposable income of the household. Median value of this share for households in each category.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Bars are sorted. Purple: households that rent privately. Lowest income group refers to the households in the lowest income quintile of all households (only households renting privately are taken into account).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Median conceals households paying much more. Costs for homeowners include interest but not paying back their mortgage (which builds equity; rent payments do not create ownership of the home).</div>
             </div>
           </figure>
         </div>
@@ -625,16 +631,16 @@
         <div class="page page--text text">
           <p class="runhead">The crisis, 8 continued</p>
           <h2 id="v8b-h">The 2024 rent law</h2>
-          <p>The Affordable Rent Act came into force on 1 July 2024, extending regulation into the mid-rent segment up to <b data-fact="v8:law.pointsCap" data-fmt="int"></b> points. The ministry initially estimated that about <span data-fact="v8:law.midRentHomes" data-fmt="int"></span> homes would have lower rents over time, later putting the figure at <span data-fact="v8:law.midRentHomesNew" data-fmt="int"></span>. These manually entered figures still need the source checks marked on the page.</p>
-          <p>On 1 January <span data-fact="v8:facts.landlords.year"></span>, landlords other than housing associations owned <b data-fact="v8:facts.landlords.homes" data-fmt="int"></b> rental homes, down <span data-fact="v8:facts.landlords.change" data-fmt="abs"></span> on the previous year. The last fall before that was in <span data-fact="v8:facts.landlords.lastFallBefore"></span>. The change followed the law's introduction, but these counts do not measure how many homes left the rental market because of it.</p>
-          <p>Rent regulation can lower rents for covered tenants, while a shrinking rental stock limits the choices available to newcomers. This edition does not chart investor sales tracked by the Kadaster because a checked source has not yet been added.</p>
+          <p>From 1 July 2024 the Affordable Rent Act is in force which also includes regulation for so-called ‘mid-rent’ homes (up to <b data-fact="v8:law.pointsCap" data-fmt="int"></b> points). According to a first estimate of the ministry this will result in about <span data-fact="v8:law.midRentHomes" data-fmt="int"></span> homes becoming cheaper in the long run (subsequently estimated at <span data-fact="v8:law.midRentHomesNew" data-fmt="int"></span>). More checks are needed on the information provided here (particularly the figures that were added by hand).</p>
+          <p>On 1 January <span data-fact="v8:facts.landlords.year"></span> landlords that are not housing corporations had <b data-fact="v8:facts.landlords.homes" data-fmt="int"></b> homes for rent, <span data-fact="v8:facts.landlords.change" data-fmt="abs"></span> fewer than a year ago (last time there was a decrease: <span data-fact="v8:facts.landlords.lastFallBefore"></span>). This does not say anything about the number of homes that as a result of this act has been taken of the rental market, only that this development took place after introduction of this act.</p>
+          <p>Rent regulation can lower rents for covered tenants; a smaller rental stock limits the offer for new tenants. Number of rental dwellings sold by investors (recorded by the Kadaster) is not visualised: there is no source checked for this edition yet.</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v8-landlords" data-gaze="fig-v8-landlords">
             <figcaption>
               <span class="viz-no">Figure 8.3, bars</span>
               <p class="fig-title">Fewer homes from private landlords</p>
-              <p class="fig-sub">Rental homes owned by landlords other than housing associations, on 1 January</p>
+              <p class="fig-sub">Number of rental homes in ownership of landlords (other than housing associations) in the Netherlands on 1 January</p>
             </figcaption>
             <div class="chart" id="chart-v8-landlords"></div>
             <p class="fig-source">Source: CBS StatLine 82900NED (housing stock by ownership).</p>
@@ -642,16 +648,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 8.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The series counts rental homes owned by individuals, companies and institutional investors outside housing associations. CBS measures the stock on 1 January, making 2025 the first observation after the law took effect.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One bar per year; purple marks the bar after the law's introduction.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>One annual fall does not establish a trend or a policy effect. The stock also fell in 2015, 2018 and 2019. A landlord's sale can transfer a home into owner-occupation, reducing rental supply without reducing the total housing stock.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">All rental dwellings not owned by a housing association (so dwellings owned by private landlords, corporations and institutionele investors). Stock of dwellings according to CBS on 1 January, meaning that 2025 is the first number after the act.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One bar per year, bar after introduction of the law in purple</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>One year is an indication but not a trend or a policy effect: there was also a decrease in 2015, 2018 and 2019. Dwellings sold by landlords can become owner-occupied: the dwelling leaves the rental market but not the stock of dwellings.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v8-reactions" data-gaze="fig-v8-reactions">
             <figcaption>
               <span class="viz-no">Figure 8.4, lines</span>
-              <p class="fig-title">More responses per listing after 2021</p>
-              <p class="fig-sub">Average responses per rental listing on Pararius, selected quarters</p>
+              <p class="fig-title">More responses per ad after 2021</p>
+              <p class="fig-sub">Average number of responses per ad on Pararius website in certain quarters</p>
             </figcaption>
             <div class="chart" id="chart-v8-reactions"></div>
             <p class="fig-source">Source: Pararius, rental market reports (figures pending a check of the source).</p>
@@ -659,9 +665,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 8.4 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">Pararius reports average responses per listing on its platform. The selected quarters come from the editor's plan, and their values still need checking against the original market reports.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The line joins the selected quarters and stays dashed while the source values remain unchecked. The rent law's introduction is marked for context.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The Pararius interpretation cited here is that fewer responses need not mean less competition: users may respond more selectively, and fewer homes may reach the platform. That explanation also needs checking against the original report.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Average number of reactions per offer according to Pararius. The quarters are mentioned in the redactieplan; the figures are still to be determined once we have analysed the reports.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Responses are connected with a line in certain quarters (dotted line as long as source data are not verified). For reference the date of introduction of the law is indicated</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>According to Pararius it does not follow from a decrease in the number of reactions per offer that there is less competition: tenants get used to reacting on fewer offers that suit them better and fewer offers are published on the website. That explanation also needs checking against the original report.</div>
             </div>
           </figure>
         </div>
@@ -678,8 +684,8 @@
           <figure class="viz" id="fig-v8-text" data-gaze="fig-v8-text">
             <figcaption>
               <span class="viz-no">Figure 8.5, text network</span>
-              <p class="fig-title">The vocabulary of housing motions in the Tweede Kamer</p>
-              <p class="fig-sub">Terms are linked when they share motions more often than expected by chance. Dot size shows the share of motions using a term; colour shows its theme. Hover for details.</p>
+              <p class="fig-title">Keywords in motions about housing in the House of Representatives (Tweede Kamer)</p>
+              <p class="fig-sub">Words that in more cases than one would expect randomly occur in the same motion. Size of dot = percentage of motions in which the word occurs. Colour = subject. Move your mouse over the dots.</p>
             </figcaption>
             <div class="legend" id="legend-v8-text" aria-hidden="true"></div>
             <div class="seg" id="seg-v8-text" role="group" aria-label="Period"></div>
@@ -702,19 +708,19 @@
         <div class="page page--text text">
           <p class="runhead">Geography, 9</p>
           <h2 id="v9-h">A crisis with a postcode</h2>
-          <p>In <span data-fact="map:year"></span>, the median municipality's average sale price was equivalent to <b data-fact="map:facts.median" data-fmt="1"></b> years of median disposable household income. The ratio reached ten years or more in <b data-fact="map:facts.above10" data-fmt="int"></b> of the <span data-fact="map:facts.count" data-fmt="int"></span> municipalities with enough data.</p>
-          <p><span data-fact="map:facts.top.0.name"></span> (<span data-fact="map:facts.top.0.ratio" data-fmt="1"></span>), <span data-fact="map:facts.top.1.name"></span> and <span data-fact="map:facts.top.2.name"></span> are among the municipalities with the highest ratios. Amsterdam stands at <span data-fact="map:facts.top.3.ratio" data-fmt="1"></span>. At the lower end, including places in Zeeland and Limburg and <span data-fact="map:facts.bottom.4.name"></span>, the ratio is around six years.</p>
-          <p>The ratio rose in <b data-fact="map:facts.rose" data-fmt="int"></b> of the <span data-fact="map:facts.compared" data-fmt="int"></span> municipalities that can be compared with 2015. The statement excludes municipalities without comparable data.</p>
-          <p>In 2025, <b data-fact="moves:facts.total" data-fmt="int"></b> people moved between Dutch municipalities. Amsterdam had a net outflow of <b data-fact="moves:facts.ams.net" data-fmt="abs"></b>; <span data-fact="moves:facts.ams.cheapShare" data-fmt="pct"></span> of those leaving went to municipalities with lower average sale prices. Nationally, moves to dearer places (<span data-fact="moves:facts.pricier" data-fmt="int"></span>) and cheaper places (<span data-fact="moves:facts.cheaper" data-fmt="int"></span>) were close in number. The figures do not tell us why people moved or what they personally paid.</p>
-          <p class="more"><a href="/moves.html">Open the full interactive network</a></p>
-          <p>In 2013, the median municipal average sale price was €<span data-fact="v9:facts.2013.median" data-fmt="int"></span>, and <span data-fact="v9:facts.2013.over400"></span> municipalities averaged at least €400,000. By 2020, the corresponding figures were €<span data-fact="v9:facts.2020.median" data-fmt="int"></span> and <span data-fact="v9:facts.2020.over400"></span> municipalities. In 2025, the latest available year, the median was €<b data-fact="v9:facts.2025.median" data-fmt="int"></b>; <b data-fact="v9:facts.2025.over400"></b> of <span data-fact="v9:facts.2025.count"></span> municipalities were above the threshold.</p>
+          <p>In <span data-fact="map:year"></span> in the municipality that forms the median the average price someone pays for a home costs <b data-fact="map:facts.median" data-fmt="1"></b> times the disposable income of the median household in that same municipality. In <b data-fact="map:facts.above10" data-fmt="int"></b> out of <span data-fact="map:facts.count" data-fmt="int"></span> municipalities (for which enough information is available) this number is ten or higher.</p>
+          <p>Examples of municipalities with a high number: <span data-fact="map:facts.top.0.name"></span> (<span data-fact="map:facts.top.0.ratio" data-fmt="1"></span>), <span data-fact="map:facts.top.1.name"></span> and <span data-fact="map:facts.top.2.name"></span>. Amsterdam: <span data-fact="map:facts.top.3.ratio" data-fmt="1"></span>. Examples of municipalities with a low number (about six): municipalities in Zeeland and Limburg, <span data-fact="map:facts.bottom.4.name"></span>.</p>
+          <p>In <b data-fact="map:facts.rose" data-fmt="int"></b> of the <span data-fact="map:facts.compared" data-fmt="int"></span> municipalities where a comparison can be made with 2015 this number went up (in other municipalities no comparison can be made).</p>
+          <p>In 2025 <b data-fact="moves:facts.total" data-fmt="int"></b> people moved from one municipality to another. In Amsterdam <b data-fact="moves:facts.ams.net" data-fmt="abs"></b> more people moved out than moved in; <span data-fact="moves:facts.ams.cheapShare" data-fmt="pct"></span> of all people leaving Amsterdam moved to a municipality where homes are on average cheaper. Nationally about as many people moved to a more expensive municipality (<span data-fact="moves:facts.pricier" data-fmt="int"></span>) as to a cheaper one (<span data-fact="moves:facts.cheaper" data-fmt="int"></span>). These numbers say nothing about the reasons people moved or the amount people paid themselves for a home.</p>
+          <p class="more"><a href="./moves.html">Open the full interactive network</a></p>
+          <p>In 2013 in the municipality that forms the median someone paid on average €<span data-fact="v9:facts.2013.median" data-fmt="int"></span> for a home; in <span data-fact="v9:facts.2013.over400"></span> municipalities people paid on average at least €400,000. In 2020 these numbers were €<span data-fact="v9:facts.2020.median" data-fmt="int"></span> and <span data-fact="v9:facts.2020.over400"></span> municipalities respectively. In 2025 (latest available year) someone paid in the median municipality €<b data-fact="v9:facts.2025.median" data-fmt="int"></b> for a home; in <b data-fact="v9:facts.2025.over400"></b> out of <span data-fact="v9:facts.2025.count"></span> municipalities people paid on average at least €400,000.</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v9-map" data-gaze="fig-v9-map">
             <figcaption>
               <span class="viz-no">Figure 9.1, map</span>
-              <p class="fig-title">Years of income needed to buy the average home, by municipality</p>
-              <p class="fig-sub">Average sale price of existing homes divided by median disposable household income, <span data-fact="map:year"></span></p>
+              <p class="fig-title">Years of income to purchase an average house in NL per municipality</p>
+              <p class="fig-sub">Ratio of average selling price of existing houses and median disposable income of households in NL in <span data-fact="map:year"></span> per municipality</p>
             </figcaption>
             <div class="legend" id="legend-v9-map" aria-hidden="true"></div>
             <div class="chart chart--map" id="chart-v9-map"></div>
@@ -724,9 +730,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 9.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS 83625NED supplies average sale prices from Kadaster transactions. CBS 86380NED supplies median disposable household income using its 2026 regional classification. The build script selects the latest year with at least 95% coverage in both series. Schiermonnikoog, Vlieland and Rozendaal have too few sales and remain grey.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Five classes use breaks at 7, 8, 9 and 10 years on one purple scale. Province outlines help orientation. The lower panel places each province's 2015 and latest values on one axis, making change visible through position.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Large municipalities occupy more of the map regardless of population. Different class breaks would change the colour of many places. Average sale prices also depend on the mix of properties sold. The ratio leaves out mortgage rates, deposits and individual circumstances.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Average sale price (83625NED, Kadaster) of sold existing dwellings and median disposable income (86380NED, 2026 regional classification) of private households, both per municipality. The build script chooses the most recent year in which at least 95% of the municipalities has data available for both subjects. There’s hardly any transaction on Schiermonnikoog, Vlieland and in Rozendaal so these municipalities remain grey.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Choropleth map, 5 classes, monochrome. The class intervals are set at 7, 8, 9 and 10 years so the legend has clear values. Provinces are marked. The map underneath shows per province both the situation in 2015 and in the most recent year available: the development is readable from the position of the provinces (not from a second colouring).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The average sale price of a municipality is very dependent on the type of house (flat or villa) that gets sold in that municipality. Different class boundaries can result in many municipalities (easily dozens) switching from one color to another. Large municipalities occupy more of the map regardless of population. The ratio leaves out mortgage rates, deposits and individual circumstances.</div>
             </div>
           </figure>
         </div>
@@ -739,7 +745,7 @@
             <figcaption>
               <span class="viz-no">Figure 9.2, small multiples</span>
               <p class="fig-title">The wave, in three moments</p>
-              <p class="fig-sub">Average sale price of existing homes for 2025 municipalities, 2013, 2020 and 2025, on one scale</p>
+              <p class="fig-sub">Average selling price existing homes per municipality in NL in 2013, 2020 and 2025 on the same scale</p>
             </figcaption>
             <div class="legend" id="legend-v9-prices" aria-hidden="true"></div>
             <div class="chart" id="chart-v9-prices"></div>
@@ -748,16 +754,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 9.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The maps use CBS average sale prices for each municipality and year, drawn on 2025 boundaries. A municipality created by a later merger may have no historical value under its current code.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>All three maps use the same five price classes, so each colour means the same thing in every year. Using 2025 municipal codes leaves <span data-fact="v9:unmatched.2013"></span> municipalities without values in 2013, <span data-fact="v9:unmatched.2020"></span> in 2020 and <span data-fact="v9:unmatched.2025"></span> in 2025. The series ends in 2025; there is no 2026 map.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Prices are nominal transaction averages. In places with few sales, changes in the homes sold can produce large year-to-year movements.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Choropleth map showing development of the average sale price of houses per municipality (nominal). Source: CBS (83625NED). All municipalities as in 2025; when multiple municipalities have been combined into one after a certain year, the average sale price is not known separately for those municipalities in years before that combination.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The three maps use the same five price categories, meaning that each colour represents the same thing in each year. In 2013 information is lacking for <span data-fact="v9:unmatched.2013"></span> municipalities according to the 2025 categorisation, in 2020 for <span data-fact="v9:unmatched.2020"></span> municipalities and in 2025 for <span data-fact="v9:unmatched.2025"></span> municipalities. As 2025 is the latest available year there is no map for 2026.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The average sale price of a municipality can change a lot from year to year, especially for municipalities where few houses are sold. Prices are nominal transaction averages.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v9-rent" data-gaze="fig-v9-rent">
             <figcaption>
               <span class="viz-no">Figure 9.3, dots</span>
               <p class="fig-title">Rents rose almost everywhere alike</p>
-              <p class="fig-sub">Rent increase on 1 July 2026 by province and in the four largest cities</p>
+              <p class="fig-sub">Rent increase on 1 July 2026 per province and in the four large cities</p>
             </figcaption>
             <div class="legend" aria-hidden="true"><span><i class="key-block bg-price"></i>big city</span><span><i class="key-block bg-muted"></i>province</span></div>
             <div class="chart" id="chart-v9-rent"></div>
@@ -766,16 +772,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 9.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS measures the annual July rent increase for the same homes, including rent harmonisation, by province and for Amsterdam, Rotterdam, The Hague and Utrecht city.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Regions are ranked by rent increase. The four cities are purple; a reference line shows the national rate.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The observed regional spread is narrow. National caps on regulated rent increases are relevant context, but this chart does not measure their separate effect. Similar percentage rises can still apply to very different rent levels.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Average annual increase in rent (including harmonization of rents) for existing homes per province and for Amsterdam, Rotterdam, The Hague and (city of) Utrecht. Source: CBS.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Provinces are ordered on increase in rent. The four large cities are in purple and the average increase in NL is indicated with a line</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>There is little difference between provinces. National caps on regulated rent increases are relevant context; this chart does not isolate their effect. What does vary is the level of rent and waiting times.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v9-moves" data-gaze="fig-v9-moves">
             <figcaption>
               <span class="viz-no">Figure 9.4, network</span>
-              <p class="fig-title">The moves network: eight housing regions</p>
-              <p class="fig-sub">Municipalities are positioned by their strongest moving ties and coloured by detected region. Hover over a dot for details.</p>
+              <p class="fig-title">Moving patterns in NL in 8 regions</p>
+              <p class="fig-sub">Municipalities are placed according to their main relation in moving patterns and coloured according to region (see detection regions). Move the cursor over a municipality</p>
             </figcaption>
             <div class="legend" id="legend-v9-moves" aria-hidden="true"></div>
             <div class="seg" id="seg-v9-moves" role="group" aria-label="Layout">
@@ -787,9 +793,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 9.4 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS 81734NED records moves between the 342 Dutch municipalities in 2025. Population comes from 86165NED and average sale prices from 83625NED. International moves are excluded. Gilze en Rijen, Cranendonck and Westerwolde have reception centres and net outflows equal to 27% to 54% of registered population; they remain in the data but are excluded from region detection.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Louvain detects communities from moves in both directions, with resolution 1 and a fixed seed. Across 20 other seeds, mean adjusted Rand agreement is <span data-fact="moves:facts.stability.ariMean" data-fmt="2"></span>. For the force layout, flow is divided by the geometric mean of each municipality's total. Each municipality keeps its six strongest normalised ties for the layout, and the displayed network draws three routes per municipality.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Changing Louvain's resolution changes the number of regions: 0.6 gives <span data-fact="moves:facts.stability.resolutions.0.regions"></span> and 1.5 gives <span data-fact="moves:facts.stability.resolutions.4.regions"></span>. 'Cheaper' compares average municipal sale prices, including for movers who are renters or students, so it says nothing certain about an individual's housing costs. Keeping only strong ties makes the network's structure clearer while leaving out some of its volume.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Moves between municipalities (81734NED), number of inhabitants (86165NED) and average sale price of houses (nominal, 83625NED) for all 342 municipalities in the Netherlands in 2025 (boundaries as in 2025). Source: CBS. Does not include migration from and towards countries outside of the Netherlands. Not included in regions are Gilze en Rijen, Cranendonck and Westerwolde that have a center for the reception of asylum seekers and have a negative migration balance (net migration) equal to between -27% and -54% of registered population.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Communities were calculated with the Louvain method taking into account moves in both directions (resolution 1). Results using a different (but fixed) start situation (‘seed’) show great agreement with the results presented here (average agreement between results using 20 other seeds based on the adjusted Rand index: <span data-fact="moves:facts.stability.ariMean" data-fmt="2"></span>). For the visualisation (‘force layout’) the amount of people that moved between two municipalities was divided by the geometric average of the total amount of people that moved to and from these municipalities and for each municipality only the six strongest normalised ties were retained. In the figure three connections per municipality are shown.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Using a different resolution in the Louvain method results in different numbers of regions (for instance using 0.6 there are <span data-fact="moves:facts.stability.resolutions.0.regions"></span> regions and using 1.5 there are <span data-fact="moves:facts.stability.resolutions.4.regions"></span>). The word ‘cheaper’ refers to the municipality’s average price someone pays for a home and thus doesn’t say anything about the price for an individual (this can concern renting people or for instance students). Retaining only the strongest normalised connections stresses the structure of the network at the cost of ignoring part of the amount of people that moved.</div>
             </div>
           </figure>
         </div>
@@ -800,16 +806,16 @@
         <div class="page page--text text">
           <p class="runhead">What now, 10</p>
           <h2 id="v10-h">The road to 2%</h2>
-          <p>New construction has remained below the 100,000 benchmark since its introduction. Homes also take longer to build: the median time from permit to completion rose from <b data-fact="v10:leadFirst" data-fmt="1"></b> months in <span data-fact="v10:leadFirstYear"></span> to <b data-fact="v10:leadLast" data-fmt="1"></b> in <span data-fact="v10:leadLastYear"></span>.</p>
-          <p>CBS projects <span data-fact="v10:singleShareOfGrowth.added" data-fmt="int"></span> additional households by 2050. Single-person households account for <b data-fact="v10:singleShareOfGrowth.share" data-fmt="pct"></b> of that increase.</p>
-          <p>The Primos forecast cited here puts a return to the 2% shortage benchmark in <b data-fact="v10:endRange"></b> if roughly 100,000 homes are added each year. Reaching it by 2031 would require <span data-fact="v10:needed2031" data-fmt="int"></span> annually. These report figures still need the marked source checks. The website does not calculate its own end date.</p>
+          <p>Ever since its introduction fewer than 100,000 homes a year have been built. It also takes longer to build a home: from permit till finished it took in median <b data-fact="v10:leadFirst" data-fmt="1"></b> months in <span data-fact="v10:leadFirstYear"></span> and <b data-fact="v10:leadLast" data-fmt="1"></b> months in <span data-fact="v10:leadLastYear"></span>.</p>
+          <p>CBS expects that by 2050 there will be <span data-fact="v10:singleShareOfGrowth.added" data-fmt="int"></span> extra households of which <b data-fact="v10:singleShareOfGrowth.share" data-fmt="pct"></b> will consist of one person.</p>
+          <p>According to this Primos calculation, still to be checked if correct, if every year about 100,000 homes would be built the shortage of homes will again be about 2% in <b data-fact="v10:endRange"></b>. To achieve this in 2031 every year <span data-fact="v10:needed2031" data-fmt="int"></span> homes should be built. This website doesn’t make such a calculation itself (to determine a year).</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v10-completions" data-gaze="fig-v10-completions">
             <figcaption>
               <span class="viz-no">Figure 10.1, bars</span>
               <p class="fig-title">Not once at 100,000</p>
-              <p class="fig-sub">New-build completions each year since 2015, compared with the national target</p>
+              <p class="fig-sub">Development of number of newly built homes in NL per year since 2015 compared to ambition</p>
             </figcaption>
             <div class="chart" id="chart-v10-completions"></div>
             <p class="fig-source">Source: CBS StatLine 82235NED (housing stock and flows). Target: Nationale Woonagenda 2022 to 2030.</p>
@@ -817,16 +823,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 10.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">Annual new construction as in Figure 2.1, shown from 2015.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One bar per year, with a line for the target.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The 100,000 benchmark dates from 2022. From <span data-fact="v10:pace.from"></span> to <span data-fact="v10:pace.to"></span>, an average of about <span data-fact="v10:pace.mean" data-fmt="int"></span> homes was completed each year. The benchmark is <span data-fact="v10:pace.ratio"></span> times that construction pace.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">New builds per year as in graph 2.1 but only since 2015</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>One bar per year and a line for the ambition</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The introduction of this norm dates from 2022. Between <span data-fact="v10:pace.from"></span> and <span data-fact="v10:pace.to"></span> on average <span data-fact="v10:pace.mean" data-fmt="int"></span> homes a year were built; the norm is <span data-fact="v10:pace.ratio"></span> times this earlier pace.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v10-lead" data-gaze="fig-v10-lead">
             <figcaption>
               <span class="viz-no">Figure 10.2, line</span>
               <p class="fig-title">A new home takes longer</p>
-              <p class="fig-sub">Median months from building permit to completion of a new home, by quarter</p>
+              <p class="fig-sub">Median duration in months between a building permit and finishing of building a new home per quarter</p>
             </figcaption>
             <div class="chart" id="chart-v10-lead"></div>
             <p class="fig-source">Source: CBS StatLine 86260NED (lead time of new-build homes).</p>
@@ -834,16 +840,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 10.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS reports the median time from permit to completion for homes completed in each quarter. The unit is months.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>A line joins the quarters; the latest is labelled.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The completed homes in recent quarters typically took more than two years from permit to completion. An increase in permits can therefore take time to appear in completed-home counts; the median does not predict every project's duration.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">Median duration (in months) between issuing a building permit and finishing a home, for homes that were finished in that quarter. Source: CBS.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Durations are connected with a line, last quarter is indicated</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Recently completed homes typically took more than 2 years from getting a building permit until the home is ready to use. Therefore increases in permits take some time before resulting in new available homes. The median does not predict every project’s duration.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v10-households" data-gaze="fig-v10-households">
             <figcaption>
               <span class="viz-no">Figure 10.3, lines</span>
-              <p class="fig-title">Most additional households will be single-person households</p>
-              <p class="fig-sub">Private households by size, CBS forecast to 2050</p>
+              <p class="fig-title">Majority of new households in NL will consist of one person</p>
+              <p class="fig-sub">Development of households in NL by size according to CBS-prognosis till 2050</p>
             </figcaption>
             <div class="chart" id="chart-v10-households"></div>
             <p class="fig-source">Source: CBS StatLine 86030NED (household forecast).</p>
@@ -851,9 +857,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 10.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">CBS projects the numbers of private households with one person and with two or more people on 1 January each year through 2050.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Two household-size series share an axis; single-person households are purple.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>This is a household projection based on assumptions about migration, births and living arrangements. Smaller households require more homes for a given population, but the projected counts are not observed outcomes.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">CBS-prognosis on the development of the number of households in NL that consist of one person and the number of households that consist of at least two persons on 1 January of each year till 2050</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Development of two types of households on the same scale; households of one person in purple</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Projection of the number of households; not a count. It is made using a number of assumptions, among others about the number of births and migration and how we are living (number of persons per household, etc.). Less persons living in a home results in more homes being needed for an equal amount of persons.</div>
             </div>
           </figure>
         </div>
@@ -864,16 +870,16 @@
         <div class="page page--text text">
           <p class="runhead">What now, 11</p>
           <h2 id="v11-h">Where would <span data-fact="v11:homes" data-fmt="int"></span> homes go?</h2>
-          <p>This exercise asks how much land it would take to build the estimated shortage of <b data-fact="v11:shortage" data-fmt="int"></b> homes at once. That is <span data-fact="v11:shortagePct" data-fmt="1"></span>% of the stock, against a cited healthy-market benchmark of about <span data-fact="v11:healthyPct"></span>%. The shortage figures still need the report-source checks marked on this page.</p>
-          <p>These homes would accommodate between <b data-fact="v11:people.0" data-fmt="int"></b> and <b data-fact="v11:people.1" data-fmt="int"></b> people under the assumed occupancy rates. The lower estimate uses 1.5 people per home; the upper uses the Dutch average of <span data-fact="v11:perHome.average" data-fmt="2"></span>. Neither is a prediction of who would actually move in.</p>
-          <p>At the national density used here, a full city, including roads, shops, schools, parks and business parks, would cover <b data-fact="v11:nl.cityKm2" data-fmt="int"></b> km². That is about <span data-fact="v11:facts.lakeShare"></span>% of the Markermeer's <span data-fact="v11:markermeer" data-fmt="int"></span> km². Adding the country's wider mix of farmland and nature brings the estimate to <b data-fact="v11:nl.provinceKm2" data-fmt="int"></b> km², against Flevoland's <span data-fact="v11:flevolandLand" data-fmt="int"></span> km² of land.</p>
+          <p>In this calculation the missing homes (<b data-fact="v11:shortage" data-fmt="int"></b> homes or <span data-fact="v11:shortagePct" data-fmt="1"></span>% of all homes; still to be checked) are built at once and it is calculated how much space this would take. A healthy market according to this source has a shortage of about <span data-fact="v11:healthyPct"></span>%, also to be checked.</p>
+          <p>Depending on the number of people living in a home these homes would be lived in by between <b data-fact="v11:people.0" data-fmt="int"></b> (assuming 1.5 people per home) and <b data-fact="v11:people.1" data-fmt="int"></b> (assuming the Dutch average of <span data-fact="v11:perHome.average" data-fmt="2"></span> people per home). This is no prediction of the number of people that would actually live in these homes.</p>
+          <p>Using the Dutch average number of homes per hectare such a city (including space for traffic infrastructure, shops, education, recreation, greenery and business parks) would take <b data-fact="v11:nl.cityKm2" data-fmt="int"></b> km2 (the Markermeer is <span data-fact="v11:markermeer" data-fmt="int"></span> km2; so this city would take about <span data-fact="v11:facts.lakeShare"></span>% of the Markermeer). Including on Dutch average space for agriculture and nature this number is <b data-fact="v11:nl.provinceKm2" data-fmt="int"></b> km2 (the size of Flevoland excluding water is <span data-fact="v11:flevolandLand" data-fmt="int"></span> km2).</p>
         </div>
         <div class="page page--visual">
           <figure class="viz" id="fig-v11-area" data-gaze="fig-v11-area">
             <figcaption>
               <span class="viz-no">Figure 11.1, area comparison</span>
               <p class="fig-title">The city fits; the province does not</p>
-              <p class="fig-sub">Land for 384,000 homes, as a full city and as a province with the country’s land mix, against the Markermeer and Flevoland, km²</p>
+              <p class="fig-sub">Thought experiment to visualize the area for 384.000 homes: how large would an area have to be that would contain enough space for 384.000 new homes (1) if everything is build like a city; (2) if everything is build like the Netherlands (including all types of areas as in the Netherlands, except water). Visualized next to the Markermeer and the province of Flevoland. Area in km².</p>
             </figcaption>
             <div class="chart" id="chart-v11-area"></div>
             <p class="fig-source">Source: CBS StatLine 86211NED (land use, 2022) and 86165NED (homes and population, 2025); ABF Research, Primos 2026 (the shortage); Rijkswaterstaat (Markermeer).</p>
@@ -881,9 +887,9 @@
               <div class="tabs" role="tablist" aria-label="Figure 11.1 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The calculation uses the home count on 1 January 2025 and CBS's 2022 land-use map. Residential density is <span data-fact="v11:nl.homesPerHa" data-fmt="1"></span> homes per hectare nationally and <span data-fact="v11:flevoland.homesPerHa" data-fmt="1"></span> in Flevoland. The full-city calculation also allows for shops, schools, business parks, roads, green space, sports grounds, allotments and cemeteries.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Square areas are proportional to land area. The residential land needed for 384,000 homes is multiplied by the full-city-to-residential-land ratio, <span data-fact="v11:nl.cityRatio" data-fmt="2"></span> nationally. Dividing by the city's <span data-fact="v11:nl.cityShare" data-fmt="1"></span>% share of all land gives the province estimate. Pairing 2022 land use with 2025 homes may overstate density.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The comparison illustrates how assumptions about surrounding land change the scale of the exercise. It is not a proposal to build in the Markermeer, nor an assessment of whether any location is legally or physically suitable.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">For this calculation the number of homes on 1 January 2025 and the usage of space according to CBS from 2022 have been used. Nationally on average there are <span data-fact="v11:nl.homesPerHa" data-fmt="1"></span> homes built on one hectare of residential land (in Flevoland: <span data-fact="v11:flevoland.homesPerHa" data-fmt="1"></span>). Also space for shops, education, business parks, traffic infrastructure, recreation (including sports fields and cemeteries and allotments) and greenery has been taken into account.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The size of the areas is according to the size of the land. To calculate the land needed for building all homes that are lacking now (384,000) the land for building homes is calculated and multiplied with the number that shows how much bigger space needed for a city (see previous box) is than space for building homes (on Dutch average: <span data-fact="v11:nl.cityRatio" data-fmt="2"></span>). To calculate the size including space for agriculture and nature this number is divided by the percentage a city takes of all land (on Dutch average: <span data-fact="v11:nl.cityShare" data-fmt="1"></span>%). Combining the usage of land from 2022 with the number of homes from 2025 might lead to an overestimation of the number of homes built per hectare.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Nobody is suggesting to build all these new homes in for instance the Markermeer. It is a way of showing how much space these homes and surrounding land uses would occupy. And of course also to show that you can not just build a city, but that you also need the farms, nature, water, etc. around it. It does not assess whether any location is legally or physically suitable.</div>
             </div>
           </figure>
         </div>
@@ -895,8 +901,8 @@
           <figure class="viz" id="fig-v11-cities" data-gaze="fig-v11-cities">
             <figcaption>
               <span class="viz-no">Figure 11.2, ranking</span>
-              <p class="fig-title">Woningdam would rank second or third by population</p>
-              <p class="fig-sub">The ten largest municipalities on 1 January 2025, with Woningdam's population shown as a range</p>
+              <p class="fig-title">Woningdam would rank 2nd or 3rd</p>
+              <p class="fig-sub">The 10 municipalities in NL with the most inhabitants on 1 January 2025 and indication of Woningdam</p>
             </figcaption>
             <div class="chart" id="chart-v11-cities"></div>
             <p class="fig-source">Source: CBS StatLine 86165NED (key figures per municipality, 2025); ABF Research, Primos 2026.</p>
@@ -904,16 +910,16 @@
               <div class="tabs" role="tablist" aria-label="Figure 11.2 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">Municipal populations are measured on 1 January 2025. Woningdam's lower population estimate multiplies 384,000 homes by 1.5 people per home; the upper estimate uses the national average of <span data-fact="v11:perHome.average" data-fmt="2"></span>.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Municipalities are ranked by population. Woningdam is a purple range, placed using its upper estimate.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>The range is sensitive to household size. If the additional homes mainly house people living alone or in small households, the population would be nearer the lower bound. No probability is assigned to either end.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">The populations of municipalities concern 1 January 2025. For Woningdam the lower number of inhabitants is calculated by multiplying the number of homes lacking (384,000) with 1.5 people living per home and the higher number using the Dutch average of <span data-fact="v11:perHome.average" data-fmt="2"></span> people living per home.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Municipalities are ordered on number of inhabitants. Woningdam is indicated in purple with a range and is placed according to the high number of the range</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>If these 384.000 homes are mostly for smaller households (compared to the current average), a lot of them living by themselves, the population would be nearer the lower bound. No probability is assigned to either end.</div>
             </div>
           </figure>
           <figure class="viz" id="fig-v11-mix" data-gaze="fig-v11-mix">
             <figcaption>
               <span class="viz-no">Figure 11.3, 100% bars</span>
-              <p class="fig-title">A city needs more than homes</p>
-              <p class="fig-sub">Land-use shares in a full city and across the country, % of area, 2022</p>
+              <p class="fig-title">Cities are more than housing</p>
+              <p class="fig-sub">Breakdown of areas in cities and in NL (in % of total area) in 2022</p>
             </figcaption>
             <div class="chart" id="chart-v11-mix"></div>
             <p class="fig-source">Source: CBS StatLine 86211NED (land use, 2022).</p>
@@ -921,18 +927,18 @@
               <div class="tabs" role="tablist" aria-label="Figure 11.3 notes">
                 <button role="tab" data-tab="data">Data</button><button role="tab" data-tab="method">Method</button><button role="tab" data-tab="reading">Reading</button>
               </div>
-              <div class="tabpanel" role="tabpanel" data-tab="data">The full-city category includes built-up land, transport, urban green space, sports grounds, allotments, daytime recreation and cemeteries. The national mix includes all land and excludes water.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>Each bar totals 100%, with residential land in purple. Labels appear where they fit; hover to see the other categories.</div>
-              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Residential land makes up <span data-fact="v11:cityMix.0.share" data-fmt="0"></span>% of the full-city category. Across all national land, <span data-fact="v11:provinceMix.0.share" data-fmt="0"></span>% is farmland and <span data-fact="v11:provinceMix.1.share" data-fmt="0"></span>% is nature. Including those wider uses makes the province estimate much larger.</div>
+              <div class="tabpanel" role="tabpanel" data-tab="data">(1) all build up area + green areas in the city + traffic areas + sports areas + allotments + cemeteries + areas used for recreation during daytime; (2) all types of areas as in the Netherlands (except water).</div>
+              <div class="tabpanel" role="tabpanel" data-tab="method" hidden>The sum of areas per city and NL equals 100%, the area for housing is in purple. As many labels are indicated as fit, move the cursor over the graph to see the other areas</div>
+              <div class="tabpanel" role="tabpanel" data-tab="reading" hidden>Residential land nationally on average takes <span data-fact="v11:cityMix.0.share" data-fmt="0"></span>% of the space a city needs (see previous box). Nationally on average <span data-fact="v11:provinceMix.0.share" data-fmt="0"></span>% of all space is used for agriculture and <span data-fact="v11:provinceMix.1.share" data-fmt="0"></span>% is nature. Therefore calculating also the space needed for agriculture and nature leads to a much bigger size.</div>
             </div>
           </figure>
-          <p class="fig-source viz--span">The calculation combines CBS land use for 2022 with homes counted on 1 January 2025. These dates differ, so the resulting density is an approximation rather than a contemporaneous observation.</p>
+          <p class="fig-source viz--span">Land use types according to CBS map 2022. Amount of homes counted on 1 January 2025. Therefore density of homes is slightly to high (less than 5%).</p>
         </div>
       </section>
 
       <section class="coda" id="about">
-        <p>Construction, prices and access are connected in these charts, but they do not establish a single cause of the shortage. Buyers, social-housing applicants and market-rent tenants face different pressures, with large differences between places. The nitrogen and grid figures raise further questions whose sources still need checking. The original seven figures remain in <a href="/story.html">the seven-figure story</a>, with the course write-up in <a href="/blueprint.html">the blueprint</a>.</p>
-        <p class="note"><strong>Data and method.</strong> Numbers in the text come from the same files as the charts. <code>npm run data:fetch</code> downloads sources into <code>data/raw</code>, recording retrieval dates and checksums in <code>MANIFEST.json</code>. Figures entered by hand from reports sit in <code>data/manual</code>, with their page or table; a dotted underline marks those whose sources still need checking. <code>npm run data:build</code> rebuilds the figures from those files alone. The <a href="/datasets.html">dataset explorer</a> contains the tables, and the <a href="/moves.html">full network</a> shows the moving ties. Eye tracking runs entirely in this browser; camera images are not uploaded.</p>
+        <p>These graphs link issues on construction and housing, accessibility and the price level. They don’t show the cause(s) of the housing shortage, but show tensions for people looking for a house to buy, in social housing and renting on the free market. There are large differences per region. Other graphs point to limiting factors like nitrogen and electricity capacity, but sources are not yet certain (see below). These graphs complement the <a href="./story.html">story with 7 graphs</a> (see <a href="./blueprint.html">blueprint</a> for the text with 7 graphs).</p>
+        <p class="note"><strong>Data and methods.</strong> All numbers in the text are extracted from the same data sources as used for the graphs. API data sources are downloaded with <code>npm run data:fetch</code> to <code>data/raw</code> (date of download and checksum are added to <code>MANIFEST.json</code>). Figures copied manually from reports are stored in <code>data/manual</code> including reference to page or table. Figures whose sources have to be checked yet are underlined with a dotted line. All graphs can be recalculated with <code>npm run data:build</code> using the data files only. See <a href="./datasets.html">dataset explorer</a> for all tables and <a href="./moves.html">moving patterns</a> for all relations. Eye tracking is done completely within this website and the image from the camera does not leave this website.</p>
       </section>
     </main>
 

@@ -12,25 +12,20 @@
     />
   </head>
   <body>
-    <!--
-      DRAFT for the group to edit. Drafted with an AI assistant (see Appendix A). Every number was
-      checked against the files in public/data on 7 December 2026. Highlighted "todo" notes mark
-      what only the group can fill in. Print with Ctrl+P, A4, "Save as PDF", background graphics on.
-    -->
     <article class="doc">
       <!-- cover ----------------------------------------------------------------------------- -->
       <section class="cover">
         <div>
           <p class="kicker">Blueprint · Visualising Data (CFBDS04A05)</p>
           <h1>The Country That Ran Out of Room</h1>
-          <p class="dek" data-rw="001">The Dutch housing crisis, 1921 to 2025: seven visualisations of prices, construction, ownership and movement, with notes that open when the reader looks at a figure.</p>
+          <p class="dek">Dutch housing crisis from 1921 to 2025: 7 graphs about prices, building, owner occupied and mobility. More information on the graphs when you look at them</p>
         </div>
         <dl>
           <dt>Programme</dt><dd>BSc Data Science and Society, University of Groningen</dd>
-          <dt>Group</dt><dd><span class="todo">group number, names and student numbers</span></dd>
+          <dt>Group</dt><dd>Diogo, Morrison, Bogdan, Máté and Nazar</dd>
           <dt>Date</dt><dd>29 January 2027</dd>
-          <dt>Website</dt><dd><span class="todo">URL of the published site</span> (spreads edition: index.html; the seven figures as one story: story.html; data explorer: datasets.html; full moves network: moves.html)</dd>
-          <dt>Code and data</dt><dd><span class="todo">repository URL</span>. All figures rebuild from checksummed snapshots with <code>npm run data:build</code>.</dd>
+          <dt>Website</dt><dd><a href="https://diogommpires-glitch.github.io/housing-crisis-vis/">Spreads edition</a>; <a href="https://diogommpires-glitch.github.io/housing-crisis-vis/story.html">seven-figure story</a>; <a href="https://diogommpires-glitch.github.io/housing-crisis-vis/datasets.html">data explorer</a>; <a href="https://diogommpires-glitch.github.io/housing-crisis-vis/moves.html">full moves network</a>.</dd>
+          <dt>Code and data</dt><dd><a href="https://github.com/hydr1o/housing-crisis/tree/spreads-edition">hydr1o/housing-crisis, spreads-edition branch</a>. Figures rebuild from checksummed snapshots and documented manual inputs with <code>npm run data:build</code>.</dd>
           <dt>Use of AI</dt><dd>Declared in Appendix A.</dd>
         </dl>
       </section>
@@ -57,25 +52,25 @@
         </ol>
 
         <h2 style="margin-top: 24pt">1 · Introduction and research question</h2>
-        <p data-rw="002">Looking for a home in the Netherlands can mean competing with other buyers or waiting years for social housing. Politicians regularly promise more construction. We ask how homes became so hard to afford, where the pressure is greatest, and how households and parliament have responded.</p>
-        <p data-rw="003">Seven figures address different parts of the question:</p>
+        <p>Looking for a house in the Netherlands can be looking for a house together with other interested people or waiting years for social housing. Politicians regularly state that more houses must be built. We wonder why it is so difficult to find an affordable house, where the tensions are the largest and how people and politicians respond.</p>
+        <p>With 7 graphs we look at different parts of this question:</p>
         <ol>
-          <li data-rw="004">How have house prices changed since 1996, compared with wages and consumer prices? (Figure 1)</li>
-          <li data-rw="005">How does current construction compare with earlier decades and the government's target? (Figure 2)</li>
-          <li data-rw="006">Where are sale prices high relative to household income, and how has that changed? (Figure 3)</li>
-          <li data-rw="007">Where do people move, and how do destination municipalities' prices compare? (Figure 4)</li>
-          <li data-rw="008">How has the language of parliamentary housing motions changed? (Figure 5)</li>
-          <li data-rw="009">Who owns the homes, and how have those ownership shares changed? (Figure 6)</li>
-          <li data-rw="010">How do Dutch house-price growth and housing-cost burdens compare with the EU? (Figure 7)</li>
+          <li>How do house prices develop since 1996 compared to wages and prices (graph 1)?</li>
+          <li>How much is built now in comparison to other periods and compared to the target of the government (graph 2)?</li>
+          <li>Where are prices high in comparison to income and how does this develop (graph 3)?</li>
+          <li>Where do people move to and how expensive are the municipalities people move to (compared to other municipalities) (graph 4)?</li>
+          <li>What changes are there in language used in motions (graph 5)?</li>
+          <li>Who are the owners of houses and what changes are there (graph 6)?</li>
+          <li>How is the development of house prices and housing costs in the Netherlands in comparison to other countries in the EU (graph 7)?</li>
         </ol>
-        <p data-rw="011">The figures follow Meirelles' (2013) structures: two timelines, a map, a network, a text visualisation, a tree and a hybrid. They appear together in story.html and within the eleven-spread edition in index.html, which adds background and forecast material. This blueprint describes the original seven figures. Charts and numerical text use the same built data files to reduce inconsistent values. The prose still needs editorial review.</p>
-        <p data-rw="012">Every figure has notes on its sources, method and interpretation. With eye tracking switched on, looking at a figure opens the notes and looking away closes them. Mouse, touch and keyboard controls work without camera access. Section 10 explains the interaction and its limitations.</p>
+        <p>Graphs follow the visualization structures of Meirelles (2013): 2 time series, map, network, text visualisation, tree and a combination. These graphs are together in story.html and also a part of the flat-spread visualisation with background information and household projections (eleven visuals) in index.html. In this how-to the original 7 graphs are described. Graphs and numbers in the text of the story are calculated with the same files (after the building process) to limit differences in numbers, the story should still be checked.</p>
+        <p>The graphs have explanation about source of data, calculations and interpretation. When looking at the graphs the explanations are shown (when eye tracking is on) and when looking elsewhere the explanations are hidden. It is also possible to control the visualisation with mouse, touch or keyboard without turning on the use of the camera. More about this interaction and disadvantages in chapter 10.</p>
       </section>
 
       <!-- 2 data ------------------------------------------------------------------------------ -->
       <section class="page">
         <h2>2 · Data and pipeline</h2>
-        <p data-rw="013">The seven figures combine fourteen open datasets from CBS StatLine, Eurostat and the Tweede Kamer with municipal boundaries. We access CBS through OData, Eurostat through JSON-stat and the Tweede Kamer through OData v4. The boundaries are generalised CBS boundaries for 2025, distributed by cartomap (2025). Source snapshots were retrieved on 7 December 2026.</p>
+        <p>For the 7 graphs 14 open data sets (CBS StatLine, Eurostat and Tweede Kamer) and borders of municipalities are used. Data of CBS is downloaded with OData, data of Eurostat with JSON-stat and data of the Tweede Kamer with OData v4. Borders of municipalities (CBS, simplified version, year 2025) are downloaded from cartomap (2025). Data sets are downloaded on 7 December 2026.</p>
         <table class="sources">
           <thead>
             <tr><th>#</th><th>Dataset</th><th>Publisher and table</th><th>Used</th><th>Figure</th></tr>
@@ -98,14 +93,14 @@
           </tbody>
         </table>
         <h3>Pipeline</h3>
-        <p data-rw="014">Downloading and building are separate steps. <code>npm run data:fetch</code> saves source records in <code>data/raw</code>, with URLs, retrieval times, row counts and SHA-256 checksums. Some records are normalised or compacted before storage, so these are not all untouched response bodies. <code>npm run data:build</code> reads the snapshots, checks their hashes and writes the figure files to <code>public/data</code>. Earlier development checks produced byte-identical outputs on a repeated build. Once dependencies and snapshots are present, the figures can be rebuilt without another download. Fetching again creates a new data version that should be compared with the previous one.</p>
-        <p data-rw="015">Several API details needed attention. CBS keys can end in padding spaces, as in <code>"T001112  "</code>, so filters use <code>startswith</code>. The moves feed returned 198,025 rows despite a zero-count filter; filtering locally left 52,135 non-zero routes. The Tweede Kamer returns pages of 250 rows. Expanded relations were slow, so requests run sequentially with a pause. English CBS editions are used where available; Dutch labels are translated in the build scripts. TypeScript and D3 draw the charts (Bostock et al., 2011). The blueprint and website share their drawing functions and figure files.</p>
+        <p>Downloading and building are two different processes. With ‘<code>npm run data:fetch</code>’ data sets are downloaded and saved in <code>data/raw</code> (with URL, time of downloading, number of observations and SHA-256 hash; not all data sets are saved as received, some are transformed (e.g. smaller)). With ‘<code>npm run data:build</code>’ these data sets are read (hash is checked) and files with data for the graphs are saved in <code>public/data</code>. During development a repeated build gave the same result (the same bytes after building). When all packages are installed and data sets are downloaded it is not needed to download data again when the graphs should be build again. When data are downloaded again it results in a new version of the data: compare the versions!</p>
+        <p>Some practical things: Some keys of CBS have spaces at the end (e.g. <code>"T001112  "</code>), so <code>startswith</code> is used for filtering. With moves there are 198,025 observations (although asking for movements != 0) and after filtering locally there are 52,135 movements (&gt;0). Data of the Tweede Kamer: 250 observations per page and when asking for more information (relations) it is slower: one request after the other with a pause. Sometimes data of CBS is in English, when not available labels in Dutch are translated in the scripts to calculate the graphs. Graphs are made with TypeScript and D3 (Bostock et al., 2011). Same TypeScript code (scripts to draw) and same files with data for graphs are used for this how-to and the website.</p>
         <h3>Techniques beyond the course examples</h3>
         <ul>
-          <li data-rw="016">For Louvain, we compare results across 20 random seeds and several resolutions, using adjusted Rand agreement (Figures 4 and 5).</li>
-          <li data-rw="017">The motions text network combines Dutch stopword removal, inflection folding and normalised pointwise mutual information. Its AI-assisted precision audit still needs human validation (Figure 5).</li>
-          <li data-rw="018">WebEyeTrack estimates gaze in the browser, and a One Euro filter smooths the estimate using the reader's calibration noise. Section 10 gives the details.</li>
-          <li data-rw="019">A script checks colour lightness order and simulated colour-vision deficiencies. Labels and line styles help distinguish marks as well.</li>
+          <li>For Louvain method different resolution parameters and 20 random starts are calculated and compared (adjusted Rand index) (graphs 4, 5).</li>
+          <li>For the network with texts of motions: removing stop words (Dutch), folding inflections, normalised pointwise mutual information and checking precision with help of AI (still to do: check by humans) (graph 5).</li>
+          <li>Estimation of looking with WebEyeTrack in the browser and smoothing with One Euro filter (parameters are calculated with the noise made during calibration; more in chapter 10).</li>
+          <li>With a script the order of lightness of colours is checked and colours are checked for problems with seeing colours. Besides colour there are labels and line types to distinguish objects.</li>
         </ul>
       </section>
 
@@ -114,8 +109,8 @@
         <span class="structure">Timeline</span>
         <h2>3 · Figure 1: Prices left pay behind</h2>
         <figure class="bp-fig">
-          <p class="fig-title" data-rw="020">Figure 1. House prices more than quadrupled; wages and consumer prices roughly doubled</p>
-          <p class="fig-sub" data-rw="021">Index, 1996 = 100. Lower panel: average sale price in years of median disposable household income.</p>
+          <p class="fig-title">House prices more than quadrupled; wages and consumer prices roughly doubled</p>
+          <p class="fig-sub">Index, 1996 = 100. Lower panel: average sale price in years of median disposable household income.</p>
           <div class="legend">
             <span><i class="key-line bg-price"></i>House prices</span>
             <span><i class="key-line bg-income"></i>Wages (collective agreements)</span>
@@ -126,11 +121,11 @@
           <p class="fig-source">Source: CBS StatLine 85773ENG, 85663NED, 83131ENG, 83932NED.</p>
         </figure>
         <h3>Data sources</h3>
-        <p data-rw="022">CBS 85773ENG provides the price index and average sale price for existing owner-occupied homes, based on Kadaster transactions. The index adjusts for changes in the mix of properties sold. Wages come from the monthly collective-agreement index, including special payments across all sectors (85663NED); consumer prices use the all-items CPI (83131ENG). For the lower panel, 83932NED supplies median disposable private-household income from 2011. Some recent observations remain provisional.</p>
+        <p>Sources: price index for existing owner-occupied homes, and average sale price based on transactions registered with Kadaster (CBS 85773ENG, index quality-adjusted for differences in composition of sold homes); wages (monthly index for collectively agreed-upon wages including special payments, all economic activities; CBS 85663NED); consumer prices (CBS 83131ENG, all-items consumer price index); median disposable income of private households (from 2011 onwards; CBS 83932NED). Some recent data may be provisional.</p>
         <h3>Methodology</h3>
-        <p data-rw="023">We rebase the price, wage and CPI indices to 100 in 1996, the first year all three cover. A shared axis avoids the arbitrary alignment possible with two y-axes (Cairo, 2019). Purple shading marks the price-wage gap, and the build script annotates the 2008 peak and subsequent trough. End labels, a legend and a crosshair tooltip identify the series and their values, including inflation-adjusted prices. The lower panel divides average sale price by median disposable household income to give years of income. Prices are purple, wages grey and CPI dashed grey. The palette was checked under simulated colour-vision deficiencies.</p>
+        <p>The indices for house prices, wages and consumer prices have been recalculated so that they all start at 100 in 1996, the first year for which all data are available. A common scale is used because charts with two y-axes can suggest relationships that are arbitrary depending on how the scales are aligned (Cairo, 2019). Shading in purple indicates the gap between house prices and wages. Peaks (in 2008) and troughs are highlighted in the graphic generation script. Line labels at the end of each line, a legend and a crosshair show which line indicates which variable, as well as values (including for inflation-adjusted house prices). In the lower panel, the average sale price is indicated in years of median disposable income. Colours: house prices in purple, wages in grey, consumer prices indicated with a dashed line in grey. We simulated different types of colour-blindness to check readability of these colours.</p>
         <h3>Interpretation</h3>
-        <p data-rw="024">By 2025, the house price index stood at 4.59 times its 1996 level, against 2.09 for wages and 1.95 for consumer prices. Adjusted for inflation, prices reached 2.35 times their starting level. Prices fell 18.6% from 2008 to 2013, then more than doubled. Average sale price was equivalent to 6.8 years of median disposable household income in 2013 and 9.7 in 2025. Rebasing in another year would change how far apart the lines look. Wages per job are not household income, and this ratio compares a mean sale price with median income across all households, including renters. Mortgage rates, savings and financial help also affect a buyer's position. The ratio does not tell us how long a household must save or whether it qualifies for a mortgage.</p>
+        <p>By 2025 the index for house prices stood at 4.59 times its value in 1996, versus 2.09 for wages and 1.95 for consumer prices. The inflation-adjusted house price index in 2025 was 2.35 times its value in 1996. Between 2008 and 2013 house prices decreased by 18.6%, after which they increased by more than a factor two. In 2013 the average sale price equaled 6.8 years of disposable income per household (median), in 2025 this was 9.7 years. Depending on the year used for rebasing the lines will seem closer or further apart. Note that wages per job are not the same as household income, and that we compare an average (mean) sale price with a typical (median) household income, including households renting their home. Other factors such as interest rates on mortgages, savings and receiving financial support have an influence on someone’s purchasing position. This indicator does not show how much time households have to save, or whether households qualify for a mortgage.</p>
       </section>
 
       <!-- Figure 2 ------------------------------------------------------------------------------ -->
@@ -138,8 +133,8 @@
         <span class="structure">Timeline</span>
         <h2>4 · Figure 2: A century of new homes</h2>
         <figure class="bp-fig">
-          <p class="fig-title" data-rw="025">Figure 2. A century of new homes, against today's target</p>
-          <p class="fig-sub" data-rw="026">New-build homes completed per year, 1926 to 2025</p>
+          <p class="fig-title">A century of new homes, against today's target</p>
+          <p class="fig-sub">New-build homes completed per year, 1926 to 2025</p>
           <div class="legend">
             <span><i class="key-block bg-muted"></i>New homes</span>
             <span><i class="key-block bg-income"></i>100,000 or more</span>
@@ -150,11 +145,11 @@
           <p class="fig-source">Source: CBS StatLine 82235NED. Target: Nationale Woon- en Bouwagenda (2022).</p>
         </figure>
         <h3>Data sources</h3>
-        <p data-rw="027">CBS 82235NED records national housing stock and its changes from 1921: new construction, other additions, other withdrawals, demolition and year-end stock. Construction observations begin in 1926, with gaps during the Second World War. The 2022 national housing and construction agenda set an ambition of 900,000 homes by 2030, roughly 100,000 a year (Ministerie van Binnenlandse Zaken en Koninkrijksrelaties, 2022).</p>
+        <p>Number of new homes (source: new homes, other homes added to housing stock, other homes withdrawn from housing stock, demolitions and housing stock at end of year, national totals since 1921; CBS 82235NED, for number of new homes data since 1926 available with exceptions for years during Second World War). The Dutch housing and construction agenda of 2022 states the ambition to have 900,000 additional homes by 2030 (Ministerie van Binnenlandse Zaken en Koninkrijksrelaties, 2022), roughly 100,000 per year.</p>
         <h3>Methodology</h3>
-        <p data-rw="028">Each year has a bar starting at zero. Dark grey marks years with at least 100,000 completions; purple marks years below the benchmark during the current target period; the other years are light grey. The target line begins in 2022, when the policy applies. Gaps separate the bars. To keep the century-long comparison consistent, we count new construction alone. That excludes conversions and other additions, making the measure narrower than total housing supply.</p>
+        <p>Bars per year, zero starting value. Bars for numbers of new homes per year: dark grey if at least 100,000 new homes were built in a given year, purple if fewer from 2022 onwards, otherwise light grey. The target line only starts in 2022 as this is when the housing and construction agenda applies. Space between bars. For comparability across the whole period we only included new homes (and not e.g. homes added to the housing stock through conversion or otherwise), so this is a narrower definition than new additions to the housing stock.</p>
         <h3>Interpretation</h3>
-        <p data-rw="029">Construction peaked at 157,460 homes in 1973. It exceeded 100,000 in 26 of the 27 years from 1964 to 1990, when the population was roughly three-quarters of today's. Recent completions were 74,560 in 2022, 73,638 in 2023, 69,129 in 2024 and 69,189 in 2025. The latest figure is 30,811 below the benchmark; the average since 2015 is 66,552. Other additions contributed 18,000 to 31,000 homes annually from 2015. The broader CBS measure, new homes plus other additions minus other withdrawals, reached 79,910 in 2025, also below the benchmark. Since the 1970s, land and building costs, home and household sizes, and nitrogen rules have changed. The chart measures supply, not whether a historical construction rate would meet present needs.</p>
+        <p>In 1973 there were 157,460 new homes and in 26 out of 27 years between 1964 and 1990 more than 100,000 new homes were built (when the Dutch population was about three quarters of what it is now). Most recent years show 74,560 (2022), 73,638 (2023), 69,129 (2024) and 69,189 (2025) new homes. This last number is 30,811 less than 100,000. Since 2015 on average 66,552 new homes were built per year. Between 2015 and now 18,000 to 31,000 other homes were added to the housing stock each year. Adding these other homes added to the housing stock (and subtracting other homes withdrawn from the housing stock; CBS definition) there were 79,910 new additions to the housing stock in 2025. This number too does not reach the reference value of 100,000 per year. Since the seventies land and construction prices, (typical) sizes of homes and households as well as rules and regulations (think of nitrogen policy) have changed. This indicator only says something about supply of homes, not whether a certain level of home construction would fulfil demand now.</p>
       </section>
 
       <!-- Figure 3 ------------------------------------------------------------------------------ -->
@@ -162,19 +157,19 @@
         <span class="structure">Map</span>
         <h2>5 · Figure 3: A crisis with a postcode</h2>
         <figure class="bp-fig">
-          <p class="fig-title" data-rw="030">Figure 3. Years of income to buy the average home, by municipality, 2025</p>
-          <p class="fig-sub" data-rw="031">Average sale price of existing homes divided by median disposable household income. Below: provincial ratios for 2015 and 2025.</p>
+          <p class="fig-title">Years of income to buy the average home, by municipality, 2025</p>
+          <p class="fig-sub">Sale price (existing homes) divided by median disposable income of households. Bottom: same, per province for 2015 and 2025</p>
           <div class="legend" id="bp-legend-3"></div>
           <div class="chart chart--map" id="bp-3"></div>
           <div class="chart chart--small" id="bp-3b"></div>
           <p class="fig-source">Source: CBS StatLine 83625NED, 86380NED. Boundaries: CBS via cartomap (2025).</p>
         </figure>
         <h3>Data sources</h3>
-        <p data-rw="032">Municipal average sale prices come from CBS 83625NED; median disposable private-household income comes from 86380NED. The build chooses the latest year with at least 95% municipal coverage in both, which is 2025, and compares it with 2015. Both values are available for 339 of 342 municipalities. Too few sales leave Schiermonnikoog, Vlieland and Rozendaal grey. The map uses generalised CBS municipal boundaries for 2025.</p>
+        <p>Municipalities coloured based on average price paid for homes (source: CBS 83625NED) divided by the disposable income of (private) households (median; source: CBS 86380NED). We use data of 2025 as this is the most recent year for which data for at least 95% of the municipalities is available for both indicators (for 339 of the 342 municipalities data on both indicators is available; for Schiermonnikoog, Vlieland and Rozendaal (grey) apparently not enough homes were sold to include them). Provincial borders (generalised version of CBS provincial borders of 2025) are shown and some larger cities are labelled to aid orientation. Hover shows price paid, disposable income and the ratio for 2015. Bottom panel shows the same indicators but aggregated per province for 2015 and 2025. We opted to show both years in the same plot (and indicate difference through position and length of lines instead of colour) to avoid having to compare two maps with (possibly different) colour scales (see Munzner, 2014).</p>
         <h3>Methodology</h3>
-        <p data-rw="033">The choropleth has five ratio classes, with breaks at 7, 8, 9 and 10 years. A script checks the lightness order of the single-hue ramp. Province outlines and six labelled cities provide landmarks. Hovering shows sale price, income and the 2015 ratio. The lower panel puts provincial ratios for 2015 and 2025 on the same axis. Position and line length show the change directly, avoiding a comparison between two colour scales (Munzner, 2014).</p>
+        <p>Choropleth map, 5 classes (breakpoints at 7, 8, 9 and 10 times income), single colour scheme with increasing (or decreasing) lightness (colour schemes checked through script).</p>
         <h3>Interpretation</h3>
-        <p data-rw="034">In 2025, the median municipal ratio was 8.7 years; 56 of 339 municipalities reached ten years or more. The highest were Blaricum (16.9), Laren (15.5), Wassenaar (15.2), Amsterdam (15.1) and Bloemendaal (14.4). The lowest included Urk (6.0), Terneuzen (6.2), Tholen (6.4), Reimerswaal (6.6) and Kerkrade (6.7). All 319 municipalities comparable with 2015 saw an increase; Noord-Holland reached 11.6. Large municipalities dominate the map regardless of population, and other class breaks would change many colours. Average prices depend on which homes sold. Income among current residents also excludes people who cannot move into an expensive municipality, so the ratio may understate the barrier faced by outsiders.</p>
+        <p>In 2025 prices of homes sold on average corresponded to 8.7 times the median disposable income of households (median over municipalities), in 56 of the 339 municipalities home prices corresponded to at least 10 times median disposable income of households. Most expensive: Blaricum (16.9 times median disposable income), Laren (15.5), Wassenaar (15.2), Amsterdam (15.1) and Bloemendaal (14.4). Least expensive: Urk (6.0 times), Terneuzen (6.2), Tholen (6.4), Reimerswaal (6.6) and Kerkrade (6.7). In all municipalities for which comparison to 2015 is possible (n=319) prices paid for homes sold relative to median disposable income of households have increased; for Noord-Holland this ratio now amounts to 11.6. Note that as municipalities are shown irrespective of size larger municipalities will dominate the map. Also note that other class breaks would result in many municipalities being coloured differently. As the prices paid depend on which homes were sold this may not be a perfect proxy for home prices. Using income of inhabitants to proxy affordability may lead to an underestimation of unaffordability as this does not take into account that not everyone can move to an expensive municipality.</p>
       </section>
 
       <!-- Figure 4 ------------------------------------------------------------------------------ -->
@@ -182,19 +177,19 @@
         <span class="structure">Network</span>
         <h2>6 · Figure 4: Where people move when they cannot stay</h2>
         <figure class="bp-fig">
-          <p class="fig-title" data-rw="035">Figure 4. The moves network: eight housing regions, 2025</p>
-          <p class="fig-sub" data-rw="036">Municipalities are positioned by their strongest moving ties and coloured by detected region. Each displays its three strongest routes.</p>
+          <p class="fig-title">Figure 4. The moves network: eight housing regions, 2025</p>
+          <p class="fig-sub">Nodes coloured based on detected community. Only showing three (strongest) edges per municipality.</p>
           <div class="legend" id="bp-legend-4"></div>
           <div class="seg" id="bp-seg-4"></div>
           <div class="chart chart--canvas" id="bp-4"></div>
           <p class="fig-source">Source: CBS StatLine 81734NED, 86165NED, 83625NED. Louvain communities, d3-force layout.</p>
         </figure>
         <h3>Data sources</h3>
-        <p data-rw="037">CBS 81734NED records 833,069 people moving between Dutch municipalities in 2025, along 52,135 non-zero routes. International moves are excluded. Population comes from 86165NED and average sale price from 83625NED. Gilze en Rijen, Cranendonck and Westerwolde have large asylum reception centres and net outflows equivalent to 27% to 54% of registered population. They stay in the data but are excluded from detected regions under the rule that net outflow exceeds 20% of population. The aggregate table cannot establish why individual people moved.</p>
+        <p>Network visualisation of people (source: CBS 81734NED) moving between Dutch municipalities in 2025 (not including people moving from or to abroad): 833,069 people moved along 52,135 routes with a non-zero count of people moving. Gilze en Rijen, Cranendonck and Westerwolde receive many asylum seekers and have a net outflow of 27% to 54% of their (registered) inhabitants; in line with our rule (net outflow of more than 20% of inhabitants) these municipalities are not included in any of the detected regions, although they are included in the visualisation (it is not possible to establish from this aggregated dataset why people moved from these municipalities). Municipality sizes based on inhabitants (source: CBS 86165NED), tooltips also show average price paid for a home (source: CBS 83625NED).</p>
         <h3>Methodology</h3>
-        <p data-rw="038">Municipalities are nodes, joined by weighted flows in both directions. Louvain community detection (Blondel et al., 2008), with resolution 1 and a fixed seed, finds eight regions and modularity 0.49. Across 20 other seeds, it still finds eight regions; adjusted Rand agreement averages 0.975 and reaches a minimum of 0.866 (Hubert &amp; Arabie, 1985). Resolution changes matter more: 0.6 gives four regions, while 1.5 gives ten. For the layout, flow is divided by the geometric mean of the two municipalities' totals. Each municipality keeps six strong ties for a force simulation computed once in Node. The displayed chart draws three routes per municipality and can switch to geographic positions. Region labels, a legend and a fixed eight-colour order identify the communities.</p>
+        <p>Network with municipalities as nodes and (aggregated, irrespective of direction) movements between municipalities as (weighted) edges. Communities detected through Louvain community detection (Blondel et al., 2008; resolution parameter 1; results stable over seeds: using 20 other seeds also results in 8 regions, adjusted Rand index (Hubert &amp; Arabie, 1985) between communities detected using different seeds on average 0.975, minimum 0.866; using a different resolution parameter results in a different number of communities (4 communities for resolution parameter 0.6, 10 for 1.5)). Edges weighted through movement counts divided by geometric mean of (total) movements of the two municipalities connected through that edge to visualise strongest ties; for layout calculations (force directed layout, calculated in Node to only have to do this once) keeping six (strongest) edges per municipality.</p>
         <h3>Interpretation</h3>
-        <p data-rw="039">The regions largely follow geography and take the names of their largest municipalities: Rotterdam, Amsterdam, Nijmegen, Eindhoven, Utrecht, Groningen, Maastricht and Terneuzen. About 65% of moves remain within a region. Amsterdam's net outflow was 20,949; 85% of people leaving Amsterdam went to municipalities with lower average sale prices. Nationally, moves to dearer places (325,432) and cheaper ones (333,451) were much closer in number. The Amsterdam pattern is consistent with housing pressure but does not establish displacement. Renters, students and work-related movers all count, and municipal averages do not reveal personal costs. Region counts depend on resolution and the exclusion rule. Showing strong ties emphasises structure rather than total volume.</p>
+        <p>Detected communities largely based on geographical proximity and labelled based on largest municipality: Rotterdam, Amsterdam, Nijmegen, Eindhoven, Utrecht, Groningen, Maastricht and Terneuzen. On screen only showing three (instead of six used for network layout calculations) strongest edges per municipality to show network instead of focussing on total movements; possible to visualise municipalities based on geographical location instead of network layout. Communities labelled, colour scheme with eight (slightly) different colours in fixed order and legend added. On average 65% of the movements took place within these detected regions. For Amsterdam net outmigration amounted to 20,949 people; 85% of all people leaving Amsterdam moved to a municipality with on average lower home prices (could point towards Amsterdamites being pushed out of Amsterdam due to the housing market although this could equally be students, people that rent or move due to work, and average prices do not say much about individual situations). For all municipalities combined almost as many people moved to a municipality with on average higher (325,432 people) as lower (333,451) home prices. Detected regions dependent on chosen resolution parameter and criteria for excluding municipalities; by only visualising strongest ties focussing on network instead of (relative) amount of movement.</p>
       </section>
 
       <!-- Figure 5 ------------------------------------------------------------------------------ -->
@@ -202,19 +197,21 @@
         <span class="structure">Text</span>
         <h2>7 · Figure 5: How parliament talks about housing</h2>
         <figure class="bp-fig">
-          <p class="fig-title" data-rw="040">Figure 5. The vocabulary of housing motions in the Tweede Kamer, 2012 to 2025</p>
-          <p class="fig-sub" data-rw="041">Terms are linked when they share a motion more often than chance would suggest. Size shows the share of motions using a term; colour shows its theme.</p>
+          <p class="fig-title">Figure 5. The vocabulary of housing motions in the Tweede Kamer, 2012 to 2025</p>
+          <p class="fig-sub">Terms linked when they appear in the same motion more often than chance. Size: share of motions using the term. Colour: theme.</p>
           <div class="legend" id="bp-legend-5"></div>
           <div class="seg" id="bp-seg-5"></div>
           <div class="chart" id="bp-5"></div>
           <p class="fig-source">Source: Tweede Kamer open data (OData v4). English glosses drafted with AI assistance (Appendix A).</p>
         </figure>
         <h3>Data sources</h3>
-        <p data-rw="042">The Tweede Kamer publishes motion summaries, submitters and voting outcomes where available. We select summaries naming housing words such as woning, huur, bouw, hypotheek or dakloos, from January 2012 to December 2025. Removing 47 repeated amended motions leaves 1,797: 433 from 2012 to 2017, 633 from 2018 to 2021 and 731 from 2022 to 2025. An AI assistant judged 44 of 50 sampled selections relevant, giving precision 0.88. Human validation remains outstanding, using <code>npm run data:audit</code>. Recall was not measured, so we do not know how many relevant motions the keywords missed.</p>
+        <p>Network visualisation of terms in (summaries of) housing related motions (containing housing words such as woning, huur, bouw, hypotheek, dakloos) published on the website of the Tweede Kamer (including information about who published the motion and when information available if the motion was accepted). Visualisation focusses on motions published between January 2012 and December 2025: out of all motions published during this period 1,797 (after excluding 47 motions that were published multiple times as they were amended) contain housing keywords: 433 published between 2012 and 2017, 633 between 2018 and 2021 and 731 between 2022 and 2025. An AI assistant judged 44 of 50 sampled motions relevant to housing (precision: 0.88; recall unknown: there might be more housing related motions that do not contain these keywords and as such were not selected; interested readers are referred to <code>npm run data:audit</code> . to validate the selected motions themselves; human validation remains outstanding).</p>
         <h3>Methodology</h3>
-        <p data-rw="043">Processing removes the opening formula ("Motie van de leden ... over"), MP names, references, Dutch stopwords and parliamentary boilerplate. Text is lower-cased, split into words and folded across inflected forms. Terms used in at least ten motions become nodes. Links need at least three shared motions and normalised pointwise mutual information of 0.15 or more (Bouma, 2009), favouring associations above chance rather than simply common terms. Keeping each term's five strongest links gives 97 terms and 173 links. Louvain at resolution 0.8 finds seven themes, with modularity 0.70. Across 20 other seeds, mean adjusted Rand agreement is 0.91 and the minimum 0.74. A seeded force layout fixes positions. Dot size uses a term's share of motions on the same scale for every period.</p>
+        <p>Based on summaries of these motions (on average somewhat longer during the most recent period: about 22 words compared to about 16 words), after removing first (standard) part of summary (starting with ‘Motie van de leden ... over’), names of Tweede Kamer members, stopwords and other phrases often used in the Tweede Kamer, and lowercasing and splitting in words and aggregating different versions of the same word: network with terms (occurring in at least ten motions) as nodes and (based on co-occurrence within the same motion, occurring together in at least three motions with a normalised pointwise mutual information (Bouma, 2009) of at least 0.15 so not just visualising terms that occur a lot but terms that occur together more often than expected) as edges. Visualisation based on keeping for each term only the five strongest connections resulting in a network with 97 terms connected through 173 edges.
+
+Colours based on detected communities (through Louvain community detection with resolution parameter 0.8 resulting in seven communities with a modularity score of 0.70; repeated community detection using different (20) seeds results in similar communities: adjusted Rand index on average 0.91, minimum 0.74); node sizes based on percentage of (housing related) motions in which the term occurs (same scale used for all visualisations). Positions based on force directed network layout (using a seed to make sure positions do not change).</p>
         <h3>Interpretation</h3>
-        <p data-rw="044">The largest themes concern living, care and homelessness; rents and affordability; and construction. The construction theme rose from 13.2% of motions in 2012 to 2017 to 26.7% in 2022 to 2025. 'Housing construction' rose from 0% to 7.0%, 'affordable' from 1.6% to 5.7%, and 'homeless' from 0.5% to 4.5%. Mentions of the landlord levy fell from 5.1% to 0.3% across periods spanning its abolition in 2023. These are selected summaries, not a complete measure of parliamentary priorities. Summaries lengthened from about 16 to 22 words, giving terms more chances to occur. Selection already requires a housing keyword. Motions propose action; they do not establish implementation, and 52.7% of those with a decided outcome were adopted. Co-occurrence cannot distinguish support from opposition: motions to freeze and raise rents can share the same terms.</p>
+        <p>Largest communities relate to (1) homelessness, care and in general living (well), (2) the height of rent and being able to pay for a home and (3) constructing homes. Percentage of motions relating to constructing homes increased (from 13.2% of the motions published between 2012 and 2017 to 26.7% of the motions published between 2022 and 2025) as did the percentage of motions in which the terms ‘affordable’ (from 1.6% to 5.7%), ‘homeless’ (from 0.5% to 4.5%) or ‘housing construction’ (from 0% to 7.0%) occur; the percentage of motions in which the landlord levy occurs decreased (from 5.1% to 0.3%; the landlord levy was scrapped in 2023). Percentage of all (selected as their summaries mention at least one of a set of housing related keywords so already focussing on housing) motions in the Tweede Kamer concerning certain topics (through community detection on a network in which terms are connected when they occur in the same motion(s) more often than expected; motions to increase rents and motions to freeze rents may use the same terms, so co-occurrence cannot distinguish support from opposition; saying little about actual policies as motions are ideas instead of policies that are put in practice although out of all motions for which it is known if the motion was accepted 52.7% was accepted; changes over time in part also due to changes in for instance length of summaries of motions).</p>
       </section>
 
       <!-- Figure 6 ------------------------------------------------------------------------------ -->
@@ -222,8 +219,8 @@
         <span class="structure">Tree</span>
         <h2>8 · Figure 6: Who owns the homes</h2>
         <figure class="bp-fig">
-          <p class="fig-title" data-rw="045">Figure 6. The housing stock as a tree: tenure, landlord, province, 1 January 2025</p>
-          <p class="fig-sub" data-rw="046">Area represents the number of homes. Below: national ownership shares in 2012 and 2025.</p>
+          <p class="fig-title">Figure 6. The housing stock as a tree: tenure, landlord, province, 1 January 2025</p>
+          <p class="fig-sub">Area is the number of homes. Lower panel: national shares in 2012 and 2025.</p>
           <div class="legend">
             <span><i class="key-block bg-owner"></i>Owner-occupied</span>
             <span><i class="key-block bg-price"></i>Housing association</span>
@@ -234,11 +231,11 @@
           <p class="fig-source">Source: CBS StatLine 82900NED (housing stock by ownership, 1 January).</p>
         </figure>
         <h3>Data sources</h3>
-        <p data-rw="047">CBS 82900NED counts homes by owner on 1 January, nationally and by province, from 2012 to 2025. The categories are owner-occupied, housing association, other landlords and unknown. Other landlords include individuals, investors and companies. Ownership type does not by itself identify a home's rent level or contract type.</p>
+        <p>CBS (82900NED) information about the type of owner (owner that lives in the home, housing association, other (including individuals, for instance parents that rent out one of their apartments that their child previously lived in, companies, investors, …) or unknown; note that this type of ownership does not necessarily provide information about the type of rent or rental agreement: homes owned by housing associations do not all have a ‘social’ rent and homes owned by other individuals or companies do not all fall outside regulations) of homes in The Netherlands and in the different provinces, as of January the first of a certain year between 2012 and 2025.</p>
         <h3>Methodology</h3>
-        <p data-rw="048">The hierarchy separates owned and rented homes, landlord types and provinces. A squarified treemap (Bruls et al., 2000) makes each cell's area proportional to its number of homes. Gaps separate cells, labels identify larger ones, and tooltips give the rest. Small differences in area are hard to compare over time, so two 100% bars below show national ownership shares in the first and last years.</p>
+        <p>A squarified treemap (Bruls et al., 2000) (size of squares proportional to amount of homes; separating squares through gaps to make visualisation easier to interpret; adding names to relatively large squares and adding additional information when hovering over squares) shows the distribution of types of owners in The Netherlands as of January the first of 2025 distinguishing between provinces and types of owners. Added two 100% stacked bar charts to visualise changes between January the first of 2012 and 2025 (visualising changes in sizes of squares in treemap is more difficult).</p>
         <h3>Interpretation</h3>
-        <p data-rw="049">Of 8,274,478 homes on 1 January 2025, 57.5% were owner-occupied, 28.2% belonged to housing associations and 14.3% to other landlords. In 2012, the corresponding shares were 56.6%, 30.7% and 11.5%. The owner-occupied share changed little; within renting, other landlords gained share. They range from parents letting one flat to investors with thousands. Association ownership does not guarantee a social rent, nor private ownership an unregulated rent. Unknown ownership, 0.1% in 2025 and 1.1% in 2012, is too small to read in the treemap and is excluded. The different missing shares matter when comparing known categories.</p>
+        <p>Out of all 8,274,478 homes in The Netherlands as of January the first of 2025 57.5% were owned by people living there themselves, 28.2% by housing associations and 14.3% by other landlords; out of all homes as of January the first of 2012 56.6%, 30.7% and 11.5% fell in these categories respectively. While the share of owner occupiers hardly changed, of the homes that are rented out a larger share is owned by landlords other than housing associations. Homes for which it is unknown who owns them are excluded: 0.1% of all homes as of January the first of 2025 (1.1% as of January the first of 2012). Keep track of the fact that a different share of the total number of homes is excluded when comparing the share owned by different types of owners.</p>
       </section>
 
       <!-- Figure 7 ------------------------------------------------------------------------------ -->
@@ -246,8 +243,8 @@
         <span class="structure">Hybrid</span>
         <h2>9 · Figure 7: Seen from Europe</h2>
         <figure class="bp-fig">
-          <p class="fig-title" data-rw="050">Figure 7. Price growth and the burden on market-rent tenants, EU countries</p>
-          <p class="fig-sub" data-rw="051">Each dot represents a country in 2025. The purple line follows the Netherlands year by year from 2015.</p>
+          <p class="fig-title">Figure 7. Price growth and the burden on market-rent tenants, EU countries</p>
+          <p class="fig-sub">Each dot a country in 2025; the purple line is the Netherlands year by year since 2015.</p>
           <div class="legend">
             <span><i class="key-dot bg-muted"></i>EU country</span>
             <span><i class="key-dot bg-ink"></i>EU average</span>
@@ -257,36 +254,44 @@
           <p class="fig-source">Source: Eurostat prc_hpi_a (2015 = 100), ilc_lvho07c (housing cost overburden rate by tenure).</p>
         </figure>
         <h3>Data sources</h3>
-        <p data-rw="052">Eurostat's annual all-dwelling house price index, prc_hpi_a, measures growth from 2015 = 100. EU-SILC supplies housing-cost overburden through ilc_lvho07c: the share of people living in households that spend more than 40% of disposable income on housing. We use market-rent tenants because the series shows a high burden for this group. Both measures cover 26 member states in 2025.</p>
+        <p>prc_hpi_a (index 2015 = 100; growth is index minus 100, all dwellings, annual, Eurostat), and housing-cost overburden (share of people in households spending more than 40% of disposable household income on housing; variable ilc_lvho07c, target group: market-rent tenants since overburden is high in this target group, annual, EU-SILC). 26 countries have data for both indicators in 2025.</p>
         <h3>Methodology</h3>
-        <p data-rw="053">A connected scatter combines the latest country comparison with the Netherlands' annual path from 2015. Both axes start at zero. The EU average has a distinct dot, selected extremes are labelled and every country has a tooltip. The chart automatically annotates a Dutch annual increase above ten percentage points. The annotation marks the change without assigning it a cause.</p>
+        <p>Scatter plot with connecting lines. Comparison of countries for most recent year and development in the Netherlands since 2015. Axes start at zero. EU average is shown with its own symbol. Labels for (some) extreme countries. Tooltips for all countries. Annotations (automatic if annual increase is more than ten percentage points) for large increases in the Netherlands. (Annotations just describe, do not explain.)</p>
         <h3>Interpretation</h3>
-        <p data-rw="054">Between 2015 and 2025, Dutch house prices rose 115%, ranking 9th among 26 countries, against 62% for the EU. Housing-cost overburden affected 39.5% of people in market-rent households, compared with 18.5% across the EU. The series gives lower rates for owners and reduced-rent tenants, so the chosen tenure category matters. The Dutch market-rent rate jumped from 22.8% in 2020 to 40.7% in 2021. Eurostat gives no break flag. However, 2021 was the first year under the new EU-SILC framework (European Parliament and Council of the European Union, 2019) and a pandemic year. We have not established the cause of the jump. Price growth says nothing about starting prices, and market-rent tenants make up different shares of households across countries.</p>
+        <p>Between 2015 and 2025, house prices went up by 115% in the Netherlands (rank 9 of 26 countries; in the EU as a whole by 62%).
+The share of market-rent tenants considered overburdened by housing costs (spending more than 40% of their household’s disposable income on housing) is 39.5% (EU: 18.5%). For the other tenure categories (owners and tenants paying a reduced rent) the percentages are lower, emphasising the importance of the choice of tenure category for making comparisons.
+In the Netherlands, the percentage of market-rent tenants considered overburdened by housing costs (spending more than 40% of their household’s disposable income on housing) increased from 22.8% in 2020 to 40.7% in 2021. No break flag is given by Eurostat, but 2021 is the first year for which data are available calculated according to the new framework for EU-SILC (European Parliament and Council of the European Union, 2019), and it was also during the coronavirus pandemic. Further research would be required to establish what caused the step-change.
+Increases in house prices say nothing about initial levels. The relative sizes of groups (here market-rent tenants) differ between countries.</p>
       </section>
 
       <!-- 10 interaction --------------------------------------------------------------------- -->
       <section class="page">
         <h2>10 · Interaction: reading with the eyes</h2>
-        <p data-rw="055">The Data, Method and Reading tabs summarise each figure's three paragraphs. Looking at a figure opens its notes, a sustained look at a tab changes the selected note, and looking away closes them. The method stays within reach without leaving every panel expanded.</p>
+        <p>On the Data, Method and Reading tabs, for each graphic, the content of the three paragraphs above is summarised.
+Notes pop up when looking at a graphic; the note shown changes if you keep looking at one of the tabs for long enough; notes disappear once you stop looking at the graphic. (An alternative to always having everything popped-out.)</p>
         <h3>How it works</h3>
-        <p data-rw="056">WebEyeTrack estimates gaze from webcam images inside the browser (Davalos et al., 2025). Processing stays on the device; images are not uploaded. Five calibration points are followed by a held-out check of accuracy and noise. A One Euro filter (Casiez et al., 2012) smooths more strongly when gaze is still and less when it moves. Its settings are tuned to the measured noise using an earlier desktop-eye-tracker filter contributed to the project. A target becomes active when it receives 60% of samples in a 600 ms window. Notes close after gaze has mostly been elsewhere for 1.1 s. Tabs take priority over figures, and a thin bar shows dwell progress. These are implementation settings; no user study has yet established how well they work.</p>
+        <p>Eye position is estimated using images from the user’s webcam within the browser application (WebEyeTrack; Davalos et al., 2025). No images are uploaded: all calculations take place locally on the user’s device. After placing five calibration targets the accuracy and variability of the estimation is checked using additional targets. To reduce variability a One Euro filter (Casiez et al., 2012) is used that filters more strongly when eye movements are small and less strongly for larger movements. Filter settings were optimised based on the observed variability using filter settings previously developed for data from an eye-tracker on a desktop computer that were kindly made available for this project.
+Targets are considered activated if at least 60% of the estimates within a moving window of 600 ms fall within the target. Pop-outs are deactivated if for 1.1 s the majority of estimates falls outside the pop-out target. Targets belonging to tabs override graphic targets. Progress towards activation is indicated with a progress bar.
+(Note: these choices have been made in developing the application but no user study has (yet) been performed.)</p>
         <h3>Why, and what it costs</h3>
-        <p data-rw="057">Progressive disclosure puts the chart first while keeping its caveats close. Webcam gaze estimates vary with lighting, glasses and posture, so the targets are large and brief glances away are allowed. Readers can decline camera permission and use clicks, taps or arrow keys instead. The notes print in full. Evaluation with at least five people is still needed before submission: check whether notes open when intended and record the readers' feedback.</p>
+        <p>Graphics come first, but important comments are at hand (‘progressive disclosure’). Targets are relatively large and time settings lenient (quickly looking somewhere else is OK) since webcam-based estimation of eye position is sensitive to e.g. light conditions, wearing glasses, sitting position. Users may refuse to grant camera access. Pop-outs can also be activated using tapping, clicking or the arrow keys (and will appear in full when printing). To do: evaluation with at least five users; check if pop-outs appear as intended; ask for comments (before submission).</p>
 
         <!-- 11 limitations ---------------------------------------------------------------------- -->
         <h2 style="margin-top: 20pt">11 · Limitations and biases</h2>
         <ul>
-          <li data-rw="058">The charts use saved snapshots retrieved on 7 December 2026, rather than live updates. Many latest-year observations are still provisional.</li>
-          <li data-rw="059">Municipal averages in Figures 3 and 4 cannot establish what happened to individual households. Claims about who was priced out or who can buy would require household-level evidence.</li>
-          <li data-rw="060">The figures depend on choices: new construction rather than all additions in Figure 2; market-rent tenants in Figure 7; 95% coverage in Figure 3; excluding municipalities from region detection when net outflow exceeds 20% of population in Figure 4; and network thresholds and Louvain resolutions in Figures 4 and 5. Other reasonable choices would give different pictures.</li>
-          <li data-rw="061">Community detection varies less across the tested seeds than across resolution settings. The reported region and theme counts therefore need to be read alongside the sensitivity checks.</li>
-          <li data-rw="062">The keyword rule can miss relevant housing motions that use different language, including some on nitrogen or spatial planning. Recall has not been measured.</li>
-          <li data-rw="063">Base years, class boundaries, colours and the ties displayed all affect interpretation. Shared axes, zero baselines where appropriate and whole-year ratio breaks help comparisons. The Reading notes describe the limitations that remain.</li>
-          <li data-rw="064">Appendix A records the AI assistance. The group still needs to check factual accuracy and authorship; rewriting does not remove that responsibility.</li>
+          <li>Data have been downloaded on 7 December 2026 and we plot these data (snapshots) for reproducibility (rather than continually updating plots). For many plots data for the most recent year are still provisional.</li>
+          <li>Plots of averages over municipalities (see Figures 3 and 4) do not allow conclusions for individual households (e.g. to substantiate statements on households being priced out or (not) being able to buy a home data at the level of households would be required).</li>
+          <li>Plots depend on choices (e.g. in Figure 2 new buildings instead of all additions; Figure 7: target group market-rent tenants; coverage of 95% in Figure 3; excluding municipalities with net outflow over 20% from regions in Figure 4; choice of network threshold and spatial and temporal resolution in Figures 4 and 5) that could reasonably have been made differently, resulting in other plots.</li>
+          <li>Especially for Figures 4 and 5 we encourage readers to also look at the sensitivity analyses: results of community detection seem less sensitive to the choice of random seed than to the choice of resolution; the number of detected themes and regions should thus be interpreted in light of the sensitivity analyses presented.</li>
+          <li>Some parliamentary initiatives on housing (e.g. on spatial planning, nitrogen deposition) may not have been picked up because they do not contain the keywords we chose (no analysis of ‘recall’ has been made).</li>
+          <li>Interpretation of plots can be affected by choices such as reference (base) years, classes and colours used, ties displayed. We have tried to use consistent plot settings (e.g. axes, baseline at zero where sensible, using whole-year ratio breaks) and commented on other plot settings and their limitations where sensible (see Reading tab).</li>
+          <li>Use of AI is summarised in Appendix A. Team members still need to check the output of AI systems for factual accuracy and authorship, even after rephrasing.</li>
         </ul>
 
         <h2 style="margin-top: 20pt">12 · Conclusion</h2>
-        <p data-rw="065">House prices have risen faster than pay, while annual construction remains far below its post-war peak. Price-to-income ratios rose in every municipality with comparable data, with particularly high levels around Amsterdam and Utrecht. Most people leaving Amsterdam went to lower-price municipalities, although aggregate flows cannot show that they were priced out. Selected parliamentary summaries increasingly used construction and affordability terms. The housing-association share of homes fell as the share owned by other landlords grew. Market-rent tenants faced a much higher overburden rate than the EU average. Housing pressure varies substantially by place and tenure; these figures neither identify a single cause nor establish which policy would resolve it.</p>
+        <p>While salaries have gone up house prices have increased even more and (annual) building activity remains much lower than at its post-war peak. In all municipalities for which comparable information is available the ratio of house prices to disposable household income has gone up (especially high ratios around Amsterdam and Utrecht). Most people leaving Amsterdam seem to have gone to municipalities with lower house prices (although it cannot be concluded from aggregated data that they were ‘priced out’). Summaries of motions in The Netherlands’ parliament increasingly refer to words related to house construction and affordability. The share of housing corporations has decreased while that of other landlords has increased. Compared to the EU-average a relatively large share of market-rent tenants in The Netherlands is overburdened by housing costs.
+
+Altogether, the plots give indications that the housing problem varies a lot over space and type of habitation, but do not point to a single cause for the housing problem nor to solutions.</p>
       </section>
 
       <!-- references -------------------------------------------------------------------------- -->
@@ -316,18 +321,17 @@
         <h2>Appendix A · Declaration of AI use</h2>
         <table class="sources">
           <tbody>
-            <tr><th style="width: 38mm">Tool</th><td>Claude Code during earlier development; Codex for this editorial revision; Humanizer, connected to StealthGPT, for trial rewrites.</td></tr>
-            <tr><th>Model and version</th><td>Humanizer: super model, quality mode. Exact model identifiers for earlier development and the local editor: <span class="todo">group to confirm from session records</span>.</td></tr>
-            <tr><th>Dates of use</th><td>Humanizer and this local editorial revision: 10 December 2026. Earlier development dates: <span class="todo">group to confirm</span>.</td></tr>
-            <tr><th>Used by</th><td><span class="todo">to fill in</span></td></tr>
+            <tr><th style="width: 38mm">Tools</th><td>Claude Code, Codex and Humanizer (connected to StealthGPT).</td></tr>
+            <tr><th>Model and version</th><td>Claude Opus 5.5 during earlier development; Humanizer: super model, quality mode. The Codex session model identifier is not recorded here.</td></tr>
+            <tr><th>Dates of use</th><td>7–11 December 2026.</td></tr>
           </tbody>
         </table>
         <h3>What AI was used for</h3>
-        <p>AI supported the earlier code, data processing, chart explanations and draft prose described in the development record. On 10 December, Humanizer processed an introductory sample and four visualisation batches before the daily trial allowance ran out. Codex then revised the remaining visualisation text and blueprint locally. On 11 December, the remaining prose was submitted to Humanizer in four prompts of 1,995, 1,995, 1,962 and 1,050 words. Returned wording was checked against the source text and factual drift corrected. This was editorial assistance, not independent evidence.</p>
+        <p>We used AI for background research, grammar correction and graph making. This included help with data-processing and visualisation code, analysis, graph design, explanations, drafting and rewriting report text. Humanizer was used to rewrite the visualisation and blueprint prose. AI output was editorial and technical assistance, not independent evidence.</p>
         <h3>How the output was checked</h3>
-        <p>Returned drafts were checked against their inputs. Rejected or corrected changes included sale prices becoming asking prices, invented R code, altered descriptions of charts and eye tracking, and claims that unfinished group checks were complete. Edits preserve live-number fields, chart identifiers and links. Before submission, the group must review the wording, verify references and manually entered figures, and repeat the motions precision audit with human judgement. Recall has not been measured. Automated checks cannot establish that every substantive claim is true.</p>
-        <h3>What the group did without AI</h3>
-        <p><span class="todo">Each group member must describe their own work and identify which decisions, checks and writing they completed without AI. This section cannot be completed from the development record alone.</span></p>
+        <p>Returned text was compared with the data and original wording, and factual errors were corrected. These included confusing sale prices with asking prices, adding R code that did not exist and misdescribing graphs or eye tracking. Data fields and links were preserved. Before submission, the group still needs to check wording, references and manually copied figures, and repeat the motion precision audit with human judgement. The English glosses and theme labels also need group review. Automated checks do not establish that every claim is correct.</p>
+        <h3>Group responsibility</h3>
+        <p>The group is responsible for the final interpretation and submission. Individual accounts of work completed without AI have not yet been confirmed.</p>
       </section>
 
       <!-- appendix B, C --------------------------------------------------------------------------- -->
@@ -351,7 +355,7 @@ npm run data:audit     # print the 50 motions of the precision sample</pre>
           <li>WebEyeTrack: in-browser gaze estimation (MIT licence), vendored as source in the repository. https://github.com/RedForestAI/WebEyeTrack</li>
         </ul>
         <h2 style="margin-top: 20pt">Appendix C · Contributions</h2>
-        <p><span class="todo">One line per group member: what they did.</span></p>
+        <p>Contributors: Diogo, Morrison, Bogdan, Máté and Nazar. Individual responsibilities remain to be confirmed by the group.</p>
       </section>
     </article>
     <div class="tip" id="tip"></div>
