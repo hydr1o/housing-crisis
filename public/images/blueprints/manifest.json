@@ -1,0 +1,102 @@
+{
+  "hull-pieces": {
+    "kind": "drawing",
+    "w": 1600,
+    "h": 664
+  },
+  "projection": {
+    "kind": "drawing",
+    "w": 1492,
+    "h": 1600
+  },
+  "stern": {
+    "kind": "drawing",
+    "w": 893,
+    "h": 1600
+  },
+  "midship-frame": {
+    "kind": "drawing",
+    "w": 1600,
+    "h": 1356
+  },
+  "ship-10": {
+    "kind": "ship",
+    "w": 1600,
+    "h": 1588
+  },
+  "ship-12": {
+    "kind": "ship",
+    "w": 1541,
+    "h": 1600
+  },
+  "ship-11": {
+    "kind": "ship",
+    "w": 1600,
+    "h": 1059
+  },
+  "ship-8": {
+    "kind": "ship",
+    "w": 1323,
+    "h": 1600
+  },
+  "ship-9": {
+    "kind": "ship",
+    "w": 1600,
+    "h": 1273
+  },
+  "windmill-west": {
+    "kind": "drawing",
+    "w": 536,
+    "h": 744
+  },
+  "windmill-south": {
+    "kind": "drawing",
+    "w": 666,
+    "h": 742
+  },
+  "windmill-section": {
+    "kind": "drawing",
+    "w": 891,
+    "h": 671
+  },
+  "bicycle": {
+    "kind": "drawing",
+    "w": 668,
+    "h": 649
+  },
+  "tulip-1": {
+    "kind": "flower",
+    "w": 167,
+    "h": 329
+  },
+  "tulip-2": {
+    "kind": "flower",
+    "w": 168,
+    "h": 331
+  },
+  "tulip-3": {
+    "kind": "flower",
+    "w": 163,
+    "h": 333
+  },
+  "tulip-4": {
+    "kind": "flower",
+    "w": 165,
+    "h": 351
+  },
+  "tulip-5": {
+    "kind": "flower",
+    "w": 281,
+    "h": 432
+  },
+  "tulip-6": {
+    "kind": "flower",
+    "w": 353,
+    "h": 432
+  },
+  "velde-winter": {
+    "kind": "drawing",
+    "w": 941,
+    "h": 448
+  }
+}

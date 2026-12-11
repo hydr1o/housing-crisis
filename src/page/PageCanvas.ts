@@ -1,13 +1,16 @@
 import * as THREE from 'three'
 import type { El, GazeHit } from './elements'
 
-/** Page canvas size in px. Same proportions as the reference magazine. */
-export const PAGE_W = 1068
+/**
+ * Page canvas size in px. Square pages: an open spread is 2:1, which fills a 16:9 screen edge
+ * to edge, with the header above it and the toolbar below.
+ */
+export const PAGE_W = 1472
 export const PAGE_H = 1472
 
-export const INK = '#26262A'
-export const IVORY = '#FAF3F0'
-export const DARK = '#414047'
+export const INK = '#141518'
+export const IVORY = '#F5F6F8'
+export const DARK = '#2A2C30'
 
 /** Running head and folio text and style; an issue sets these before building its pages. */
 export const FOLIO = {
@@ -16,8 +19,8 @@ export const FOLIO = {
   brand: 'Margins',
   font: '600 19px "Libre Franklin"',
   ink: INK,
-  muted: '#7d7972',
-  rule: '#d6cfc4',
+  muted: '#75787e',
+  rule: '#d3d6db',
 }
 
 export interface PageOptions {
@@ -87,6 +90,7 @@ export class PageCanvas {
     const el = this.hitTest(x, y)
     this.setHovered(el)
     if (!el) return null
+    el.interaction!.move?.(x - el.x, y - el.y)
     return el.interaction!.cursor ?? (el.interaction!.click ? 'pointer' : null)
   }
 

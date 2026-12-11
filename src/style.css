@@ -1,10 +1,26 @@
 :root {
-  --table: #ece6dd;
-  --ink: #26262a;
-  --muted: #6d6a66;
-  --line: #d6cfc4;
-  --glass: rgba(250, 246, 240, 0.72);
+  --table: #f5f5f7;
+  --ink: #1d1d1f;
+  --muted: #636368;
+  --line: #d2d2d7;
+  --glass: rgba(255, 255, 255, 0.74);
+  --hover: rgba(29, 29, 31, 0.06);
+  --pressed: rgba(29, 29, 31, 0.09);
+  --focus: #0071e3;
+
+  /* the eye-tracking control reads these */
+  --paper: #ffffff;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #f0f0f2;
+  --color-rule: rgba(29, 29, 31, 0.1);
+  --color-axis: rgba(29, 29, 31, 0.18);
+  --color-focus: #0071e3;
+  --color-overlay: rgba(245, 245, 247, 0.96);
+  --font-body: "Libre Franklin", system-ui, sans-serif;
+  --shadow-card: 0 1px 1px rgba(15, 20, 30, 0.04), 0 8px 24px rgba(15, 20, 30, 0.08);
 }
+
+::selection { background: rgba(0, 113, 227, 0.18); }
 
 * { box-sizing: border-box; }
 
@@ -12,8 +28,13 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 40%, #f3eee6 0%, var(--table) 70%);
+  /* a studio sweep: bright where the magazine hangs, falling off softly to the floor and edges */
+  background:
+    radial-gradient(70% 60% at 50% 40%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #f8f8fa 0%, var(--table) 45%, #e6e7eb 100%);
+  background-color: var(--table);
   color: var(--ink);
+  -webkit-font-smoothing: antialiased;
   font: 14px/1.4 "Libre Franklin", system-ui, sans-serif;
 }
 
@@ -27,7 +48,7 @@ html, body {
   padding: 10px 16px;
   pointer-events: none;
 }
-.brand { font: 500 22px/1 "Newsreader", Georgia, serif; letter-spacing: -0.01em; }
+.brand { font: 500 22px/1 "Newsreader", Georgia, serif; letter-spacing: -0.015em; color: var(--ink); }
 .sub { color: var(--muted); font-size: 13px; }
 
 .scene { position: absolute; inset: 0; }
@@ -45,12 +66,12 @@ html, body {
   gap: 4px;
   padding: 5px;
   transform: translateX(-50%);
-  border: 1px solid rgba(38, 38, 42, 0.12);
-  border-radius: 12px;
+  border: 1px solid rgba(29, 29, 31, 0.08);
+  border-radius: 14px;
   background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px rgba(38, 38, 42, 0.12);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 1px 1px rgba(15, 20, 30, 0.04), 0 10px 30px rgba(15, 20, 30, 0.1);
   white-space: nowrap;
 }
 .controls button {
@@ -58,7 +79,7 @@ html, body {
   height: 32px;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
   color: var(--ink);
   font: 500 16px/1 "Libre Franklin", system-ui, sans-serif;
@@ -66,8 +87,10 @@ html, body {
   transition: background 0.16s, opacity 0.16s;
 }
 .controls button.text { font-size: 13px; font-weight: 600; }
-.controls button:hover:not(:disabled) { background: rgba(38, 38, 42, 0.07); }
-.controls button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.controls button:hover:not(:disabled) { background: var(--hover); }
+.controls button:active:not(:disabled) { background: var(--pressed); }
+.controls button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
 .controls button:disabled { opacity: 0.35; cursor: default; }
 .controls .level {
   min-width: 46px;
@@ -76,7 +99,7 @@ html, body {
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.controls .sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(38, 38, 42, 0.14); }
+.controls .sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(29, 29, 31, 0.12); }
 .hint {
   position: absolute;
   z-index: 2;
@@ -97,6 +120,6 @@ html, body {
   .controls { bottom: 12px; }
 }
 
-/* the opening: the names type onto the cover, then the camera pulls back */
+/* the opening: the header and toolbar fade in as the magazine lands */
 .top, .hint, .controls, .gaze-control { transition: opacity 0.6s ease; }
 .intro .top, .intro .hint, .intro .controls, .intro .gaze-control { opacity: 0; pointer-events: none; }

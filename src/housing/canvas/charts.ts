@@ -644,7 +644,7 @@ function box(ctx: CanvasRenderingContext2D, alpha: number, x: number, y: number,
   const bh = lines.length * 13 + 9
   const bx = align === 'center' ? x - bw / 2 : x
   const by = y - bh / 2
-  ctx.fillStyle = 'rgba(252, 250, 246, 0.94)'
+  ctx.fillStyle = 'rgba(246, 247, 249, 0.94)'
   ctx.beginPath()
   ctx.roundRect(bx, by, bw, bh, 3)
   ctx.fill()
@@ -668,7 +668,7 @@ export function paintRentRow(opts: { pick: number; values: number[]; labels: [nu
     }
     ctx.globalAlpha = a(opts.key)
     opts.values.forEach((v, i) => {
-      ctx.fillStyle = i === opts.pick ? C.income : '#dcd7cf'
+      ctx.fillStyle = i === opts.pick ? C.income : '#d8dbe0'
       ctx.fillRect(x(i)!, y(v), x.bandwidth(), y(0) - y(v))
     })
     hline(ctx, 0, w - axisW, y(0), C.axis, 1)

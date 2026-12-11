@@ -56,7 +56,7 @@ export interface MapView {
 }
 
 export interface Fade {
-  /** share of the width, from the right edge, over which the map dissolves */
+  /** share of the width, from the right edge, over which the map dissolves (0: no fade) */
   right: number
   bottom: number
 }
@@ -69,7 +69,9 @@ const ease = (t: number) => {
 
 /** How much of the map survives the fade at (u, v), 0–1 across the image. */
 export function fadeAt(u: number, v: number, fade: Fade) {
-  return (1 - ease((u - (1 - fade.right)) / fade.right)) * (1 - ease((v - (1 - fade.bottom)) / fade.bottom))
+  const x = fade.right > 0 ? 1 - ease((u - (1 - fade.right)) / fade.right) : 1
+  const y = fade.bottom > 0 ? 1 - ease((v - (1 - fade.bottom)) / fade.bottom) : 1
+  return x * y
 }
 
 export interface MapStyle {
@@ -136,7 +138,7 @@ export class Map3D {
     }
 
     this.scene.add(new THREE.AmbientLight('#ffffff', 1.55))
-    const sun = new THREE.DirectionalLight('#fffaf2', 1.5)
+    const sun = new THREE.DirectionalLight('#ffffff', 1.5)
     sun.position.set(-900, 700, 1500)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
@@ -249,10 +251,14 @@ export class Map3D {
       for (let i = 0; i <= 12; i++) g.addColorStop(i / 12, `rgba(0,0,0,${ease(i / 12).toFixed(4)})`)
       return g
     }
-    ctx.fillStyle = eased(ctx.createLinearGradient(w * (1 - fade.right), 0, w, 0))
-    ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = eased(ctx.createLinearGradient(0, h * (1 - fade.bottom), 0, h))
-    ctx.fillRect(0, 0, w, h)
+    if (fade.right > 0) {
+      ctx.fillStyle = eased(ctx.createLinearGradient(w * (1 - fade.right), 0, w, 0))
+      ctx.fillRect(0, 0, w, h)
+    }
+    if (fade.bottom > 0) {
+      ctx.fillStyle = eased(ctx.createLinearGradient(0, h * (1 - fade.bottom), 0, h))
+      ctx.fillRect(0, 0, w, h)
+    }
     ctx.globalCompositeOperation = 'source-over'
     return this.out
   }

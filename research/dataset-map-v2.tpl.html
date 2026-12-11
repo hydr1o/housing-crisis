@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset map v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the editor's final planning sheet for a magazine on the Dutch housing crisis
+   IDEA the flatplan pinned on a magazine office wall, with the full brief beneath it
+   PICTURE the 11-visual flatplan: text pages grey, visual pages in their chapter colour, two-page visuals wide
+   COLOUR white ground, near-black ink; chapters in brick, delft blue, canal teal, polder green; amber for checks
+   TYPE Archivo expanded 800 for display + Archivo for text
+   LAYOUT title and arc across the top, flatplan full width; then a sticky row of section links and the brief in one reading column */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121212);--ink:light-dark(#151515,#f1efe9);--mut:light-dark(#5d5d5d,#a9a7a1);
+--rule:light-dark(#151515,#f1efe9);--hair:light-dark(#dcdcdc,#2e2e2e);--paper:light-dark(#f2f2f0,#1f1f1f);
+--bgd:light-dark(#b23f26,#e0694c);--cri:light-dark(#1f4fa8,#6b95e6);--geo:light-dark(#1f7f78,#4fbdb4);--way:light-dark(#3d7a35,#78b86e);
+--warn:light-dark(#9a5b00,#f0b347);--warnbg:light-dark(#fff3dc,#33270f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-top:6px solid var(--rule)}
+h1{font-stretch:118%;font-weight:850;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lede{font-size:18px;max-width:64ch;margin:0}
+.arc{display:flex;flex-wrap:wrap;gap:6px 0;margin:18px 0 26px;font-weight:650}
+.arc span{white-space:nowrap}
+.arc span+span::before{content:"→";margin:0 10px;color:var(--mut);font-weight:400}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.plan{display:flex;gap:14px;align-items:flex-start;min-width:max-content}
+.unit{display:flex;flex-direction:column;gap:8px}
+.pages{display:flex;gap:2px}
+.pg{width:84px;height:112px;border-radius:2px;position:relative;padding:7px 6px;font-size:13px;line-height:1.15;font-weight:700;color:#fff;overflow:hidden}
+.pg.t{background:var(--paper);color:var(--mut);font-weight:500}
+.pg.t i{display:block;height:3px;background:var(--hair);margin:6px 0}
+.pg.t i:nth-child(3n){width:70%}
+.pg.w{width:170px}
+.pg small{position:absolute;left:6px;bottom:6px;font-weight:500;font-size:13px;opacity:.9}
+.cap{font-size:13px;color:var(--mut);white-space:nowrap}
+.cap strong{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:13px;height:13px;border-radius:2px;display:inline-block}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:26px;border-top:1px solid var(--hair);padding-top:16px}
+.totals div{font-size:14px;color:var(--mut)}
+.totals b{display:block;font-size:clamp(30px,4vw,40px);font-stretch:115%;font-weight:850;color:var(--ink);line-height:1}
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--hair)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:4px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--paper)}
+.doc{max-width:860px;margin:0 auto}
+.doc h1{display:none}
+.doc h2{font-stretch:112%;font-weight:800;font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.015em;margin:48px 0 10px;padding-top:14px;border-top:4px solid var(--rule)}
+.doc h3{font-stretch:108%;font-weight:800;font-size:22px;line-height:1.2;margin:40px 0 8px}
+.doc h4{font-size:17px;margin:26px 0 6px}
+.doc p,.doc li{max-width:72ch}
+.doc ul,.doc ol{padding-left:22px}
+.doc li{margin:4px 0}
+.doc hr{border:0;border-top:1px solid var(--hair);margin:34px 0}
+.doc code{font-size:14px;background:var(--paper);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.doc table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0 18px}
+.doc th{text-align:left;font-size:13px;color:var(--mut);border-bottom:2px solid var(--rule);padding:7px 10px 7px 0;vertical-align:bottom}
+.doc td{border-bottom:1px solid var(--hair);padding:8px 10px 8px 0;vertical-align:top}
+.warn{color:var(--warn);font-weight:800;background:var(--warnbg);padding:0 3px;border-radius:3px}
+details{margin-top:40px;border-top:1px solid var(--hair);padding-top:14px;font-size:15px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.doc table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>Final visual plan: eleven visuals, twenty-six pages</h1>
+<p class="lede">Your draft, with the gaps filled in: data for every element, interactions, what each text page says, and the checks to settle before design starts. Amber ⚠ marks a decision or a fact check.</p>
+<div class="arc"><span>Why the country can't build</span><span>What it does to people</span><span>Where it spread</span><span>When and where it could end</span></div>
+<div class="scroll"><div class="plan" id="plan"></div></div>
+<div class="legend" id="legend"></div>
+<div class="totals">
+<div><b>11</b>visuals</div>
+<div><b>15</b>visual pages</div>
+<div><b>11</b>text pages</div>
+<div><b>26</b>pages, 27 with the model page</div>
+</div>
+</div>
+</header>
+<nav class="nav" aria-label="Sections"><div class="scroll" id="nav"></div></nav>
+<main class="band"><div class="doc" id="doc">
+<!--PLAN-->
+<details><summary>Earlier: plan v2 with seven visuals</summary>
+<p>1 Why we don't build enough · 2 1 in 22 homes missing · 3 Ten years of salary · 4 Two queues · 5 The wave (2 pages) · 6 When does it end? · 7 Where would 384,000 homes go? (2 pages). The final plan splits causes into construction, nitrogen and the grid, adds an introduction, and gives social housing and rent a page each.</p>
+</details>
+</div></main>
+<script>
+{
+const CH={bgd:"Background and prerequisites",cri:"The crisis",geo:"Geography",way:"The way out"};
+const V=[["bgd","Introduction to the Netherlands",1],["bgd","Construction of the Netherlands",2],["bgd","The nitrogen block",2],["bgd","The grid block",1],["cri","The shortage: demand",1],["cri","Buying",1],["cri","Social housing",1],["cri","Rent",1],["geo","Buying and rent map",2],["way","Forecast",1],["way","Where would 384,000 homes go?",2]];
+const tp=`<div class="pg t">Text<i></i><i></i><i></i><i></i><i></i><i></i></div>`;
+let p=1;
+document.getElementById("plan").innerHTML=V.map((v,i)=>{const a=p;p+=1+v[2];return `<div class="unit"><div class="pages">${tp}<div class="pg${v[2]===2?" w":""}" style="background:var(--${v[0]})">${i+1}. ${v[1]}<small>${v[2]===2?"2 pages":"1 page"}</small></div></div><div class="cap"><strong>pp. ${a}–${p-1}</strong></div></div>`}).join("");
+document.getElementById("legend").innerHTML=Object.keys(CH).map(c=>`<span><i style="background:var(--${c})"></i>${CH[c]}</span>`).join("")+`<span><i style="background:var(--paper);outline:1px solid var(--hair)"></i>Text page</span>`;
+const hs=[...document.querySelectorAll("#doc h2,#doc h3")].filter(h=>/^(Overview|Visual \d+)/.test(h.textContent)||h.tagName==="H2");
+document.getElementById("nav").innerHTML=hs.filter(h=>h.tagName==="H3"||/Overview|Cross/.test(h.textContent)).map(h=>{const t=h.textContent.replace(/^Visual (\d+)\. /,"$1 ").replace("Cross-cutting checks before design","Checks");const a=document.createElement("a");a.href="#"+h.id;a.textContent=t;return a.outerHTML}).join("");
+}
+</script>
+</body>
+</html>

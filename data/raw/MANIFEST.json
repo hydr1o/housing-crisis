@@ -414,5 +414,19 @@
     "retrieved": "2026-12-07T16:48:57.088Z",
     "bytes": 14922,
     "sha256": "dadc2161f91ae27c3e023974b1f84b00ebadef35962336ba863e85ec9420c048"
+  },
+  "pdok-gemeente-2025": {
+    "file": "data/raw/pdok-gemeente-2025.json",
+    "source": "https://service.pdok.nl/cbs/gebiedsindelingen/2025/wfs/v1_0?request=GetFeature&service=WFS&version=2.0.0&outputFormat=application/json&count=1000&typeNames=gebiedsindelingen:gemeente_gegeneraliseerd",
+    "retrieved": "2026-12-11T20:42:53.277Z",
+    "bytes": 1700581,
+    "sha256": "3ef74c412e43fd2501c88f88cd0f5b5af024a10462569d1282e8b1b24b3f74f0"
+  },
+  "pdok-provincie-2025": {
+    "file": "data/raw/pdok-provincie-2025.json",
+    "source": "https://service.pdok.nl/cbs/gebiedsindelingen/2025/wfs/v1_0?request=GetFeature&service=WFS&version=2.0.0&outputFormat=application/json&count=1000&typeNames=gebiedsindelingen:provincie_gegeneraliseerd",
+    "retrieved": "2026-12-11T20:42:53.780Z",
+    "bytes": 537717,
+    "sha256": "16cf75f8fe752e22965f769ed980ce5fb2832bce8358aadd19d3655e2adcb7d8"
   }
 }

@@ -1,9 +1,11 @@
-import { LeafThroughObject, withSoftBasicShadows } from 'leafthrough'
-import { refinePaper, shadowFocus } from './page/paperDetail'
+import { LeafThroughObject } from 'leafthrough'
+import { createFloatShadow } from './page/floatShadow'
+import { refinePaper, setEnvironment, shadowFocus } from './page/paperDetail'
+import { studioEnvironment } from './page/studio'
 import * as THREE from 'three'
 import { setupGaze } from './gaze/gaze'
 import { focus } from './housing/canvas/focus'
-import { buildHousingIssue, coverTitle } from './housing/magazine'
+import { buildHousingIssue } from './housing/magazine'
 import { createIntro } from './intro'
 import { PAGE_H, PAGE_W, type PageCanvas } from './page/PageCanvas'
 import './style.css'
@@ -19,7 +21,7 @@ const zoomLabel = document.getElementById('zoom-level')!
 
 /** Canvas text needs the web fonts loaded before the first draw. */
 async function loadFonts() {
-  const faces = ['400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"']
+  const faces = ['600 20px "Antonio"', '400 20px "IM Fell English"', 'italic 400 20px "IM Fell English"', '400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"']
   const timeout = new Promise((resolve) => setTimeout(resolve, 4000))
   await Promise.race([Promise.all(faces.map((f) => document.fonts.load(f))), timeout])
 }
@@ -50,6 +52,22 @@ async function start() {
     page.render()
   }
 
+  // Cool white stock with a finer, slightly stronger tooth, as heavy as the glossy cover: it
+  // lies flat, turns stiffly and hides the other side. Ink gloss is off; each sheet's finish
+  // (glossy cover, matte inside) is set in paperDetail.
+  const PAPER = {
+    backColor: '#f6f7f9',
+    grainScale: 1.9,
+    grainStrength: 0.2,
+    inkGloss: 0,
+    wrinkles: 0.18,
+    bulge: 0.5,
+    showThrough: 0.008,
+    sheetGap: 0.0012,
+  }
+  /** The sheets that carry these pages are glossy cover stock. */
+  const cover = new Set<THREE.Texture>([pages[0].texture, pages[pages.length - 1].texture])
+
   const magazine = new LeafThroughObject(
     { renderer, camera },
     {
@@ -57,14 +75,21 @@ async function start() {
       pageAspect: PAGE_H / PAGE_W,
       // Clicks and hovers belong to the page content; drag (at the fitted view), the arrow keys
       // and the buttons turn pages. Keys are handled here, so they work while zoomed too.
-      interaction: { keyboard: false, click: false, hover: false },
+      // No press-and-hold riffle: it starts after a fifth of a second still, which is how most
+      // people begin a drag, and it drops the drag they meant to make.
+      interaction: { keyboard: false, click: false, hover: false, hold: false },
       lighting: { sun: { position: sunPosition } },
-      paper: { backColor: '#fcfaf6' },
+      paper: PAPER,
+      // An easy swipe. The library measures a drag against its spread view, about 3.1 page
+      // widths: a whole turn now takes about 1.2 page widths of travel (half its default), and a
+      // flick of about 6% of a page's width (some 40 px on a laptop) is enough to finish one.
+      motion: { curl: 0.55, dragDistance: 0.38, commitThreshold: 0.05 },
     },
   )
   scene.add(magazine)
-  scene.add(new THREE.HemisphereLight('#fffdf8', '#c2bba9', 1.7))
-  const sun = new THREE.DirectionalLight('#fffaf0', 1.8)
+  // neutral studio light: a white key and a cool grey bounce, so the stock keeps its own colour
+  scene.add(new THREE.HemisphereLight('#fbfcfd', '#c6c9ce', 2.15))
+  const sun = new THREE.DirectionalLight('#ffffff', 2.05)
   sun.position.set(...sunPosition)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
@@ -72,13 +97,9 @@ async function start() {
   sun.shadow.bias = -0.0007
   sun.shadow.normalBias = 0.002
   scene.add(sun, sun.target)
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.16 }))
-  table.material.onBeforeCompile = (program) => {
-    program.fragmentShader = withSoftBasicShadows(program.fragmentShader)
-  }
-  table.position.z = -0.0005
-  table.receiveShadow = true
-  scene.add(table)
+  // no table: the magazine floats over the backdrop, with a soft drop shadow under it
+  const floatShadow = createFloatShadow()
+  scene.add(floatShadow.mesh)
   // zoomed in, the shadow map follows the view and the paper shows finer grain
   const focusShadow = shadowFocus(sun, camera)
 
@@ -89,14 +110,29 @@ async function start() {
   const view = { z: 1, x: 0, y: 0 }
   const goal = { z: 1, x: 0, y: 0 }
   let shift = 0
+  /**
+   * Which sides of the spine have a sheet lying at rest. Reads the spread engine's sheets
+   * (progress 0: resting on the right, 1: on the left), which leafthrough keeps private; if they
+   * aren't there, falls back to the visible pages, which lag a turn.
+   */
+  function restingSides(closed: boolean, visible: number[]) {
+    const sheets = (magazine as unknown as { view?: { engine?: { sheets?: { progress: number }[] } } }).view?.engine?.sheets
+    if (Array.isArray(sheets) && sheets.length && sheets.every((s) => typeof s.progress === 'number')) {
+      return { left: sheets.some((s) => s.progress >= 1), right: sheets.some((s) => s.progress <= 0) }
+    }
+    return { left: !closed || visible[0] !== 0, right: !closed || visible[0] === 0 }
+  }
   let fit = 1
 
   function metrics() {
     const width = Math.max(1, host.clientWidth)
     const height = Math.max(1, host.clientHeight)
     const box = magazine.bounds.pages
-    const pad = Math.min(28, Math.max(10, width * 0.012))
-    fit = Math.min((width - 2 * pad) / box.width, (height - 2 * pad) / box.height)
+    // The spread reaches almost to the sides; above and below it leaves room for the header,
+    // the toolbar and the float shadow
+    const padX = Math.min(72, Math.max(20, width * 0.03))
+    const padY = Math.min(84, Math.max(20, height * 0.07))
+    fit = Math.min((width - 2 * padX) / box.width, (height - 2 * padY) / box.height)
     return { width, height, box }
   }
 
@@ -133,6 +169,12 @@ async function start() {
     const closed = magazine.layout === 'spread' && visible.length === 1
     const target = closed ? (visible[0] === 0 ? 0.5 : -0.5) : 0
     shift += (target - shift) * Math.min(1, dt * 4)
+    // The shadow lies only under a side where a sheet is at rest: while the cover (or the back
+    // cover) lifts away or hasn't landed yet, that side is bare and a shadow there would show
+    // with nothing above it.
+    const mid = box.x + box.width / 2
+    const { left, right } = restingSides(closed, visible)
+    floatShadow.update(dt, left ? box.x : mid, box.y, right ? box.x + box.width : mid, box.y + box.height)
     const k = 1 - Math.exp(-dt * 14)
     view.z += (goal.z - view.z) * k
     view.x += (goal.x - view.x) * k
@@ -334,32 +376,13 @@ async function start() {
     nextButton.disabled = visible.includes(pages.length - 1)
   }
   magazine.addEventListener('pagechange', sync)
+
+  // what the glossy cover reflects
+  setEnvironment(studioEnvironment(renderer))
+
   // --- the opening ---------------------------------------------------------------------------
-  const intro = createIntro({
-    host,
-    renderer,
-    scene,
-    camera,
-    line: coverTitle,
-    aspect,
-    fit: () => (metrics(), fit),
-    home: () => {
-      const { box } = metrics()
-      return new THREE.Vector2(box.x + box.width / 2 + 0.5, box.y + box.height / 2)
-    },
-    look: (z, c) => {
-      const { box } = metrics()
-      shift = 0.5
-      view.z = goal.z = z
-      view.x = goal.x = c.x - (box.x + box.width / 2 + shift)
-      view.y = goal.y = c.y - (box.y + box.height / 2)
-    },
-    done: () => {
-      Object.assign(goal, { z: 1, x: 0, y: 0 })
-      Object.assign(view, goal)
-    },
-  })
-  // any key, wheel or press during the opening skips ahead to the zoom-out, and does nothing else
+  const intro = createIntro({ renderer, scene, camera, magazine, shadow: floatShadow })
+  // any key, wheel or press during the opening lands the magazine at once, and does nothing else
   const skipIntro = (e: Event) => {
     if (!intro.active) return
     intro.skip()
@@ -373,13 +396,7 @@ async function start() {
   magazine.addEventListener('ready', () => {
     hint.textContent = 'Hover highlighted phrases · pinch or scroll-wheel to zoom · ← → to turn'
     sync()
-    if (intro.active) {
-      // the cover at the resolution the opening starts at, before anything shows
-      const cover = pages[0]
-      cover.setScale(need(intro.startZoom))
-      cover.render()
-      intro.begin()
-    }
+    if (intro.active) intro.begin()
   })
 
   function resize() {
@@ -406,7 +423,7 @@ async function start() {
     frame(dt)
     sharpen(dt)
     magazine.tick(now)
-    refinePaper(magazine)
+    refinePaper(magazine, cover)
     focusShadow()
     if (!intro.render()) renderer.render(scene, camera)
   })

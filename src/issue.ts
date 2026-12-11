@@ -129,7 +129,7 @@ class Tile extends El {
       ctx.restore()
     }
     const lift = this.v('lift')
-    ctx.shadowColor = `rgba(28, 24, 26, ${0.22 + 0.12 * lift})`
+    ctx.shadowColor = `rgba(16, 20, 28, ${0.22 + 0.12 * lift})`
     ctx.shadowBlur = 8 + 14 * lift
     ctx.shadowOffsetY = 4 + 8 * lift
     const c = this.cut

@@ -19,11 +19,15 @@ import {
 } from './canvas/charts'
 import { Legend, RichText, Rule, textHeight, type LegendItem } from './canvas/text'
 import { C, sans, serif } from './canvas/theme'
+import { chapterOne } from './chapters'
+import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStrip, TulipRow } from './visual1'
+import { explorer, fadeWithMap } from './visual1-explore'
+import { FilmLoop } from './film'
 import { affordability, completions } from './data'
 
 /**
  * "The Housing Issue" as a broadsheet-scale magazine: a six-column grid, small type, big
- * graphics. Pages are 1068 × 1472 units; at the fitted view body text is tiny on purpose (zoom
+ * graphics. Pages are 1472 × 1472 units; at the fitted view body text is tiny on purpose (zoom
  * in to read, as with a printed page). Copy past the first paragraphs is placeholder; every
  * figure is invented (data.ts).
  */
@@ -209,30 +213,154 @@ function cover() {
   p.add(new Rule(M, yy + 6, span(2), C.ink, 0.8))
   yy += 16
   for (const [n, s] of [
-    ['3', 'Prices left incomes behind'],
-    ['4', 'Building, but never enough'],
-    ['7', 'A crisis with a postcode'],
-    ['8', 'Who gets a home'],
-    ['10', 'Rent or buy?'],
+    ['9', 'Prices left incomes behind'],
+    ['10', 'Building, but never enough'],
+    ['13', 'A crisis with a postcode'],
+    ['14', 'Who gets a home'],
+    ['16', 'Rent or buy?'],
   ]) {
     txt(p, M, yy, 28, n, sans(700, 11), 18)
     yy = txt(p, M + 28, yy, span(2) - 28, s, serif(400, 13), 18)
     yy += 3
   }
+  // the whole country, crisp to its edges, inside the page margins
   chart(
     p,
     200,
     330,
-    PAGE_W - 200,
-    PAGE_H - 330,
-    paintMap3D({ pitch: 50, turn: 16, height: 16, anchor: [0.56, 0.55], fill: 0.94 }, { labels: true, cityLabels: ['amsterdam', 'rotterdam', 'utrecht', 'groningen', 'eindhoven'], fade: { right: 0.16, bottom: 0.15 } }),
+    PAGE_W - M - 200,
+    PAGE_H - 330 - M,
+    paintMap3D({ pitch: 50, turn: 16, height: 16, anchor: [0.55, 0.52], fill: 0.9 }, { labels: true, cityLabels: ['amsterdam', 'rotterdam', 'utrecht', 'groningen', 'eindhoven'], fade: { right: 0, bottom: 0 } }),
     MAP_TAGS,
   )
   return p
 }
 
+/** Chapter 1's opening spread: ship plates in blue ink, the title drafted across the spine. */
+function chapterOneSpread() {
+  const [left, right] = chapterOne()
+  const alt = 'Chapter one: Background. Engraved ship plans and sailing ships in blue ink, scattered over both pages, with the word Background drafted across the spine.'
+  return [page(1, alt, 'Chapter one. Background.', false).add(left), page(2, alt, 'Chapter one. Background.', false).add(right)]
+}
+
+/**
+ * Visual 1, Introduction to the Netherlands. Quiet after the chapter card: the title and a blue
+ * etching share the top line, the figures and the text sit low, and the rest is paper. The right
+ * page compares density with the rest of the EU and maps it by municipality.
+ */
+function introSpread() {
+  const alt = 'Introduction to the Netherlands. An etching of skaters and a windmill in blue, four key figures, two columns of text; density compared with EU countries and a map of density by municipality.'
+  const L = page(3, alt, 'Introduction to the Netherlands.', false)
+  const W = PAGE_W - 2 * M
+
+  // the chapter's name, as on its card, then the title; the etching holds the right margin
+  L.add(new ChapterLabel({ x: M, y: 112, w: 600, h: 30 }))
+  const ty = txt(L, M - 3, 146, 700, 'Introduction to\nthe Netherlands', fell(84), 82, C.ink, { tracking: -0.5 })
+  // everything from here to the tulips is the story, which clears when the map opens
+  const story = L.elements.length
+  const ew = 690
+  const eh = Math.round((ew - 20) * (448 / 941)) + 20
+  L.add(new BlueEtching({ x: PAGE_W - M - ew, y: 118, w: ew, h: eh }, 'velde-winter'))
+  txt(L, PAGE_W - M - ew, 118 + eh + 10, ew, 'Esaias van de Velde, winter landscape with skaters and a mill, etching', serif(400, 12.5, true), 16, C.ink3)
+
+  // the land, all of it, in one strip
+  const ly = txt(L, M, 548, W, 'Where the land goes', sans(700, 18), 23, C.ink)
+  txt(L, M, ly + 3, W, 'Use of all Dutch land, 2022. Homes include their gardens and the streets that reach them.', sans(400, 14), 19, C.ink2)
+  L.add(new LandStrip({ x: M, y: ly + 36, w: W, h: 80 }))
+
+  // text below, figures beside it
+  const top = 790
+  const colW = 330
+  const gap = 32
+  const paras = [
+    'The Netherlands is small, flat and full. About 18 million people share some 34,000 square kilometres of land: 530 to every square kilometre, nearly five times the EU average. Of the EU’s countries, only the island state of Malta is more crowded.',
+    'A quarter of that land lies below sea level, and more than half could flood without the dunes, dikes and pumps that hold the water back.',
+    'Much of it was made. For centuries, windmills pumped lakes dry to turn them into polders. In 1932 the Afsluitdijk closed off the Zuiderzee, an arm of the North Sea, and turned it into a freshwater lake; parts of it were then drained. Flevoland, the newest province, lies on its former floor.',
+    'Most people live in the Randstad, the ring of cities formed by Amsterdam, Rotterdam, The Hague and Utrecht. The Hague, the densest municipality, fits about 6,900 people into each square kilometre.',
+    'The Dutch live in small households: 2.1 people on average, and four in ten households are one person living alone. Each of them needs a home of its own.',
+    'In 1921 the country had about 1.4 million homes; today it has more than 8 million. Yet CBS counts more households, 8.43 million, than homes, 8.27 million, and expects nearly a million more households by 2050.',
+  ]
+  // balance the two columns: set the text once in one long column, then split it at half height
+  const style = { font: serif(400, 16), lineHeight: 23, color: C.ink, paraGap: 9 }
+  const probe = new RichText(M, top, colW, paras, { ...style, columns: { count: 1, gap, height: 1e5 } })
+  const half = Math.ceil((probe.lines[probe.lines.length - 1].y + style.lineHeight) / 2 / style.lineHeight) * style.lineHeight + style.paraGap
+  const rt = new RichText(M, top, colW, paras, { ...style, columns: { count: 2, gap, height: half } })
+  L.add(rt)
+  if (rt.overflow) console.warn('introSpread: the text runs past its columns')
+
+  const figs: [string, string][] = [
+    ['18.0m', 'people'],
+    ['8.43m', 'households'],
+    ['8.27m', 'homes'],
+    ['26%', 'of the land lies below sea level'],
+  ]
+  const fx = M + 2 * colW + gap + 110
+  const fw = (PAGE_W - M - fx - 40) / 2
+  figs.forEach(([n, cap], i) => {
+    const x = fx + (i % 2) * (fw + 40)
+    const y = top - 4 + Math.floor(i / 2) * 128
+    const yy = txt(L, x, y, fw, n, sans(700, 50), 50, C.ink, { tracking: -1.6 })
+    txt(L, x, yy + 6, fw, cap, serif(400, 14), 19, C.ink2)
+  })
+
+  // a tulip opening, along the foot of the page
+  L.add(new TulipRow({ x: M + 40, y: PAGE_H - M - 146, w: W - 80, h: 146 }))
+  fadeWithMap(L.elements.slice(story), 'closed')
+
+  // the right page: the EU chart on top, then the small map with its key and note
+  const R = page(4, alt, 'Nearly five times the EU average. Density by municipality.', false)
+  let ry = txt(R, M, 112, W, 'Nearly five times the EU average', sans(700, 20), 25, C.ink)
+  ry = txt(R, M, ry + 4, W, 'People per square kilometre of land in each EU country, 2024. Point at a country to compare.', sans(400, 15), 20, C.ink2)
+  const bars = { x: M, y: ry + 16, w: W, h: 340 }
+  const my = bars.y + bars.h + 46
+  const mapW = 700
+  const ex = explorer({
+    closed: { x: PAGE_W + M, y: my, w: mapW, h: PAGE_H - M - 40 - my },
+    // the country's bounding box, wider than the page's measure: its corners are sea and Belgium
+    open: { x: M - 5, y: M, w: W + 91, h: PAGE_H - 2 * M - 6 },
+    bars,
+    panel: { x: M, y: my + 6, w: W, h: 460 },
+    back: { x: M - 6, y: ty + 30, w: 190, h: 52 },
+  })
+  R.add(ex.bars)
+
+  const closedOnly = R.elements.length
+  const kx = M + mapW + 80
+  const kw = PAGE_W - M - kx
+  let ky = txt(R, kx, my + 6, kw, 'Where the people are', sans(700, 20), 25, C.ink)
+  ky = txt(R, kx, ky + 4, kw, 'People per square kilometre of land, by municipality, 2025', sans(400, 15), 20, C.ink2)
+  R.add(new DensityKey({ x: kx, y: ky + 22, w: Math.min(kw, 400), h: 36 }))
+  ky = txt(R, kx, ky + 90, Math.min(kw, 420), 'The darkest blue is the cities, most of them in the west: the Randstad, between Amsterdam, Rotterdam, The Hague and Utrecht.', serif(400, 16), 23, C.ink)
+  txt(R, kx, ky + 18, Math.min(kw, 420), 'Click the map to explore every municipality.', sans(600, 15), 20, BLUE_INK)
+  fadeWithMap(R.elements.slice(closedOnly), 'closed')
+  R.add(ex.panel)
+  txt(R, M, PAGE_H - M - 14, W, 'Sources: Eurostat (tps00003); CBS (86165; area divisions 2025, via PDOK); PBL.', sans(400, 11), 14, C.ink3)
+  R.add(ex.right)
+
+  // the left page, opened: the way back under the title, the key in the corner, the map on top
+  const keyAt = L.elements.length
+  const ky2 = txt(L, M, PAGE_H - M - 64, 300, 'People per km² of land, 2025', sans(500, 13), 17, C.ink2)
+  L.add(new DensityKey({ x: M, y: ky2 + 10, w: 260, h: 36 }))
+  fadeWithMap(L.elements.slice(keyAt), 'open')
+  L.add(ex.back, ex.left)
+  return [L, R]
+}
+
+/** A page left blank but for a shot from The House That Jack Built along its foot, cut out of its
+ * sky: Jack at a breeze-block wall above a lake, measuring, then reading his notes. The page facing
+ * it is kept for later. */
+function filmSpread() {
+  const L = page(5, 'A man in a long dark coat measures a half-built breeze-block wall on a hillside above a lake, with a snowy mountain beyond, then stands to read his notes. Cut out of the sky; a loop from The House That Jack Built.', 'The House That Jack Built.', false)
+  // the film's frame, 1664 by 696, across the page's full width and standing on its foot
+  const h = Math.round((PAGE_W * 696) / 1664)
+  L.add(new FilmLoop({ x: 0, y: PAGE_H - h, w: PAGE_W, h }, '/video/jack-wall.mp4'))
+  txt(L, PAGE_W - M - 400, PAGE_H - h - 30, 400, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 12.5, true), 16, C.ink3, { align: 'right' })
+  const R = page(6, 'A blank page.', '', false)
+  return [L, R]
+}
+
 function opener() {
-  const p = page(1, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
+  const p = page(7, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
   // the header box: headline left, standfirst right, a rule between, a heavy rule below
   let y = kicker(p, M, TOP + 10, span(4), 'The Netherlands')
   y = txt(p, M, y + 10, span(4), 'The Country That\nRan Out of Room', sans(800, 56), 56, C.ink, { tracking: -1.4 })
@@ -254,7 +382,7 @@ function opener() {
       'What remains is [a gap that wages cannot close](gap): not in a decade, and perhaps not in a generation.',
       ...filler(11, 9),
     ],
-    { dropCap: true, jump: 'Continued on Page 11', colW: (span(3) - GUT) / 2 },
+    { dropCap: true, jump: 'Continued on Page 17', colW: (span(3) - GUT) / 2 },
   )
 
   // the stat column
@@ -277,7 +405,7 @@ function opener() {
 }
 
 function prices() {
-  const p = page(2, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
+  const p = page(8, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
   let y = figHead(p, M, TOP + 6, span(4), 'Prices left incomes behind', 'Average house price and median household income, indexed to 1995 = 100', [
     { kind: 'line', color: C.price, label: 'House prices' },
     { kind: 'line', color: C.income, label: 'Incomes' },
@@ -304,7 +432,7 @@ function prices() {
 }
 
 function building() {
-  const p = page(3, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
+  const p = page(9, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part one')
   y = txt(p, M, y + 10, span(6), 'Building, but never enough', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'A target of 100,000 homes a year has never been met. The backlog grows by tens of thousands every year it isn’t.', serif(400, 18), 24, C.ink2)
@@ -322,7 +450,7 @@ function building() {
       'Developers cite the familiar obstacles: scarce land, nitrogen rules that froze permits, rising costs and too few workers. Each delay compounds the last, and [every year since the target was set](recent) has added to the backlog.',
       ...filler(23, 7),
     ],
-    { jump: 'Continued on Page 11' },
+    { jump: 'Continued on Page 17' },
   )
   const fx = colX(2) + 6
   const fw = span(4) - 6
@@ -343,7 +471,7 @@ function building() {
 }
 
 function provincesBuilt() {
-  const p = page(4, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
+  const p = page(10, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
   let y = figHead(p, M, TOP + 6, span(5), 'Every province fell short', 'New homes per year by province, 2010–2025, thousands. Red line: the province’s share of the national target.', [
     { kind: 'block', color: C.muted, label: 'Before the target' },
     { kind: 'block', color: C.income, label: 'Since 2022' },
@@ -355,7 +483,7 @@ function provincesBuilt() {
 }
 
 function postcode() {
-  const p = page(5, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
+  const p = page(11, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part two')
   y = txt(p, M, y + 10, span(6), 'A crisis with a postcode', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The squeeze is tightest where the jobs are, and spreading.', serif(400, 18), 24, C.ink2)
@@ -374,7 +502,7 @@ function postcode() {
       'Measured in years of income, [every city in this sample](all) is less affordable than it was in 2010. Only [Enschede](enschede) and [Heerlen](heerlen) have climbed gently.',
       ...filler(37, 6),
     ],
-    { jump: 'Continued on Page 11' },
+    { jump: 'Continued on Page 17' },
   )
   const fx = colX(2) + 6
   const fw = span(4) - 6
@@ -391,7 +519,7 @@ function postcode() {
 }
 
 function mapPage() {
-  const p = page(6, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
+  const p = page(12, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
   let y = figHead(p, M, TOP + 6, span(3), 'Where a home costs the most years of income', 'Provinces raised and coloured by the years of median household income needed to buy the average home, 2025', [
     { kind: 'ramp', colors: C.ramp, ticks: ['<6', '6', '7.5', '9', '10.5+'], label: 'years' },
   ])
@@ -414,7 +542,7 @@ function mapPage() {
 let TENURE_TOP = 400
 
 function tenureLeft() {
-  const p = page(7, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
+  const p = page(13, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part three')
   y = txt(p, M, y + 10, span(6), 'Who gets a home', sans(800, 56), 56, C.ink, { tracking: -1.4 })
   y = txt(p, M, y + 10, span(4), 'Fifty-five years of Dutch housing in one picture: social renting rose, then shrank; owning filled the space; private renting is back.', serif(400, 18), 24, C.ink2)
@@ -444,13 +572,13 @@ function tenureLeft() {
       '[Owning](owner) grew to fill the space, helped by one of the most generous mortgage-interest deductions in Europe. Lately it is [private renting](private) that has expanded: the most expensive and least secure way to live.',
       ...filler(51, 6),
     ],
-    { colW: span(2), jump: 'Continued on Page 11' },
+    { colW: span(2), jump: 'Continued on Page 17' },
   )
   return p
 }
 
 function tenureRight() {
-  const p = page(8, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
+  const p = page(14, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
   // the chart continues from the left page, at the same height
   const leftTop = TENURE_TOP
   chart(p, 0, leftTop, PAGE_W - M, 600, paintTenureSpread(PAGE_W - M, (PAGE_W - M) * 2))
@@ -468,7 +596,7 @@ function tenureRight() {
 }
 
 function rentOrBuy() {
-  const p = page(9, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
+  const p = page(15, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
   let y = kicker(p, M, TOP + 10, span(4), 'The calculator')
   y = txt(p, M, y + 10, span(4), 'Is It Better to Rent or Buy?', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The choice depends on more than the price of the home. A static mock of an interactive: in the real thing, every row is a slider.', serif(400, 16), 22, C.ink2)
@@ -520,7 +648,7 @@ function rentOrBuy() {
 }
 
 function coda() {
-  const p = page(10, 'Continued text, closing, and a note about the mock data.', 'Continued.')
+  const p = page(16, 'Continued text, closing, and a note about the mock data.', 'Continued.')
   let y = kicker(p, M, TOP + 10, span(4), 'Continued from previous pages', C.ink)
   p.add(new Block({ x: M, y: y + 10, w: PAGE_W - 2 * M, h: 2.5 }, C.ink))
   body(p, colX(0), y + 30, 2, 1150, [...filler(81, 8), ...filler(91, 8)], { colW: span(2) })
@@ -535,7 +663,7 @@ function coda() {
 }
 
 function backCover() {
-  const p = page(11, 'Back cover.', 'The Housing Issue.', false)
+  const p = page(17, 'Back cover.', 'The Housing Issue.', false)
   p.add(new Block({ x: M, y: 600, w: PAGE_W - 2 * M, h: 4 }, C.ink))
   txt(p, M, 630, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 34), 38, C.ink, { tracking: 1, align: 'center' })
   p.add(new Block({ x: M, y: 728, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
@@ -543,5 +671,5 @@ function backCover() {
 }
 
 export function buildHousingIssue(): PageCanvas[] {
-  return [cover(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  return [cover(), ...chapterOneSpread(), ...introSpread(), ...filmSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
 }

@@ -6,12 +6,56 @@ import * as THREE from 'three'
 // shadows go mushy. These two helpers add the detail the zoom asks for and leave the fitted
 // view as it was.
 
+// --- finish -------------------------------------------------------------------------------
+
+// The issue is printed on two stocks: a glossy coated cover (front and back sheets) wrapped
+// around matte uncoated pages. Each sheet takes its finish from the pages it carries.
+
+/** How a sheet takes the light. */
+export type Finish = 'matte' | 'glossy'
+interface FinishSettings {
+  metalness: number
+  roughness: number
+  /** Scales the fibre grain and its relief: coated stock is smoother. */
+  grain: number
+  /** How firmly ink keeps its printed value under light (1: never lifted; see INK_HOLD). */
+  inkHold: number
+  /** Ink density: >1 deepens and saturates the print, as on coated stock. */
+  density: number
+  /** Albedo of the sheet, to keep its overall brightness when the studio reflections add light. */
+  albedo: number
+  /** Strength of the studio reflections; 0 is none. */
+  reflections: number
+}
+const FINISHES: Record<Finish, FinishSettings> = {
+  // uncoated: no sheen at all, the light only shades the sheet
+  matte: { metalness: 0, roughness: 0.66, grain: 1, inkHold: 1, density: 1, albedo: 1, reflections: 0 },
+  // coated gloss: soft softbox streaks over everything, ink included, on a smooth, dense print
+  glossy: { metalness: 0, roughness: 0.15, grain: 0.5, inkHold: 0.6, density: 1.1, albedo: 0.8, reflections: 1 },
+}
+
+/** Per sheet: its own finish uniforms, and the library's (to see which pages it carries). */
+interface SheetState {
+  own: { uPaperGrain: { value: number }; uInkHold: { value: number }; uDensity: { value: number } }
+  library: Record<string, THREE.IUniform> | null
+}
+const sheetState = new WeakMap<THREE.Material, SheetState>()
+
+let environment: THREE.Texture | null = null
+/** The reflections the glossy stock shows (a prefiltered environment map). */
+export function setEnvironment(texture: THREE.Texture) {
+  environment = texture
+}
+
 // --- grain and fibre relief ---------------------------------------------------------------
 
 // The library's own grain lookup, which this replaces.
 const GRAIN = /float pattern = texture2D\(uPattern,[^\n]*\n\s*pattern = 2\.0 \* pow\(pattern, 7\.0\);/
 
 const GRAIN_FUNCTIONS = /* glsl */ `
+  uniform float uPaperGrain;
+  uniform float uInkHold;
+  uniform float uDensity;
   float paperHeight;
   float paperRelief;
   float paperSpeck(float g) { return 2.0 * pow(g, 7.0); }
@@ -74,40 +118,84 @@ const RELIEF = /* glsl */ `
     vec3 r1 = cross(sigmaY, normal);
     vec3 r2 = cross(normal, sigmaX);
     float det = dot(sigmaX, r1) * faceDirection;
-    float h = paperHeight * paperRelief;
+    float h = paperHeight * paperRelief * uPaperGrain;
     vec3 gradient = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
     normal = normalize(abs(det) * normal - gradient);
   }
+`
+
+// Where the printed page becomes the sheet's colour: density deepens the print there.
+const SHEET = 'diffuseColor *= sheetColor;'
+
+// The library's last word on the colour: grain darkening after lighting.
+const DARKEN = 'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0), pattern * PATTERN_DARKEN);'
+
+// Printed ink doesn't brighten under a lamp the way paper does: where the page is dark, the lit
+// colour may never rise above the ink's own (linear) value. Sheen, bounce light and a strong
+// sun can no longer wash black type to grey, while shadows still darken it like the paper.
+const INK_HOLD = /* glsl */ `
+  ${DARKEN}
+  float inkHold = smoothstep(0.42, 0.86, inkAmount) * uInkHold;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, min(gl_FragColor.rgb, faceColor.rgb * 0.96), inkHold);
 `
 
 const patched = new WeakSet<THREE.Material>()
 
 function refine(material: THREE.MeshStandardMaterial) {
   patched.add(material)
+  const state: SheetState = { own: { uPaperGrain: { value: 1 }, uInkHold: { value: 1 }, uDensity: { value: 1 } }, library: null }
+  sheetState.set(material, state)
   const original = material.onBeforeCompile.bind(material)
   material.onBeforeCompile = (program, renderer) => {
     original(program, renderer)
-    if (!GRAIN.test(program.fragmentShader) || !program.fragmentShader.includes('#include <normal_fragment_maps>')) {
+    state.library = program.uniforms
+    const fs = program.fragmentShader
+    if (!GRAIN.test(fs) || !fs.includes('#include <normal_fragment_maps>') || !fs.includes(DARKEN) || !fs.includes(SHEET)) {
       if (import.meta.env.DEV) console.warn('[paper] leafthrough shader changed; zoom detail is off')
       return
     }
+    Object.assign(program.uniforms, state.own)
     program.fragmentShader = program.fragmentShader
       .replace('void main() {', `${GRAIN_FUNCTIONS}\nvoid main() {`)
-      .replace(GRAIN, 'float pattern = paperGrain(vSheetUv);')
+      .replace(GRAIN, 'float pattern = paperGrain(vSheetUv) * uPaperGrain;')
+      .replace(SHEET, `${SHEET}\n        diffuseColor.rgb = pow(diffuseColor.rgb, vec3(uDensity));`)
       .replace('#include <normal_fragment_maps>', RELIEF)
+      .replace(DARKEN, INK_HOLD)
   }
   const key = material.customProgramCacheKey.bind(material)
-  material.customProgramCacheKey = () => `${key()}|zoom-detail`
+  material.customProgramCacheKey = () => `${key()}|zoom-detail|ink-hold`
   material.needsUpdate = true
 }
 
-/** Gives the magazine's sheets zoom-aware grain and relief. Cheap; call it every frame to catch rebuilt sheets. */
-export function refinePaper(root: THREE.Object3D) {
+/**
+ * Gives the magazine's sheets zoom-aware grain, relief, held ink and their stock: glossy where a
+ * sheet carries one of `cover` (the front and back cover pages), matte elsewhere. Cheap; call it
+ * every frame to catch rebuilt sheets and pages that finished loading.
+ */
+export function refinePaper(root: THREE.Object3D, cover: ReadonlySet<THREE.Texture>) {
   root.traverse((object) => {
     const mesh = object as THREE.Mesh
     if (!mesh.isMesh || !mesh.customDepthMaterial) return
     const material = mesh.material as THREE.MeshStandardMaterial
-    if (material.isMeshStandardMaterial && !patched.has(material)) refine(material)
+    if (!material.isMeshStandardMaterial) return
+    if (!patched.has(material)) refine(material)
+    const state = sheetState.get(material)!
+    const lib = state.library
+    const glossy = !!lib && (cover.has(lib.uFront?.value) || cover.has(lib.uBack?.value))
+    const f = FINISHES[glossy ? 'glossy' : 'matte']
+    // plain uniforms, except the reflections, which recompile once per change
+    material.metalness = f.metalness
+    material.roughness = f.roughness
+    material.color.setScalar(f.albedo)
+    state.own.uPaperGrain.value = f.grain
+    state.own.uInkHold.value = f.inkHold
+    state.own.uDensity.value = f.density
+    const envMap = f.reflections > 0 ? environment : null
+    if (material.envMap !== envMap) {
+      material.envMap = envMap
+      material.needsUpdate = true
+    }
+    material.envMapIntensity = f.reflections
   })
 }
 

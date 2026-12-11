@@ -11,6 +11,8 @@ export interface Interaction {
   /** CSS cursor while over the element. Defaults to `pointer` when it has `click`. */
   cursor?: string
   hover?(on: boolean): void
+  /** The pointer moved while over the element, in page units relative to its box. */
+  move?(x: number, y: number): void
   click?(): void
 }
 
@@ -180,7 +182,7 @@ export abstract class El {
     ctx.translate(-this.w * ox, -this.h * oy)
     const lift = Math.max(0, this.v('lift'))
     if (this.shadow > 0 || lift > 0) {
-      ctx.shadowColor = `rgba(28, 24, 26, ${0.16 * this.shadow + 0.2 * lift})`
+      ctx.shadowColor = `rgba(16, 20, 28, ${0.16 * this.shadow + 0.2 * lift})`
       ctx.shadowBlur = 6 + 30 * lift
       ctx.shadowOffsetX = 2 + 8 * lift
       ctx.shadowOffsetY = 3 + 18 * lift

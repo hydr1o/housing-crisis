@@ -7,3 +7,6 @@ node_modules
 
 # local env
 .env*
+
+# rendered video frames (scripts/video/jack-house.py makes them again)
+data/video/jack-house-rgba/
