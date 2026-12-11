@@ -130,8 +130,8 @@ export class DensityKey extends El {
 const LAND = [
   { label: 'Homes', ha: 258068, fill: BLUE, text: '#fff' },
   { label: 'Other built land,\nroads and parks', ha: 392557 - 258068 + 103568 + 120903 + 37368, fill: '#b7bcc4', text: C.ink },
-  { label: 'Nature', ha: 548689, fill: '#9fbf94', text: C.ink },
-  { label: 'Farmland', ha: 2159516, fill: '#ecd98c', text: C.ink },
+  { label: 'Nature', ha: 548689, fill: '#7fb361', text: C.ink },
+  { label: 'Farmland', ha: 2159516, fill: '#eccb52', text: C.ink },
 ]
 const LAND_TOTAL = 3362600
 
@@ -169,7 +169,7 @@ export class ChapterLabel extends El {
     const w = ctx.measureText('chapter one ').width
     // the drafted capitals as tall as the label's ascenders
     const cap = ctx.measureText('h').actualBoundingBoxAscent
-    draftWord(ctx, 'BACKGROUND', w + 6, baseline, cap, 0.26)
+    draftWord(ctx, 'BACKGROUND', w + 6, baseline, cap, 0.08, { 7: 0.16, 8: 0.16 })
     ctx.strokeStyle = BLUE
     ctx.lineWidth = 1.5
     ctx.lineCap = 'round'

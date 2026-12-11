@@ -284,18 +284,19 @@ function traceAll(ctx: CanvasRenderingContext2D, lines: Pt[][], t: number) {
  * card's 0.08 closes up at small sizes, where the stroke is heavier for its size. The caller
  * strokes it. Returns the word's width.
  */
-export function draftWord(ctx: CanvasRenderingContext2D, word: string, x: number, baseline: number, cap: number, tracking = 0.08) {
+export function draftWord(ctx: CanvasRenderingContext2D, word: string, x: number, baseline: number, cap: number, tracking = 0.08, gaps: Record<number, number> = {}) {
   const track = tracking * cap
   let cx = x
   ctx.beginPath()
-  for (const ch of word) {
+  for (const [i, ch] of [...word].entries()) {
     const w = WIDTHS[ch]
     ctx.save()
     ctx.translate(cx, baseline - cap)
     ctx.scale(cap, cap)
     traceAll(ctx, LETTERS[ch](w).strokes, 1)
     ctx.restore()
-    cx += w * cap + track
+    // `gaps`: extra room after a letter, in cap heights, where a pair would otherwise touch
+    cx += w * cap + track + (gaps[i] ?? 0) * cap
   }
   return cx - track - x
 }
