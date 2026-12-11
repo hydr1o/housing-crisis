@@ -10,3 +10,6 @@ node_modules
 
 # rendered video frames (scripts/video/jack-house.py makes them again)
 data/video/jack-house-rgba/
+
+# the Natura 2000 register download, 21 MB (scripts/data/natura2000.py fetches it again)
+data/raw/pdok-natura2000.json

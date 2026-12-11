@@ -428,5 +428,12 @@
     "retrieved": "2026-12-11T20:42:53.780Z",
     "bytes": 537717,
     "sha256": "16cf75f8fe752e22965f769ed980ce5fb2832bce8358aadd19d3655e2adcb7d8"
+  },
+  "pdok-natura2000": {
+    "file": "data/raw/pdok-natura2000.json",
+    "source": "https://api.pdok.nl/rvo/natura2000/ogc/v1/collections/natura2000/items?f=json&limit=1000&crs=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F28992",
+    "retrieved": "2026-12-11T23:18:47.501Z",
+    "bytes": 21519100,
+    "sha256": "0e06b74905af92866950e2942939490bad0f4046f46c57457c766382c79b17dd"
   }
 }
