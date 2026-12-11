@@ -18,6 +18,73 @@ const SIZES = [
   ['A025414', 'size unknown'],
 ]
 
+const rowsOf = (x) => x.rows ?? x
+/**
+ * Thirty years, a year at a time (1997 is the first year every series below has a change for):
+ * what building inputs cost (CBS 80444, without a break since 1990: CBS's own change on a year
+ * earlier), and how many homes were permitted and started, with their change on a year earlier.
+ *
+ * Permits come from three tables that count slightly differently: 37548 (1995-2012), 83668
+ * (2012-2025) and 86098 (from 2015). Each year's change is taken from one table that covers both
+ * that year and the one before, so it never compares one table's count with another's; the count
+ * shown is that table's. Starts are only counted from 2015 (86098), so their changes begin in 2016.
+ * The last year, still running, compares the months so far with the same months a year earlier.
+ */
+function buildYears() {
+  const FROM = 1997
+  const long = rowsOf(readRaw('cbs-80444NED-input-prices-long'))
+  const costYear = new Map(long.filter((r) => /^\d{4}JJ00$/.test(r.Perioden)).map((r) => [year(r.Perioden), r]))
+  const costMonth = new Map(long.filter((r) => isMonth(r.Perioden)).map((r) => [month(r.Perioden), r]))
+  const lastMonth = [...costMonth.keys()].sort().at(-1)
+  const to = Number(lastMonth.slice(0, 4))
+
+  const p1 = new Map(rowsOf(readRaw('cbs-37548-permits-1995')).map((r) => [month(r.Perioden), r.Totaal_1]))
+  const p2 = new Map(rowsOf(readRaw('cbs-83668NED-permits-2012')).map((r) => [month(r.Perioden), r.Woningen_1]))
+  const flows = rowsOf(readRaw('cbs-86098ENG-permits-starts-completions')).filter((r) => isMonth(r.Period))
+  const p3 = new Map(flows.map((r) => [month(r.Period), r.BuildingPermitsNewConstruction_2]))
+  const st = new Map(flows.map((r) => [month(r.Period), r.ConstructionStarted_3]))
+  const lastFlow = [...p3].filter(([, v]) => v != null).map(([m]) => m).sort().at(-1)
+
+  /** total over a year's months, up to month `upto` (12 = the whole year); null if any is missing */
+  const sum = (map, y, upto) => {
+    let t = 0
+    for (let mo = 1; mo <= upto; mo++) {
+      const v = map.get(`${y}-${String(mo).padStart(2, '0')}`)
+      if (v == null) return null
+      t += v
+    }
+    return t
+  }
+  /** a year's count and its change on the year before, from one table, over the months both have */
+  const flow = (map, y) => {
+    const upto = y === Number(lastFlow.slice(0, 4)) ? Number(lastFlow.slice(5, 7)) : 12
+    const now = sum(map, y, upto)
+    const before = sum(map, y - 1, upto)
+    return now == null || before == null ? null : { count: now, change: round((now / before - 1) * 100), months: upto }
+  }
+  const permitsIn = (y) => (y <= 2012 ? flow(p1, y) : y <= 2015 ? flow(p2, y) : flow(p3, y))
+
+  /** costs: CBS's yearly change, or for the running year the mean of its months' changes */
+  const cost = (y, key) => {
+    const r = costYear.get(y)
+    if (r?.[key] != null) return { change: r[key], months: 12 }
+    const ms = [...costMonth].filter(([m, row]) => m.startsWith(`${y}-`) && row[key] != null).map(([, row]) => row[key])
+    return ms.length ? { change: round(ms.reduce((a, b) => a + b, 0) / ms.length), months: ms.length } : null
+  }
+
+  const years = []
+  for (let y = FROM; y <= to; y++) {
+    years.push({
+      year: y,
+      materials: cost(y, 'MutatiesTovDezelfdePeriodeVorigJaar_6'),
+      wages: cost(y, 'MutatiesTovDezelfdePeriodeVorigJaar_4'),
+      permits: permitsIn(y),
+      starts: y >= 2016 ? flow(st, y) : null,
+    })
+  }
+  return { from: FROM, to, lastMonth, lastFlow, years }
+}
+
 export function buildV2() {
   // input prices: materials and wages, monthly
   const ip = readRaw('cbs-85728ENG-input-prices').filter((r) => isMonth(r.Periods))
@@ -80,6 +147,7 @@ export function buildV2() {
     sizes,
     lag: { results, best, band, clear: Math.abs(best.r) > band, months: { first: months.find((m, i) => x[i] != null && y[i] != null), last: months.at(-1) } },
     costVsPrice,
-    sources: sources('cbs-85728ENG-input-prices', 'cbs-86098ENG-permits-starts-completions', 'cbs-86084NED-new-homes', 'cbs-80334ENG-building-costs', 'cbs-85773ENG-house-prices'),
+    years: buildYears(),
+    sources: sources('cbs-80444NED-input-prices-long', 'cbs-37548-permits-1995', 'cbs-83668NED-permits-2012', 'cbs-85728ENG-input-prices', 'cbs-86098ENG-permits-starts-completions', 'cbs-86084NED-new-homes', 'cbs-80334ENG-building-costs', 'cbs-85773ENG-house-prices'),
   }
 }

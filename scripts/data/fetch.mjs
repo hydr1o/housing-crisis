@@ -121,6 +121,17 @@ const jobs = {
   'cbs-86084NED-new-homes': async () =>
     cbs('86084NED', { filter: "startswith(BewoningWoonruimte,'T001697') and startswith(Huishoudenskenmerken,'10000') and startswith(RegioS,'NL01')" }),
   'cbs-80334ENG-building-costs': async () => cbs('80334ENG', { filter: "endswith(Periods,'JJ00')" }),
+  // the same input prices without a break since 1990 (2000=100), materials and wages apart
+  'cbs-80444NED-input-prices-long': async () => cbs('80444ned'),
+  // homes permitted per month: 1995-2012, then 2012-2025 (starts are only counted from 2015, in 86098)
+  'cbs-37548-permits-1995': async () => {
+    const k = await cbsKeys('37548')
+    return cbs('37548', { filter: "startswith(RegioS,'NL01') and substringof('MM',Perioden)", select: ['Perioden', pick(k, 'Totaal')] })
+  },
+  'cbs-83668NED-permits-2012': async () => {
+    const k = await cbsKeys('83668NED')
+    return cbs('83668NED', { filter: "substringof('MM',Perioden)", select: ['Perioden', pick(k, 'Woningen')] })
+  },
 
   // Visual 11 and 1: land use 2022, area and population density
   'cbs-86211NED-land-use': async () =>

@@ -22,7 +22,7 @@ import { C, sans, serif } from './canvas/theme'
 import { chapterOne } from './chapters'
 import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStrip, TulipRow } from './visual1'
 import { explorer, fadeWithMap } from './visual1-explore'
-import { FilmLoop } from './film'
+import { constructionSpread } from './visual2'
 import { AtomPlate, Counting, DepositionRuler, NatureMap, NearBars, PermitBands, PermitLines, Timeline } from './visual3'
 import { affordability, completions } from './data'
 
@@ -344,19 +344,6 @@ function introSpread() {
   L.add(new DensityKey({ x: M, y: ky2 + 10, w: 260, h: 36 }))
   fadeWithMap(L.elements.slice(keyAt), 'open')
   L.add(ex.back, ex.left)
-  return [L, R]
-}
-
-/** A page left blank but for a shot from The House That Jack Built along its foot, cut out of its
- * sky: Jack at a breeze-block wall above a lake, measuring, then reading his notes. The page facing
- * it is kept for later. */
-function filmSpread() {
-  const L = page(5, 'A man in a long dark coat measures a half-built breeze-block wall on a hillside above a lake, with a snowy mountain beyond, then stands to read his notes. Cut out of the sky; a loop from The House That Jack Built.', 'The House That Jack Built.', false)
-  // the film's frame, 1664 by 696, across the page's full width and standing on its foot
-  const h = Math.round((PAGE_W * 696) / 1664)
-  L.add(new FilmLoop({ x: 0, y: PAGE_H - h, w: PAGE_W, h }, '/video/jack-wall.mp4'))
-  txt(L, PAGE_W - M - 400, PAGE_H - h - 30, 400, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 12.5, true), 16, C.ink3, { align: 'right' })
-  const R = page(6, 'A blank page.', '', false)
   return [L, R]
 }
 
@@ -753,5 +740,5 @@ function backCover() {
 }
 
 export function buildHousingIssue(): PageCanvas[] {
-  return [cover(), ...chapterOneSpread(), ...introSpread(), ...filmSpread(), ...nitrogenSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  return [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
 }
