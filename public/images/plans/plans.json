@@ -1,0 +1,486 @@
+{
+ "buildings": [
+  {
+   "set": "plan1",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan1-1-house.webp",
+     "w": 900,
+     "h": 716
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan1-1-floor.webp",
+     "w": 850,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "set": "plan1",
+   "building": 2,
+   "house": [
+    {
+     "src": "/images/plans/plan1-2-house.webp",
+     "w": 900,
+     "h": 816
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan1-2-floor.webp",
+     "w": 900,
+     "h": 766
+    }
+   ]
+  },
+  {
+   "set": "plan1",
+   "building": 3,
+   "house": [
+    {
+     "src": "/images/plans/plan1-3-house.webp",
+     "w": 900,
+     "h": 747
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan1-3-floor.webp",
+     "w": 900,
+     "h": 870
+    }
+   ]
+  },
+  {
+   "set": "plan2",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan2-1-house.webp",
+     "w": 900,
+     "h": 600
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan2-1-floor-a.webp",
+     "w": 900,
+     "h": 800
+    },
+    {
+     "src": "/images/plans/plan2-1-floor-b.webp",
+     "w": 900,
+     "h": 862
+    }
+   ]
+  },
+  {
+   "set": "plan3",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan3-1-house.webp",
+     "w": 900,
+     "h": 767
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan3-1-floor.webp",
+     "w": 1002,
+     "h": 444
+    }
+   ]
+  },
+  {
+   "set": "plan3",
+   "building": 2,
+   "house": [
+    {
+     "src": "/images/plans/plan3-2-house.webp",
+     "w": 900,
+     "h": 873
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan3-2-floor.webp",
+     "w": 971,
+     "h": 476
+    }
+   ]
+  },
+  {
+   "set": "plan4",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan4-1-house-a.webp",
+     "w": 900,
+     "h": 627
+    },
+    {
+     "src": "/images/plans/plan4-1-house-b.webp",
+     "w": 900,
+     "h": 683
+    },
+    {
+     "src": "/images/plans/plan4-1-house-c.webp",
+     "w": 900,
+     "h": 763
+    },
+    {
+     "src": "/images/plans/plan4-1-house-d.webp",
+     "w": 900,
+     "h": 858
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan4-1-floor-a.webp",
+     "w": 900,
+     "h": 824
+    },
+    {
+     "src": "/images/plans/plan4-1-floor-b.webp",
+     "w": 890,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan4-1-floor-c.webp",
+     "w": 900,
+     "h": 809
+    }
+   ]
+  },
+  {
+   "set": "plan5",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan5-1-house-a.webp",
+     "w": 642,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan5-1-house-b.webp",
+     "w": 595,
+     "h": 1044
+    },
+    {
+     "src": "/images/plans/plan5-1-house-c.webp",
+     "w": 1129,
+     "h": 1056
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan5-1-floor-a.webp",
+     "w": 554,
+     "h": 1059
+    },
+    {
+     "src": "/images/plans/plan5-1-floor-b.webp",
+     "w": 546,
+     "h": 1058
+    }
+   ]
+  },
+  {
+   "set": "plan6",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan6-1-house-a.webp",
+     "w": 974,
+     "h": 640
+    },
+    {
+     "src": "/images/plans/plan6-1-house-b.webp",
+     "w": 913,
+     "h": 642
+    },
+    {
+     "src": "/images/plans/plan6-1-house-c.webp",
+     "w": 900,
+     "h": 759
+    },
+    {
+     "src": "/images/plans/plan6-1-house-d.webp",
+     "w": 900,
+     "h": 784
+    },
+    {
+     "src": "/images/plans/plan6-1-house-e.webp",
+     "w": 900,
+     "h": 717
+    },
+    {
+     "src": "/images/plans/plan6-1-house-f.webp",
+     "w": 900,
+     "h": 807
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan6-1-floor-a.webp",
+     "w": 918,
+     "h": 761
+    },
+    {
+     "src": "/images/plans/plan6-1-floor-b.webp",
+     "w": 900,
+     "h": 817
+    }
+   ]
+  },
+  {
+   "set": "plan7",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan7-1-house-a.webp",
+     "w": 900,
+     "h": 645
+    },
+    {
+     "src": "/images/plans/plan7-1-house-b.webp",
+     "w": 900,
+     "h": 739
+    },
+    {
+     "src": "/images/plans/plan7-1-house-c.webp",
+     "w": 900,
+     "h": 459
+    },
+    {
+     "src": "/images/plans/plan7-1-house-d.webp",
+     "w": 873,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan7-1-house-e.webp",
+     "w": 900,
+     "h": 846
+    },
+    {
+     "src": "/images/plans/plan7-1-house-f.webp",
+     "w": 900,
+     "h": 469
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan7-1-floor-a.webp",
+     "w": 623,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan7-1-floor-b.webp",
+     "w": 900,
+     "h": 817
+    }
+   ]
+  },
+  {
+   "set": "plan8",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan8-1-house-a.webp",
+     "w": 1231,
+     "h": 571
+    },
+    {
+     "src": "/images/plans/plan8-1-house-b.webp",
+     "w": 900,
+     "h": 782
+    },
+    {
+     "src": "/images/plans/plan8-1-house-c.webp",
+     "w": 1237,
+     "h": 572
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan8-1-floor-a.webp",
+     "w": 900,
+     "h": 757
+    },
+    {
+     "src": "/images/plans/plan8-1-floor-b.webp",
+     "w": 900,
+     "h": 755
+    },
+    {
+     "src": "/images/plans/plan8-1-floor-c.webp",
+     "w": 900,
+     "h": 753
+    },
+    {
+     "src": "/images/plans/plan8-1-floor-d.webp",
+     "w": 900,
+     "h": 754
+    },
+    {
+     "src": "/images/plans/plan8-1-floor-e.webp",
+     "w": 900,
+     "h": 786
+    }
+   ]
+  },
+  {
+   "set": "plan8",
+   "building": 2,
+   "house": [
+    {
+     "src": "/images/plans/plan8-2-house-a.webp",
+     "w": 770,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan8-2-house-b.webp",
+     "w": 654,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan8-2-house-c.webp",
+     "w": 636,
+     "h": 900
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan8-2-floor-a.webp",
+     "w": 881,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan8-2-floor-b.webp",
+     "w": 818,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan8-2-floor-c.webp",
+     "w": 898,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan8-2-floor-d.webp",
+     "w": 900,
+     "h": 884
+    },
+    {
+     "src": "/images/plans/plan8-2-floor-e.webp",
+     "w": 900,
+     "h": 894
+    }
+   ]
+  },
+  {
+   "set": "plan9",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan9-1-house-a.webp",
+     "w": 763,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan9-1-house-b.webp",
+     "w": 758,
+     "h": 925
+    },
+    {
+     "src": "/images/plans/plan9-1-house-c.webp",
+     "w": 815,
+     "h": 982
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan9-1-floor-a.webp",
+     "w": 890,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan9-1-floor-b.webp",
+     "w": 821,
+     "h": 900
+    },
+    {
+     "src": "/images/plans/plan9-1-floor-c.webp",
+     "w": 770,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "set": "plan10",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan10-1-house.webp",
+     "w": 900,
+     "h": 478
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan10-1-floor.webp",
+     "w": 900,
+     "h": 848
+    }
+   ]
+  },
+  {
+   "set": "plan11",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan11-1-house.webp",
+     "w": 900,
+     "h": 460
+    }
+   ],
+   "floor": [
+    {
+     "src": "/images/plans/plan11-1-floor-a.webp",
+     "w": 900,
+     "h": 857
+    },
+    {
+     "src": "/images/plans/plan11-1-floor-b.webp",
+     "w": 880,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "set": "plan12",
+   "building": 1,
+   "house": [
+    {
+     "src": "/images/plans/plan12-1-house-a.webp",
+     "w": 949,
+     "h": 1043
+    },
+    {
+     "src": "/images/plans/plan12-1-house-b.webp",
+     "w": 1310,
+     "h": 579
+    },
+    {
+     "src": "/images/plans/plan12-1-house-c.webp",
+     "w": 1500,
+     "h": 441
+    }
+   ],
+   "floor": []
+  }
+ ]
+}

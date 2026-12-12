@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Plans film: render page</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Antonio:wght@600&family=IM+Fell+English:ital@0;1&family=Libre+Franklin:wght@400;800&family=Newsreader:ital,opsz,wght@1,6..72,400&display=block"
+    />
+    <style>
+      html, body { margin: 0; background: #222; }
+      canvas { display: block; margin: 20px auto; width: min(90vmin, 1080px); height: auto; }
+    </style>
+  </head>
+  <body>
+    <!-- Visual 6's film, drawn frame by frame. scripts/video/plans-film.mjs renders it from here;
+         opened in a browser, it plays as a preview (without the grain plate). -->
+    <canvas></canvas>
+    <script type="module">
+      import { load, draw, FRAMES, FPS, SIZE } from '/src/film/plansFilm.ts'
+      const canvas = document.querySelector('canvas')
+      // ?layer: the drawings alone on white, at 1440 px, for the page to lay over itself
+      const layer = new URLSearchParams(location.search).has('layer')
+      const scale = layer ? 4 / 3 : 1
+      canvas.width = canvas.height = SIZE * scale
+      const ctx = canvas.getContext('2d')
+      // the faces the labels use, loaded before the first frame
+      await Promise.all(['600 40px "Antonio"', 'italic 400 40px "IM Fell English"', '400 40px "IM Fell English"', '800 40px "Libre Franklin"', 'italic 400 40px "Newsreader"'].map((f) => document.fonts.load(f, 'ƒ€0aA')))
+      await load()
+      window.__film = { FRAMES, FPS, SIZE, SIZE: SIZE * scale, frame: (f) => (draw(ctx, f, { layer, scale }), canvas.toDataURL('image/jpeg', 0.94)) }
+      if (!navigator.webdriver) {
+        const t0 = performance.now()
+        const tick = () => {
+          draw(ctx, Math.floor(((performance.now() - t0) / 1000) * FPS), { layer, scale })
+          requestAnimationFrame(tick)
+        }
+        tick()
+      }
+    </script>
+  </body>
+</html>
