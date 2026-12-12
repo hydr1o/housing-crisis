@@ -20,3 +20,6 @@ data/raw/pdok-postcode4-2024.json
 # Netbeheer Nederland capaciteitskaart export, 49 MB, no licence stated (download again from
 # https://capaciteitskaart.netbeheernederland.nl/api/download/<file>.csv; scripts/data/grid-map.py reads it)
 data/raw/capaciteitskaart-2026-12-04/
+
+# Python bytecode
+__pycache__/

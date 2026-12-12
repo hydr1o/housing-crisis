@@ -1,0 +1,98 @@
+[
+  {
+    "name": "verdigris-scroll",
+    "era": "old",
+    "len": 380,
+    "bit": "down",
+    "cx": 280,
+    "cy": 336
+  },
+  {
+    "name": "ring-flat",
+    "era": "new",
+    "len": 310,
+    "bit": "right",
+    "cx": 340,
+    "cy": 1184
+  },
+  {
+    "name": "gilt-fleur",
+    "era": "old",
+    "len": 350,
+    "bit": "right",
+    "cx": 360,
+    "cy": 860
+  },
+  {
+    "name": "caveo-blue",
+    "era": "new",
+    "len": 300,
+    "bit": "down",
+    "cx": 676,
+    "cy": 376
+  },
+  {
+    "name": "oval-rust",
+    "era": "old",
+    "len": 360,
+    "bit": "down",
+    "cx": 1036,
+    "cy": 348
+  },
+  {
+    "name": "gold-pendant",
+    "era": "old",
+    "len": 340,
+    "bit": "right",
+    "cx": 1036,
+    "cy": 1184
+  },
+  {
+    "name": "era-lever",
+    "era": "new",
+    "len": 310,
+    "bit": "left",
+    "cx": 1980,
+    "cy": 476
+  },
+  {
+    "name": "brass-oval",
+    "era": "old",
+    "len": 280,
+    "bit": "left",
+    "cx": 1980,
+    "cy": 1184
+  },
+  {
+    "name": "clover-gold",
+    "era": "old",
+    "len": 350,
+    "bit": "left",
+    "cx": 2000,
+    "cy": 200
+  },
+  {
+    "name": "filigree-silver",
+    "era": "old",
+    "len": 300,
+    "bit": "up",
+    "cx": 2312,
+    "cy": 1108
+  },
+  {
+    "name": "clover-bronze",
+    "era": "old",
+    "len": 390,
+    "bit": "down",
+    "cx": 2612,
+    "cy": 376
+  },
+  {
+    "name": "best-brass",
+    "era": "new",
+    "len": 280,
+    "bit": "up",
+    "cx": 2652,
+    "cy": 1116
+  }
+]

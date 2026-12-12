@@ -1,0 +1,492 @@
+[
+ [
+  {
+   "name": "best-brass",
+   "era": "new",
+   "len": 280,
+   "bit": "down",
+   "cx": 312,
+   "cy": 416
+  },
+  {
+   "name": "caveo-blue",
+   "era": "new",
+   "len": 300,
+   "bit": "right",
+   "cx": 404,
+   "cy": 1196
+  },
+  {
+   "name": "oval-rust",
+   "era": "old",
+   "len": 360,
+   "bit": "right",
+   "cx": 432,
+   "cy": 884
+  },
+  {
+   "name": "filigree-silver",
+   "era": "old",
+   "len": 300,
+   "bit": "down",
+   "cx": 616,
+   "cy": 412
+  },
+  {
+   "name": "clover-bronze",
+   "era": "old",
+   "len": 390,
+   "bit": "down",
+   "cx": 964,
+   "cy": 456
+  },
+  {
+   "name": "gilt-fleur",
+   "era": "old",
+   "len": 350,
+   "bit": "right",
+   "cx": 1040,
+   "cy": 1196
+  },
+  {
+   "name": "ring-flat",
+   "era": "new",
+   "len": 310,
+   "bit": "down",
+   "cx": 1888,
+   "cy": 416
+  },
+  {
+   "name": "brass-oval",
+   "era": "old",
+   "len": 280,
+   "bit": "left",
+   "cx": 1888,
+   "cy": 1196
+  },
+  {
+   "name": "gold-pendant",
+   "era": "old",
+   "len": 340,
+   "bit": "down",
+   "cx": 2220,
+   "cy": 432
+  },
+  {
+   "name": "era-lever",
+   "era": "new",
+   "len": 310,
+   "bit": "left",
+   "cx": 2432,
+   "cy": 1192
+  },
+  {
+   "name": "clover-gold",
+   "era": "old",
+   "len": 350,
+   "bit": "left",
+   "cx": 2452,
+   "cy": 876
+  },
+  {
+   "name": "verdigris-scroll",
+   "era": "old",
+   "len": 380,
+   "bit": "down",
+   "cx": 2532,
+   "cy": 452
+  }
+ ],
+ [
+  {
+   "name": "gilt-fleur",
+   "era": "old",
+   "len": 350,
+   "bit": "down",
+   "cx": 304,
+   "cy": 784
+  },
+  {
+   "name": "caveo-blue",
+   "era": "new",
+   "len": 300,
+   "bit": "right",
+   "cx": 388,
+   "cy": 268
+  },
+  {
+   "name": "ring-flat",
+   "era": "new",
+   "len": 310,
+   "bit": "down",
+   "cx": 640,
+   "cy": 764
+  },
+  {
+   "name": "verdigris-scroll",
+   "era": "old",
+   "len": 380,
+   "bit": "right",
+   "cx": 1000,
+   "cy": 288
+  },
+  {
+   "name": "clover-gold",
+   "era": "old",
+   "len": 350,
+   "bit": "down",
+   "cx": 1000,
+   "cy": 784
+  },
+  {
+   "name": "oval-rust",
+   "era": "old",
+   "len": 360,
+   "bit": "right",
+   "cx": 1000,
+   "cy": 1204
+  },
+  {
+   "name": "gold-pendant",
+   "era": "old",
+   "len": 340,
+   "bit": "down",
+   "cx": 1968,
+   "cy": 780
+  },
+  {
+   "name": "era-lever",
+   "era": "new",
+   "len": 310,
+   "bit": "left",
+   "cx": 1968,
+   "cy": 1204
+  },
+  {
+   "name": "clover-bronze",
+   "era": "old",
+   "len": 390,
+   "bit": "left",
+   "cx": 2008,
+   "cy": 268
+  },
+  {
+   "name": "filigree-silver",
+   "era": "old",
+   "len": 300,
+   "bit": "left",
+   "cx": 2492,
+   "cy": 764
+  },
+  {
+   "name": "best-brass",
+   "era": "new",
+   "len": 280,
+   "bit": "down",
+   "cx": 2584,
+   "cy": 352
+  },
+  {
+   "name": "brass-oval",
+   "era": "old",
+   "len": 280,
+   "bit": "up",
+   "cx": 2584,
+   "cy": 1116
+  }
+ ],
+ [
+  {
+   "name": "gold-pendant",
+   "era": "old",
+   "len": 340,
+   "bit": "up",
+   "cx": 296,
+   "cy": 796
+  },
+  {
+   "name": "ring-flat",
+   "era": "new",
+   "len": 310,
+   "bit": "right",
+   "cx": 396,
+   "cy": 312
+  },
+  {
+   "name": "caveo-blue",
+   "era": "new",
+   "len": 300,
+   "bit": "down",
+   "cx": 612,
+   "cy": 776
+  },
+  {
+   "name": "brass-oval",
+   "era": "old",
+   "len": 280,
+   "bit": "down",
+   "cx": 920,
+   "cy": 776
+  },
+  {
+   "name": "gilt-fleur",
+   "era": "old",
+   "len": 350,
+   "bit": "right",
+   "cx": 1024,
+   "cy": 312
+  },
+  {
+   "name": "oval-rust",
+   "era": "old",
+   "len": 360,
+   "bit": "right",
+   "cx": 1032,
+   "cy": 1172
+  },
+  {
+   "name": "clover-bronze",
+   "era": "old",
+   "len": 390,
+   "bit": "left",
+   "cx": 1936,
+   "cy": 312
+  },
+  {
+   "name": "best-brass",
+   "era": "new",
+   "len": 280,
+   "bit": "up",
+   "cx": 1936,
+   "cy": 1092
+  },
+  {
+   "name": "era-lever",
+   "era": "new",
+   "len": 310,
+   "bit": "down",
+   "cx": 2352,
+   "cy": 392
+  },
+  {
+   "name": "verdigris-scroll",
+   "era": "old",
+   "len": 380,
+   "bit": "left",
+   "cx": 2488,
+   "cy": 852
+  },
+  {
+   "name": "filigree-silver",
+   "era": "old",
+   "len": 300,
+   "bit": "left",
+   "cx": 2528,
+   "cy": 1184
+  },
+  {
+   "name": "clover-gold",
+   "era": "old",
+   "len": 350,
+   "bit": "down",
+   "cx": 2624,
+   "cy": 412
+  }
+ ],
+ [
+  {
+   "name": "gilt-fleur",
+   "era": "old",
+   "len": 350,
+   "bit": "up",
+   "cx": 292,
+   "cy": 1076
+  },
+  {
+   "name": "clover-bronze",
+   "era": "old",
+   "len": 390,
+   "bit": "right",
+   "cx": 476,
+   "cy": 332
+  },
+  {
+   "name": "caveo-blue",
+   "era": "new",
+   "len": 300,
+   "bit": "up",
+   "cx": 616,
+   "cy": 1100
+  },
+  {
+   "name": "clover-gold",
+   "era": "old",
+   "len": 350,
+   "bit": "down",
+   "cx": 1004,
+   "cy": 720
+  },
+  {
+   "name": "filigree-silver",
+   "era": "old",
+   "len": 300,
+   "bit": "right",
+   "cx": 1104,
+   "cy": 1192
+  },
+  {
+   "name": "era-lever",
+   "era": "new",
+   "len": 310,
+   "bit": "right",
+   "cx": 1108,
+   "cy": 284
+  },
+  {
+   "name": "oval-rust",
+   "era": "old",
+   "len": 360,
+   "bit": "down",
+   "cx": 1880,
+   "cy": 388
+  },
+  {
+   "name": "gold-pendant",
+   "era": "old",
+   "len": 340,
+   "bit": "left",
+   "cx": 1880,
+   "cy": 1192
+  },
+  {
+   "name": "brass-oval",
+   "era": "old",
+   "len": 280,
+   "bit": "down",
+   "cx": 2232,
+   "cy": 388
+  },
+  {
+   "name": "verdigris-scroll",
+   "era": "old",
+   "len": 380,
+   "bit": "left",
+   "cx": 2472,
+   "cy": 824
+  },
+  {
+   "name": "best-brass",
+   "era": "new",
+   "len": 280,
+   "bit": "left",
+   "cx": 2524,
+   "cy": 1192
+  },
+  {
+   "name": "ring-flat",
+   "era": "new",
+   "len": 310,
+   "bit": "down",
+   "cx": 2592,
+   "cy": 388
+  }
+ ],
+ [
+  {
+   "name": "gilt-fleur",
+   "era": "old",
+   "len": 350,
+   "bit": "down",
+   "cx": 308,
+   "cy": 768
+  },
+  {
+   "name": "best-brass",
+   "era": "new",
+   "len": 280,
+   "bit": "right",
+   "cx": 372,
+   "cy": 1216
+  },
+  {
+   "name": "caveo-blue",
+   "era": "new",
+   "len": 300,
+   "bit": "right",
+   "cx": 380,
+   "cy": 324
+  },
+  {
+   "name": "filigree-silver",
+   "era": "old",
+   "len": 300,
+   "bit": "down",
+   "cx": 660,
+   "cy": 768
+  },
+  {
+   "name": "gold-pendant",
+   "era": "old",
+   "len": 340,
+   "bit": "right",
+   "cx": 980,
+   "cy": 328
+  },
+  {
+   "name": "verdigris-scroll",
+   "era": "old",
+   "len": 380,
+   "bit": "down",
+   "cx": 980,
+   "cy": 768
+  },
+  {
+   "name": "clover-bronze",
+   "era": "old",
+   "len": 390,
+   "bit": "left",
+   "cx": 1752,
+   "cy": 1256
+  },
+  {
+   "name": "brass-oval",
+   "era": "old",
+   "len": 280,
+   "bit": "down",
+   "cx": 1880,
+   "cy": 428
+  },
+  {
+   "name": "ring-flat",
+   "era": "new",
+   "len": 310,
+   "bit": "down",
+   "cx": 2236,
+   "cy": 428
+  },
+  {
+   "name": "era-lever",
+   "era": "new",
+   "len": 310,
+   "bit": "left",
+   "cx": 2412,
+   "cy": 1216
+  },
+  {
+   "name": "clover-gold",
+   "era": "old",
+   "len": 350,
+   "bit": "left",
+   "cx": 2432,
+   "cy": 864
+  },
+  {
+   "name": "oval-rust",
+   "era": "old",
+   "len": 360,
+   "bit": "down",
+   "cx": 2528,
+   "cy": 428
+  }
+ ]
+]

@@ -277,11 +277,11 @@
   },
   "cbs-86098ENG-permits-starts-completions": {
     "file": "data/raw/cbs-86098ENG-permits-starts-completions.json",
-    "source": "https://opendata.cbs.nl/ODataFeed/odata/86098ENG/TypedDataSet?%24format=json&%24filter=startswith%28Region%2C%27NL01%27%29+and+startswith%28Purpose%2C%27A045364%27%29&%24select=Period%2CBuildingPermitsNewConstruction_2%2CConstructionStarted_3%2CNewConstructionTotal_6%2CDemolition_15",
-    "retrieved": "2026-12-07T16:48:51.090Z",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86098ENG/TypedDataSet?%24format=json&%24filter=startswith%28Region%2C%27NL01%27%29+and+startswith%28Purpose%2C%27A045364%27%29&%24select=Period%2CBuildingPermitsNewConstruction_2%2CConstructionStarted_3%2CCanceledNewConstruction_5%2CNewConstructionTotal_6%2CNewConstructionNoConstrStarted_7%2CDemolition_15",
+    "retrieved": "2026-12-12T08:25:03.113Z",
     "rows": 200,
-    "bytes": 28482,
-    "sha256": "f890c59e62fd5a554c18413045b2780419d367ff92c8d4280aef663056292a18"
+    "bytes": 42874,
+    "sha256": "2dd3a92b6ffeb7b47f3fa1915e84dc00beeee449126ea38a720ee7926ab6f852"
   },
   "cbs-86260NED-lead-times": {
     "file": "data/raw/cbs-86260NED-lead-times.json",
@@ -459,5 +459,49 @@
     "rows": 160,
     "bytes": 6721,
     "sha256": "e7ae3fad554b6f56643dd2a0a3ddf9fd5130b5e541d5c3b8604492436834c022"
+  },
+  "rivm-monitor-m2026-deposition": {
+    "file": "data/raw/rivm-monitor-m2026-deposition.xlsx",
+    "source": "https://data.rivm.nl/data/stikstof/Stikstof%20Natuur/2026/RIVM-MIL_Depositieverdeling-gemiddeld_M2026_20261006.xlsx",
+    "retrieved": "2026-12-12T08:31:02.666Z",
+    "bytes": 352438,
+    "sha256": "8c34c1748796c0e11c5c636c9a43ce71f8f01bb00809aac878a848006d82fc32",
+    "licence": "Public Domain Mark 1.0 (RIVM metadata record 15674553-55d5-41ed-ba52-fd8588e73099, 'Geen beperkingen', http://creativecommons.org/publicdomain/mark/1.0/deed.nl)"
+  },
+  "rivm-monitor-m2026-exceedance": {
+    "file": "data/raw/rivm-monitor-m2026-exceedance.xlsx",
+    "source": "https://data.rivm.nl/data/stikstof/Stikstof%20Natuur/2026/RIVM-MIL_PercentageOverschrijdingGekarteerdOppervlak-M2026_20261006.xlsx",
+    "retrieved": "2026-12-12T08:31:04.226Z",
+    "bytes": 4814125,
+    "sha256": "63b7b2820c59a201db8f7c6e3d555ccd44086a6616d4823c0a031bb9a026e37c",
+    "licence": "Public Domain Mark 1.0 (RIVM metadata record 15674553-55d5-41ed-ba52-fd8588e73099, 'Geen beperkingen', http://creativecommons.org/publicdomain/mark/1.0/deed.nl)"
+  },
+  "rivm-gdn-historic-ndep-asc": {
+    "file": "data/raw/rivm-gdn-historic-ndep-asc.zip",
+    "source": "https://data.rivm.nl/data/stikstof/Stikstof%20Natuur/2026/RIVM-MIL_HistorischeReeksStikstofdepositie-ASCIIGrid_20261006.zip",
+    "retrieved": "2026-12-12T08:31:05.337Z",
+    "bytes": 1682943,
+    "sha256": "6a9697bd273cb7e6674dbb48780a7960c36c0b59fdc71fe09d716edcaf5de2ad",
+    "licence": "CC BY 4.0 (RIVM metadata record a1eeeb14-c54b-4a15-a3ab-009a9c5ddf50, 'Naamsvermelding verplicht, organisatienaam', http://creativecommons.org/licenses/by/4.0/deed.nl)"
+  },
+  "pdok-bag-vbo-gevormd-wonen": {
+    "file": "data/raw/pdok-bag-vbo-gevormd-wonen.csv",
+    "source": "https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag%3Averblijfsobject&filter=%3CFilter+xmlns%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3CAnd%3E%3CPropertyIsEqualTo%3E%3CValueReference%3Estatus%3C%2FValueReference%3E%3CLiteral%3EVerblijfsobject+gevormd%3C%2FLiteral%3E%3C%2FPropertyIsEqualTo%3E%3CPropertyIsLike+wildCard%3D%22%2A%22+singleChar%3D%22.%22+escapeChar%3D%22%21%22%3E%3CValueReference%3Egebruiksdoel%3C%2FValueReference%3E%3CLiteral%3E%2Awoonfunctie%2A%3C%2FLiteral%3E%3C%2FPropertyIsLike%3E%3CPropertyIsGreaterThan%3E%3CValueReference%3Eidentificatie%3C%2FValueReference%3E%3CLiteral%3E0%3C%2FLiteral%3E%3C%2FPropertyIsGreaterThan%3E%3C%2FAnd%3E%3C%2FFilter%3E&count=1000 (keyset-paged on identificatie)&sortBy=identificatie+ASC&outputFormat=application%2Fjson&propertyName=identificatie%2Cgebruiksdoel%2Cpandstatus%2Cgeom",
+    "retrieved": "2026-12-12T08:31:18.489Z",
+    "rows": 295803,
+    "pages": 296,
+    "matched": 295803,
+    "bytes": 19400180,
+    "sha256": "ce791cb8736cee9a3e14c675b15c00e3c7063e0357c524ab9c9499bc709be87d",
+    "licence": "CC0 1.0 (PDOK BAG WFS AccessConstraints, https://creativecommons.org/publicdomain/zero/1.0/deed.nl)",
+    "note": "compact CSV of the WFS pages (identificatie, x, y in EPSG:28992, pandstatus, gebruiksdoel)"
+  },
+  "ipo-randvoorwaarden-woningbouw-2025": {
+    "file": "data/raw/ipo-randvoorwaarden-woningbouw-2025.pdf",
+    "source": "https://www.ipo.nl/media/riop0jna/231328-nationaal-document-woningbouw-2025pdf.pdf",
+    "retrieved": "2026-12-12T08:34:18.577Z",
+    "bytes": 4085198,
+    "sha256": "c70e49b3e7ed844e0377519593e42bc8d39349cad05a1a38885f98c64c374b6f",
+    "licence": "© Interprovinciaal Overleg (IPO), no open licence stated; figures quoted with attribution"
   }
 }

@@ -7,6 +7,8 @@ import { setupGaze } from './gaze/gaze'
 import { focus } from './housing/canvas/focus'
 import { buildHousingIssue } from './housing/magazine'
 import { createIntro } from './intro'
+import { createPaperSwap } from './paperSwap'
+import { NEWS_W } from './housing/visual2'
 import { PAGE_H, PAGE_W, type PageCanvas } from './page/PageCanvas'
 import './style.css'
 
@@ -102,6 +104,8 @@ async function start() {
   scene.add(floatShadow.mesh)
   // zoomed in, the shadow map follows the view and the paper shows finer grain
   const focusShadow = shadowFocus(sun, camera)
+  // the 1974 newspaper, which takes the magazine's place when visual 2's "Why?" is asked
+  const paper = createPaperSwap({ scene, magazine, magazineShadow: floatShadow, anisotropy, onSwap: () => fitAll() })
 
   // --- camera framing and zoom --------------------------------------------------------------
   // At zoom 1 the pages fill the window. Zoom and pan ease toward their targets every frame,
@@ -127,7 +131,8 @@ async function start() {
   function metrics() {
     const width = Math.max(1, host.clientWidth)
     const height = Math.max(1, host.clientHeight)
-    const box = magazine.bounds.pages
+    // the magazine, or the newspaper while it stands in for it
+    const box = paper.frame(magazine.bounds.pages)
     // The spread reaches almost to the sides; above and below it leaves room for the header,
     // the toolbar and the float shadow
     const padX = Math.min(72, Math.max(20, width * 0.03))
@@ -167,14 +172,15 @@ async function start() {
     const { height, box } = metrics()
     const visible = magazine.visiblePages
     const closed = magazine.layout === 'spread' && visible.length === 1
-    const target = closed ? (visible[0] === 0 ? 0.5 : -0.5) : 0
+    const target = closed && !paper.active ? (visible[0] === 0 ? 0.5 : -0.5) : 0
     shift += (target - shift) * Math.min(1, dt * 4)
     // The shadow lies only under a side where a sheet is at rest: while the cover (or the back
     // cover) lifts away or hasn't landed yet, that side is bare and a shadow there would show
     // with nothing above it.
-    const mid = box.x + box.width / 2
+    const mb = magazine.bounds.pages
+    const mid = mb.x + mb.width / 2
     const { left, right } = restingSides(closed, visible)
-    floatShadow.update(dt, left ? box.x : mid, box.y, right ? box.x + box.width : mid, box.y + box.height)
+    floatShadow.update(dt, left ? mb.x : mid, mb.y, right ? mb.x + mb.width : mid, mb.y + mb.height)
     const k = 1 - Math.exp(-dt * 14)
     view.z += (goal.z - view.z) * k
     view.x += (goal.x - view.x) * k
@@ -184,7 +190,7 @@ async function start() {
     camera.position.set(box.x + box.width / 2 + shift + view.x, box.y + box.height / 2 + view.y, distance)
     camera.updateMatrixWorld()
     // zoomed in, a drag pans; at the fitted view it turns the page
-    magazine.enabled = goal.z <= 1.01
+    magazine.enabled = goal.z <= 1.01 && !paper.active
     document.body.classList.toggle('zoomed', goal.z > 1.01)
     zoomLabel.textContent = `${Math.round(view.z * 100)}%`
   }
@@ -212,6 +218,11 @@ async function start() {
         page.requestScale(d <= 2 ? near : 0.5)
       }
     }
+    // the newspaper, sharper as the zoom settles in
+    if (paper.active && (settled > 0.3 || goal.z > view.z)) {
+      const px = fit * Math.max(view.z, goal.z) * renderer.getPixelRatio() * paper.width * 1.05
+      paper.sharpen([1, 1.5, 2, 2.5].find((v) => v * NEWS_W >= px) ?? 2.5)
+    }
     // draw pending re-renders a slice at a time, open pages first; at most one finished page
     // swaps in per frame, so two big texture uploads never land in the same frame
     let budget = 5
@@ -236,14 +247,34 @@ async function start() {
   const point = new THREE.Vector3()
   const aspect = PAGE_H / PAGE_W
 
+  /** leafthrough's sheetRestingLift (page x from the spine, 0 to 1), before the bulge factor */
+  function restingLift(x: number) {
+    const smooth = (a: number, b: number, v: number) => {
+      const t = Math.max(0, Math.min(1, (v - a) / (b - a)))
+      return t * t * (3 - 2 * t)
+    }
+    if (x <= 0.14) return 0.04 * Math.sin((x / 0.14) * Math.PI / 2)
+    if (x <= 0.58) return 0.04 + (0.035 - 0.04) * smooth(0.14, 0.58, x)
+    if (x <= 0.72) return 0.035 + (0.04 - 0.035) * smooth(0.58, 0.72, x)
+    const t = (x - 0.72) / 0.28
+    return 0.04 + (0.03 - 0.04) * (1 - Math.cos(t * Math.PI / 2))
+  }
+
   function pageAt(clientX: number, clientY: number): { page: PageCanvas; x: number; y: number } | null {
-    if (magazine.turning) return null
+    if (magazine.turning || paper.active) return null
     const rect = renderer.domElement.getBoundingClientRect()
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
     magazine.updateWorldMatrix(true, false)
     localRay.copy(raycaster.ray).applyMatrix4(inverse.copy(magazine.matrixWorld).invert())
-    if (!localRay.intersectPlane(plane, point)) return null
+    // a resting page bulges up off z = 0 (leafthrough's resting lift, times the paper's bulge):
+    // meet the ray at the paper's own height, or the pointer lands a few units off, outward
+    let z = 0
+    for (let i = 0; i < 3; i++) {
+      plane.constant = -z
+      if (!localRay.intersectPlane(plane, point)) return null
+      z = restingLift(Math.min(1, Math.abs(point.x))) * PAPER.bulge
+    }
     const v = (aspect / 2 - point.y) / aspect
     if (v < 0 || v > 1) return null
     const visible = magazine.visiblePages
@@ -270,6 +301,40 @@ async function start() {
 
   const canvas = renderer.domElement
   let pan: { x: number; y: number; gx: number; gy: number } | null = null
+  // a zoomed map on a page takes presses and drags before the magazine does (capture phase, so it
+  // runs before leafthrough's own listeners and can keep a page from turning)
+  let held: PageCanvas | null = null
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0) return
+      const hit = pageAt(e.clientX, e.clientY)
+      if (hit && hit.page.grab(hit.x, hit.y)) {
+        held = hit.page
+        canvas.setPointerCapture(e.pointerId)
+        canvas.style.cursor = 'grabbing'
+        e.stopImmediatePropagation()
+      }
+    },
+    { capture: true },
+  )
+  canvas.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!held) return
+      const hit = pageAt(e.clientX, e.clientY)
+      if (hit?.page === held) held.drag(hit.x, hit.y)
+      e.stopImmediatePropagation()
+    },
+    { capture: true },
+  )
+  const letGo = () => {
+    held?.release()
+    held = null
+  }
+  canvas.addEventListener('pointerup', letGo, { capture: true })
+  canvas.addEventListener('pointercancel', letGo, { capture: true })
+
   canvas.addEventListener('pointermove', (e) => {
     if (pan) {
       const s = fit * goal.z
@@ -308,9 +373,16 @@ async function start() {
     (e) => {
       e.preventDefault()
       const mouseWheel = e.deltaMode === 1 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 40 && Number.isInteger(e.deltaY))
-      if (e.ctrlKey || e.metaKey || mouseWheel) {
-        const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
-        zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.012 : 0.0022)), e.clientX, e.clientY)
+      const zooming = e.ctrlKey || e.metaKey || mouseWheel
+      const factor = zooming ? Math.exp(-(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * (e.ctrlKey ? 0.012 : 0.0022)) : 1
+      // an open map under the pointer zooms (or scrolls) itself; elsewhere the magazine does
+      const hit = pageAt(e.clientX, e.clientY)
+      if (hit) {
+        const perPx = PAGE_W / (fit * goal.z)
+        if (hit.page.wheel(hit.x, hit.y, zooming ? { zoom: factor } : { pan: [e.deltaX * perPx, e.deltaY * perPx] })) return
+      }
+      if (zooming) {
+        zoomAt(factor, e.clientX, e.clientY)
       } else if (goal.z > 1.01) {
         const s = fit * goal.z
         goal.x += e.deltaX / s
@@ -327,8 +399,8 @@ async function start() {
 
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement) return
-    if (e.key === 'ArrowRight') magazine.next()
-    else if (e.key === 'ArrowLeft') magazine.prev()
+    if (e.key === 'ArrowRight') paper.active || magazine.next()
+    else if (e.key === 'ArrowLeft') paper.active || magazine.prev()
     else if (e.key === '+' || e.key === '=') zoomCentre(1.4)
     else if (e.key === '-' || e.key === '_') zoomCentre(1 / 1.4)
     else if (e.key === '0') fitAll()
@@ -358,6 +430,11 @@ async function start() {
 
   // development only: where a page point lands on screen (to aim synthetic gaze in tests)
   if (import.meta.env.DEV) {
+    // the page canvases, so tests can point, click and read a page at its own resolution
+    ;(window as unknown as Record<string, unknown>).__pages = pages
+    ;(window as unknown as Record<string, unknown>).__magazine = magazine
+    ;(window as unknown as Record<string, unknown>).__paper = paper
+    ;(window as unknown as Record<string, unknown>).__view = () => ({ camera: camera.position.toArray(), view, goal, shift, visible: magazine.visiblePages, layout: magazine.layout })
     ;(window as unknown as Record<string, unknown>).__pageToScreen = (index: number, px: number, py: number) => {
       const u = px / PAGE_W
       const v = py / PAGE_H
@@ -368,8 +445,8 @@ async function start() {
     }
   }
 
-  prevButton.addEventListener('click', () => magazine.prev())
-  nextButton.addEventListener('click', () => magazine.next())
+  prevButton.addEventListener('click', () => paper.active || magazine.prev())
+  nextButton.addEventListener('click', () => paper.active || magazine.next())
   function sync() {
     const visible = magazine.visiblePages
     prevButton.disabled = visible.includes(0)
@@ -420,6 +497,7 @@ async function start() {
       page.render()
     }
     intro.update(dt)
+    paper.update(dt)
     frame(dt)
     sharpen(dt)
     magazine.tick(now)

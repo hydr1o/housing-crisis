@@ -123,3 +123,34 @@ html, body {
 /* the opening: the header and toolbar fade in as the magazine lands */
 .top, .hint, .controls, .gaze-control { transition: opacity 0.6s ease; }
 .intro .top, .intro .hint, .intro .controls, .intro .gaze-control { opacity: 0; pointer-events: none; }
+
+/* the 1974 newspaper: the way back and the magazine's note, beside the sheet */
+.paper-ui {
+  position: absolute;
+  z-index: 3;
+  top: 64px;
+  left: 28px;
+  width: min(300px, 24vw);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.35s, transform 0.35s;
+}
+.paper-ui.on { opacity: 1; transform: none; pointer-events: auto; }
+.paper-back {
+  font: 600 30px/1.1 "Caveat", cursive;
+  color: #1c4fa8;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-underline-offset: 5px;
+}
+.paper-back:hover, .paper-back:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; }
+.paper-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.paper-hand { font: 500 24px/1.15 "Caveat", cursive; color: #1c4fa8; margin: 22px 0 14px; }
+.paper-next { margin: 0; font-size: 14px; color: var(--ink); }
+.paper-next b, .paper-next span, .paper-next small { display: block; }
+.paper-next span { font-weight: 500; font-size: 15px; margin: 4px 0; white-space: pre-line; }
+.paper-next small { color: var(--muted); font-size: 12px; }
+.paper-ui.on ~ .controls .nav, body:has(.paper-ui.on) #prev, body:has(.paper-ui.on) #next { visibility: hidden; }

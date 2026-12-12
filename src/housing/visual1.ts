@@ -98,7 +98,16 @@ export class BlueEtching extends Loaded<Figure> {
 
 /** The map's key: the blue as a continuous strip, ticked at round densities. */
 export class DensityKey extends El {
+  /** `title` sets the key's heading above it; `halo` rims its words in paper, to read over a map */
+  constructor(box: Box, private opts: { title?: string; halo?: boolean } = {}) {
+    super(box)
+  }
   protected draw(ctx: CanvasRenderingContext2D) {
+    const halo = this.opts.halo ? 4 : 0
+    if (this.opts.title) {
+      label(ctx, this.opts.title, 0, 13, sans(500, 13), C.ink2, 'left', halo)
+      ctx.translate(0, 24)
+    }
     const bar = 12
     const [lo, hi] = [150, 6000]
     const x = d3.scaleLog([lo, hi], [0, this.w])
@@ -116,7 +125,7 @@ export class DensityKey extends El {
       const tx = x(v)
       ctx.fillStyle = C.ink2
       ctx.fillRect(tx - 0.3, bar, 0.6, 5)
-      label(ctx, d3.format(',')(v), tx, bar + 19, sans(400, 12), C.ink2, 'center')
+      label(ctx, d3.format(',')(v), tx, bar + 19, sans(400, 12), C.ink2, 'center', halo)
     }
   }
 }

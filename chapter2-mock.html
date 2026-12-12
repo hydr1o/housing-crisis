@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chapter 2 cover: mock</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Antonio:wght@600&family=Libre+Franklin:wght@500;600&family=Playfair+Display:wght@700&display=block"
+    />
+    <style>
+      html, body { margin: 0; height: 100%; background: #2a2c30; color: #d3d6db; font: 500 13px "Libre Franklin", system-ui, sans-serif; }
+      body { display: grid; grid-template-rows: auto 1fr; }
+      header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 20px; border-bottom: 1px solid #3a3d42; }
+      header strong { font-weight: 600; color: #f5f6f8; margin-right: auto; }
+      label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+      button { font: inherit; background: #1f2124; color: #f5f6f8; border: 1px solid #4a4d52; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+      main { display: grid; place-items: center; padding: 12px 20px 20px; min-height: 0; }
+      canvas { display: block; max-width: 100%; max-height: 100%; aspect-ratio: 2 / 1; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Chapter two · Demand · cover mock</strong>
+      <button id="play">Play the opening</button>
+      <label>arrangement
+        <select id="arrangement"><option value="-1">final</option><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option></select>
+      </label>
+      <label><input type="checkbox" id="shadows" checked /> shadows</label>
+      <label><input type="checkbox" id="spine" /> spine</label>
+      <label><input type="checkbox" id="grid" /> grid</label>
+    </header>
+    <main><canvas id="spread"></canvas></main>
+    <script type="module" src="/src/housing/chapter2-mock.ts"></script>
+  </body>
+</html>

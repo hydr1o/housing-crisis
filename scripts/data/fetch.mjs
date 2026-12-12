@@ -113,7 +113,16 @@ const jobs = {
     const k = await cbsKeys('86098ENG')
     return cbs('86098ENG', {
       filter: "startswith(Region,'NL01') and startswith(Purpose,'A045364')",
-      select: ['Period', pick(k, 'BuildingPermitsNewConstruction'), pick(k, 'ConstructionStarted'), pick(k, 'NewConstructionTotal'), pick(k, 'Demolition')],
+      // cancelled permits and completions without a registered start explain the permit gap
+      select: [
+        'Period',
+        pick(k, 'BuildingPermitsNewConstruction'),
+        pick(k, 'ConstructionStarted'),
+        pick(k, 'CanceledNewConstruction'),
+        pick(k, 'NewConstructionTotal'),
+        pick(k, 'NewConstructionNoConstrStarted'),
+        pick(k, 'Demolition'),
+      ],
     })
   },
   'cbs-86260NED-lead-times': async () =>

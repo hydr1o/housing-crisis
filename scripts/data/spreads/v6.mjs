@@ -4,7 +4,7 @@ import path from 'node:path'
 import { RAW, readRaw, round, sources } from '../lib.mjs'
 
 /** One monthly series per area from an ECB SDMX-JSON message. */
-function ecbSeries(msg) {
+export function ecbSeries(msg) {
   const dims = msg.structure.dimensions
   const areas = dims.series.find((s) => s.id === 'REF_AREA').values.map((v) => v.id)
   const at = dims.series.findIndex((s) => s.id === 'REF_AREA')

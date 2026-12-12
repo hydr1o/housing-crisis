@@ -7,6 +7,14 @@ export interface Box {
   h: number
 }
 
+/** The alpha the element being drawn starts at (its own fade); see alpha(). */
+let drawingAlpha = 1
+/**
+ * An alpha for use inside draw(): `ctx.globalAlpha = alpha(0.4)` keeps the element's own fade,
+ * where `ctx.globalAlpha = 0.4` would throw it away (and show a fading element at full strength).
+ */
+export const alpha = (a: number) => drawingAlpha * a
+
 export interface Interaction {
   /** CSS cursor while over the element. Defaults to `pointer` when it has `click`. */
   cursor?: string
@@ -14,6 +22,15 @@ export interface Interaction {
   /** The pointer moved while over the element, in page units relative to its box. */
   move?(x: number, y: number): void
   click?(): void
+  /**
+   * A wheel or pinch over the element, at a point relative to its box: zoom by `zoom` (> 1 in),
+   * or scroll by `pan` page units. Returns true if the element took it (the magazine then doesn't).
+   */
+  wheel?(x: number, y: number, e: { zoom?: number; pan?: [number, number] }): boolean
+  /** A press that may start a drag; true if the element takes it. Then drag() follows, then release(). */
+  grab?(x: number, y: number): boolean
+  drag?(x: number, y: number): void
+  release?(): void
 }
 
 type Values = Record<string, number>
@@ -169,6 +186,8 @@ export abstract class El {
     return true
   }
 
+  private failed = false
+
   render(ctx: CanvasRenderingContext2D) {
     const opacity = this.v('opacity')
     if (opacity <= 0) return
@@ -176,6 +195,8 @@ export abstract class El {
     const scale = this.v('scale')
     ctx.save()
     ctx.globalAlpha *= Math.min(1, opacity)
+    const outer = drawingAlpha
+    drawingAlpha = ctx.globalAlpha
     ctx.translate(this.x + this.w * ox + this.v('tx'), this.y + this.h * oy + this.v('ty'))
     ctx.rotate(((this.v('rot') + this.v('wobble')) * Math.PI) / 180)
     ctx.scale(scale, scale)
@@ -187,8 +208,17 @@ export abstract class El {
       ctx.shadowOffsetX = 2 + 8 * lift
       ctx.shadowOffsetY = 3 + 18 * lift
     }
-    this.draw(ctx)
-    ctx.restore()
+    try {
+      this.draw(ctx)
+    } catch (e) {
+      // one element failing must not stop the rest of the page drawing (or freeze it on its last
+      // picture): report it once, and carry on
+      if (!this.failed) console.error(`${this.constructor.name} failed to draw`, e)
+      this.failed = true
+    } finally {
+      drawingAlpha = outer
+      ctx.restore()
+    }
   }
 
   protected abstract draw(ctx: CanvasRenderingContext2D): void

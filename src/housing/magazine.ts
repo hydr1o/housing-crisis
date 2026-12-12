@@ -17,14 +17,16 @@ import {
   text as chartText,
   type Paint,
 } from './canvas/charts'
-import { Legend, RichText, Rule, textHeight, type LegendItem } from './canvas/text'
+import { Legend, measure, RichText, Rule, textHeight, type LegendItem } from './canvas/text'
 import { C, sans, serif } from './canvas/theme'
 import { chapterOne } from './chapters'
+import { chapterTwo } from './chapter2'
 import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStrip, TulipRow } from './visual1'
-import { explorer, fadeWithMap } from './visual1-explore'
+import { explorer, fadeWithMap, fadeWithZoom } from './visual1-explore'
 import { constructionSpread } from './visual2'
-import { AtomPlate, Counting, DepositionRuler, NatureMap, NearBars, PermitBands, PermitLines, Timeline } from './visual3'
+import { AtomPlate, Counting, CountsWhy, DepositionRuler, FullMap, NATURE_EDGE, NatureMap, NearBars, PermitBands, PermitLines, Timeline, WhyLow } from './visual3'
 import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSearch, Relief, SameCable, SEARCH_AT, WHITE } from './visual4'
+import { BackLink, Door, escapeTo, stage } from './doors'
 import { affordability, completions } from './data'
 
 /**
@@ -245,6 +247,13 @@ function chapterOneSpread() {
   return [page(1, alt, 'Chapter one. Background.', false).add(left), page(2, alt, 'Chapter one. Background.', false).add(right)]
 }
 
+/** Chapter 2's opening spread: twelve keys, old and new, around one keyhole on the spine. */
+function chapterTwoSpread() {
+  const [left, right] = chapterTwo()
+  const alt = 'Chapter two: Demand. Twelve keys, old and new, spread over both pages with their bits turned toward a single brass keyhole on the spine, under the word Demand.'
+  return [page(11, alt, 'Chapter two. Demand.', false).add(left), page(12, alt, 'Chapter two. Demand.', false).add(right)]
+}
+
 /**
  * Visual 1, Introduction to the Netherlands. Quiet after the chapter card: the title and a blue
  * etching share the top line, the figures and the text sit low, and the rest is paper. The right
@@ -340,11 +349,15 @@ function introSpread() {
   R.add(ex.right)
 
   // the left page, opened: the way back under the title, the key in the corner, the map on top
-  const keyAt = L.elements.length
-  const ky2 = txt(L, M, PAGE_H - M - 64, 300, 'People per km² of land, 2025', sans(500, 13), 17, C.ink2)
-  L.add(new DensityKey({ x: M, y: ky2 + 10, w: 260, h: 36 }))
-  fadeWithMap(L.elements.slice(keyAt), 'open')
-  L.add(ex.back, ex.left)
+  const key = new DensityKey({ x: M, y: PAGE_H - M - 77, w: 260, h: 64 }, { title: 'People per km² of land, 2025', halo: true })
+  fadeWithMap([key], 'open')
+  // bottom to top: the story, the map, then what reads over it (the title, which fades as the map
+  // zooms in; the key; the way back, always there)
+  const head = L.elements.slice(0, story)
+  const body = L.elements.slice(story)
+  L.elements.length = 0
+  L.add(...body, ex.left, ...head, key, ex.back)
+  fadeWithZoom(head)
   return [L, R]
 }
 
@@ -373,19 +386,29 @@ function nitrogenSpread() {
   const top = Math.max(ty + 44, pr + ph + 44)
   const colW = (W - 3 * 32) / 4
   const paras = [
-    'Natura 2000 is the European Union’s network of protected nature. The Netherlands has 162 areas in it, from the Wadden Sea and the dunes to the heaths of the Veluwe and the raised bogs of Drenthe, each protected under the EU’s Birds and Habitats Directives.',
+    '[Natura 2000](natura2000) is the European Union’s network of protected nature. The Netherlands has 162 areas in it, from the Wadden Sea and the dunes to the heaths of the Veluwe and the raised bogs of Drenthe, each protected under the EU’s Birds and Habitats Directives.',
     'Many of the habitats in them live on poor soil, and nitrogen is a fertiliser. Too much of it, falling as ammonia from livestock farming and as nitrogen oxides from traffic and industry, lets grasses and nettles crowd out heather, mosses and the insects that depend on them. For each habitat, scientists have set a critical deposition value, the KDW: the most it can take without harm.',
     'In 2024 the nitrogen-sensitive parts of Natura 2000 received 1,295 mol of nitrogen per hectare on average. The legal target is to bring at least half of that nature below its critical value by 2030.',
     'Under the Habitats Directive, a project that may harm such an area can be approved only when it is shown that it will not. Homes add nitrogen too: from machines and trucks while they are built, and from the traffic they bring once lived in. Per home it is tiny, but on nature that is already overloaded, any increase has to be assessed.',
     'For years the Netherlands granted permits against nitrogen cuts it planned to make later: the Programma Aanpak Stikstof, or PAS. In May 2019 the Raad van State, the country’s highest administrative court, struck it down. Every fix since has had to survive the courts, and several did not.',
-    'Today any project that adds more than 0.005 mol per hectare a year to sensitive nature needs a nature permit, based on an ecological assessment. That number is not a policy: it is the smallest amount the calculation model, AERIUS, reports. Anything less rounds to zero.',
-    'The government plans a threshold of 1 mol, from July 2027 at the earliest. Its own lawyer says the number still lacks scientific grounding.',
+    'Today any project that adds more than 0.005 mol per hectare a year to sensitive nature needs a nature permit, based on an ecological assessment. That is not a measured safe level. After 2019 the government set the threshold at zero, and its model, AERIUS, rounds to two decimals: anything less shows as zero.',
+    'The government plans a threshold of 1 mol, from July 2027 at the earliest. Rounded to whole numbers, it covers only projects adding under 0.5. Its own lawyer says the number still lacks scientific grounding.',
   ]
-  const style = { font: serif(400, 16), lineHeight: 23, color: C.ink, paraGap: 9 }
+  // "Natura 2000" is outlined in the green of the map, and opens it
+  const tones = { natura2000: { outline: NATURE_EDGE, fill: 'rgba(120, 190, 90, 0.38)' } }
+  const style = { font: serif(400, 16), lineHeight: 23, color: C.ink, paraGap: 9, tones }
   const probe = new RichText(M, top, colW, paras, { ...style, columns: { count: 1, gap: 32, height: 1e5 } })
   const quarter = Math.ceil((probe.lines[probe.lines.length - 1].y + style.lineHeight) / 4 / style.lineHeight + 1) * style.lineHeight + style.paraGap
   const rt = new RichText(M, top, colW, paras, { ...style, columns: { count: 4, gap: 32, height: quarter } })
-  L.add(rt)
+  // the right page shows one view at a time: the figures, the full map, or an answer to a question
+  type View = 'home' | 'map' | 'low' | 'counts'
+  const stageR = stage<View>('home')
+  escapeTo(stageR, 'home')
+  for (const sp of rt.spans) {
+    sp.interaction!.cursor = 'pointer'
+    sp.interaction!.click = () => stageR.go('map')
+  }
+  L.add(...rt.spans, rt)
   if (rt.overflow) console.warn('nitrogenSpread: the text runs past its columns')
 
   // the rulings and fixes, along the foot
@@ -401,10 +424,24 @@ function nitrogenSpread() {
     const yy = txt(R, x, y, w, title, sans(700, 20), 25, C.ink)
     return txt(R, x, yy + 4, w, sub, sans(400, 15), 20, C.ink2)
   }
-  let y = head(M, 112, W, 'A limit set at almost nothing', 'Nitrogen falling on nature, in mol per hectare a year. A log scale: each step is ten times the last.')
-  R.add(new DepositionRuler({ x: M, y: y + 18, w: W, h: 196 }))
-  y += 18 + 196 + 44
+  const titleW = (t: string) => {
+    measure.font = sans(700, 20)
+    return measure.measureText(t).width
+  }
+  const since = (i: number) => R.elements.slice(i)
 
+  // the ruler, which stays when "Why so low?" opens under it
+  const r0 = R.elements.length
+  let y = head(M, 112, W, 'A limit set at almost nothing', 'Nitrogen falling on nature, in mol per hectare a year. A log scale: each step is ten times the last.')
+  R.add(new DepositionRuler({ x: M, y: y + 18, w: W, h: 196 }, () => stageR.shown('low')))
+  const rulerEls = since(r0)
+  const lowX = M + titleW('A limit set at almost nothing') + 16
+  const whyLow = new Door(lowX, 131, 'Why so low?', () => stageR.go('low'), { id: 'v3-low', size: 26, delay: 0.3 })
+  R.add(whyLow)
+  y += 18 + 196 + 44
+  const lowTop = y
+
+  const h0 = R.elements.length
   const half = 640
   const rx = M + half + 72
   const rw = PAGE_W - M - rx
@@ -412,20 +449,52 @@ function nitrogenSpread() {
     head(M, y, half, 'Most homes add almost nothing', 'Homes in permitted projects, by the nitrogen each adds to sensitive nature. EIB, March 2025.'),
     head(rx, y, rw, 'Who’s counting', 'Three counts of the homes nitrogen holds up, on one scale. They differ by what they count.'),
   )
+  R.add(new Door(rx + titleW('Who’s counting') + 16, y + 19, 'Why so different?', () => stageR.go('counts'), { id: 'v3-diff', size: 26, delay: 0.8 }))
   R.add(new PermitBands({ x: M, y: by + 20, w: half, h: 310 }))
   R.add(new Counting({ x: rx, y: by + 20, w: rw, h: 310 }))
   y = by + 20 + 310 + 36
 
   const mw = 520
-  const cy = head(M, y, mw, 'Protected nature, and the land near it', 'Natura 2000 areas on land and along the coast; four far out at sea are left off. Point at one for its name.')
+  const mapTitle = 'Protected nature, and the land near it'
+  const cy = head(M, y, mw, mapTitle, 'Natura 2000 areas on land and along the coast; four far out at sea are left off. Point at one for its name, click to open the map.')
+  R.add(new Door(M + titleW(mapTitle) + 14, y + 19, 'Where does it bite?', () => stageR.go('map'), { id: 'v3-map', size: 24, delay: 1.3 }))
   const px = M + mw + 72
   const pw2 = PAGE_W - M - px
   const pyy = head(px, y, pw2, 'Permits fell the year the PAS did', 'New homes a year, CBS 86098. Costs and interest rates move these lines too.')
   R.add(new PermitLines({ x: px, y: pyy + 16, w: pw2, h: 250 }))
   const ny = head(px, pyy + 16 + 250 + 30, pw2, 'Planned homes within 5 km of overloaded nature', 'Share in four provinces. IPO, October 2025.')
   R.add(new NearBars({ x: px, y: ny + 10, w: pw2, h: PAGE_H - M - 34 - ny - 10 }))
-  R.add(new NatureMap({ x: M, y: cy + 16, w: mw, h: PAGE_H - M - 34 - cy - 16 }))
+  R.add(new NatureMap({ x: M, y: cy + 16, w: mw, h: PAGE_H - M - 34 - cy - 16 }, () => stageR.go('map')))
   txt(R, M, PAGE_H - M - 14, W, 'Sources: RIVM (2026-0018); EIB (March 2025); Bouwend Nederland (2025); IPO (October 2025); CBS (86098); Natura 2000 areas, RVO via PDOK.', sans(400, 11), 14, C.ink3)
+  stageR.bind([whyLow, ...since(h0)], ['home'])
+  stageR.bind(rulerEls, ['home', 'low'], 0)
+
+  // "Why so low?": the answer under the ruler; the way back sits where the question was
+  const lowEls = [
+    new BackLink({ x: lowX - 6, y: 110, w: 280, h: 30 }, 'Back to the figures', () => stageR.go('home')),
+    new WhyLow({ x: M, y: lowTop, w: W, h: PAGE_H - M - 20 - lowTop }),
+  ]
+  R.add(...lowEls)
+  stageR.bind(lowEls, ['low'])
+
+  // "Why so different?": the three counts as steps
+  const countEls = [
+    new BackLink({ x: M - 8, y: 92, w: 300, h: 40 }, 'Back to the figures', () => stageR.go('home')),
+    new CountsWhy({ x: M, y: 150, w: W, h: PAGE_H - M - 20 - 150 }),
+  ]
+  R.add(...countEls)
+  stageR.bind(countEls, ['counts'])
+
+  // the map, full size
+  const m0 = R.elements.length
+  R.add(new BackLink({ x: M - 8, y: 92, w: 300, h: 40 }, 'Back to the figures', () => stageR.go('home')))
+  const full = new FullMap({ x: M, y: 150, w: W, h: PAGE_H - M - 40 - 150 })
+  R.add(full)
+  stageR.onChange((v) => {
+    if (v !== 'map') full.resetZoom()
+  })
+  txt(R, M, PAGE_H - M - 14, W, 'Sources: RIVM, Monitor Stikstofdepositie 2026 (per area, 2024) and historic deposition grid (2024, CC BY 4.0); BAG via PDOK, December 2026; IPO (October 2025); Natura 2000 areas, RVO via PDOK; CBS municipalities 2025.', sans(400, 11), 14, C.ink3)
+  stageR.bind(since(m0), ['map'])
   return [L, R]
 }
 
@@ -482,7 +551,7 @@ function gridSpread() {
 }
 
 function opener() {
-  const p = page(9, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
+  const p = page(13, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
   // the header box: headline left, standfirst right, a rule between, a heavy rule below
   let y = kicker(p, M, TOP + 10, span(4), 'The Netherlands')
   y = txt(p, M, y + 10, span(4), 'The Country That\nRan Out of Room', sans(800, 56), 56, C.ink, { tracking: -1.4 })
@@ -527,7 +596,7 @@ function opener() {
 }
 
 function prices() {
-  const p = page(10, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
+  const p = page(14, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
   let y = figHead(p, M, TOP + 6, span(4), 'Prices left incomes behind', 'Average house price and median household income, indexed to 1995 = 100', [
     { kind: 'line', color: C.price, label: 'House prices' },
     { kind: 'line', color: C.income, label: 'Incomes' },
@@ -554,7 +623,7 @@ function prices() {
 }
 
 function building() {
-  const p = page(11, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
+  const p = page(15, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part one')
   y = txt(p, M, y + 10, span(6), 'Building, but never enough', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'A target of 100,000 homes a year has never been met. The backlog grows by tens of thousands every year it isn’t.', serif(400, 18), 24, C.ink2)
@@ -593,7 +662,7 @@ function building() {
 }
 
 function provincesBuilt() {
-  const p = page(12, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
+  const p = page(16, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
   let y = figHead(p, M, TOP + 6, span(5), 'Every province fell short', 'New homes per year by province, 2010–2025, thousands. Red line: the province’s share of the national target.', [
     { kind: 'block', color: C.muted, label: 'Before the target' },
     { kind: 'block', color: C.income, label: 'Since 2022' },
@@ -605,7 +674,7 @@ function provincesBuilt() {
 }
 
 function postcode() {
-  const p = page(13, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
+  const p = page(17, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part two')
   y = txt(p, M, y + 10, span(6), 'A crisis with a postcode', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The squeeze is tightest where the jobs are, and spreading.', serif(400, 18), 24, C.ink2)
@@ -641,7 +710,7 @@ function postcode() {
 }
 
 function mapPage() {
-  const p = page(14, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
+  const p = page(18, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
   let y = figHead(p, M, TOP + 6, span(3), 'Where a home costs the most years of income', 'Provinces raised and coloured by the years of median household income needed to buy the average home, 2025', [
     { kind: 'ramp', colors: C.ramp, ticks: ['<6', '6', '7.5', '9', '10.5+'], label: 'years' },
   ])
@@ -664,7 +733,7 @@ function mapPage() {
 let TENURE_TOP = 400
 
 function tenureLeft() {
-  const p = page(15, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
+  const p = page(19, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part three')
   y = txt(p, M, y + 10, span(6), 'Who gets a home', sans(800, 56), 56, C.ink, { tracking: -1.4 })
   y = txt(p, M, y + 10, span(4), 'Fifty-five years of Dutch housing in one picture: social renting rose, then shrank; owning filled the space; private renting is back.', serif(400, 18), 24, C.ink2)
@@ -700,7 +769,7 @@ function tenureLeft() {
 }
 
 function tenureRight() {
-  const p = page(16, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
+  const p = page(20, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
   // the chart continues from the left page, at the same height
   const leftTop = TENURE_TOP
   chart(p, 0, leftTop, PAGE_W - M, 600, paintTenureSpread(PAGE_W - M, (PAGE_W - M) * 2))
@@ -718,7 +787,7 @@ function tenureRight() {
 }
 
 function rentOrBuy() {
-  const p = page(17, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
+  const p = page(21, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
   let y = kicker(p, M, TOP + 10, span(4), 'The calculator')
   y = txt(p, M, y + 10, span(4), 'Is It Better to Rent or Buy?', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The choice depends on more than the price of the home. A static mock of an interactive: in the real thing, every row is a slider.', serif(400, 16), 22, C.ink2)
@@ -770,7 +839,7 @@ function rentOrBuy() {
 }
 
 function coda() {
-  const p = page(18, 'Continued text, closing, and a note about the mock data.', 'Continued.')
+  const p = page(22, 'Continued text, closing, and a note about the mock data.', 'Continued.')
   let y = kicker(p, M, TOP + 10, span(4), 'Continued from previous pages', C.ink)
   p.add(new Block({ x: M, y: y + 10, w: PAGE_W - 2 * M, h: 2.5 }, C.ink))
   body(p, colX(0), y + 30, 2, 1150, [...filler(81, 8), ...filler(91, 8)], { colW: span(2) })
@@ -785,7 +854,7 @@ function coda() {
 }
 
 function backCover() {
-  const p = page(19, 'Back cover.', 'The Housing Issue.', false)
+  const p = page(23, 'Back cover.', 'The Housing Issue.', false)
   p.add(new Block({ x: M, y: 600, w: PAGE_W - 2 * M, h: 4 }, C.ink))
   txt(p, M, 630, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 34), 38, C.ink, { tracking: 1, align: 'center' })
   p.add(new Block({ x: M, y: 728, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
@@ -793,5 +862,11 @@ function backCover() {
 }
 
 export function buildHousingIssue(): PageCanvas[] {
-  return [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  // a page's number is its place in the issue: it decides which side it sits on, and whether it
+  // counts as on screen (and so animates); a spread put in without renumbering what follows breaks both
+  pages.forEach((p, i) => {
+    if (p.index !== i) console.error(`page ${i} is numbered ${p.index}: renumber the pages after it`)
+  })
+  return pages
 }

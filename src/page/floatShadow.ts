@@ -55,9 +55,11 @@ const fragmentShader = /* glsl */ `
 `
 
 const vertexShader = /* glsl */ `
+  uniform vec2 uOffset;
   varying vec2 vPosition;
   void main() {
-    vPosition = (modelMatrix * vec4(position, 1.0)).xy;
+    // the shadow's rectangle, carried by uOffset (a magazine sliding away takes its shadow along)
+    vPosition = (modelMatrix * vec4(position, 1.0)).xy - uOffset;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
@@ -66,6 +68,8 @@ export interface FloatShadow {
   mesh: THREE.Mesh
   /** Eases the shadow toward the rectangle the visible pages cover (minX, minY, maxX, maxY). */
   update(dt: number, minX: number, minY: number, maxX: number, maxY: number): void
+  /** Carries the shadow by (x, y) at once, outside update()'s easing. */
+  offset(x: number, y: number): void
   /** How high the magazine is held, 0 (resting) to 1: the shadow spreads and fades with it. */
   lift(amount: number): void
 }
@@ -76,6 +80,7 @@ export function createFloatShadow(): FloatShadow {
     vertexShader,
     fragmentShader,
     uniforms: {
+      uOffset: { value: new THREE.Vector2() },
       uRect: { value: rect },
       uColor: { value: new THREE.Color('#141c2b') },
       uOpacity: { value: 1 },
@@ -92,6 +97,9 @@ export function createFloatShadow(): FloatShadow {
   let primed = false
   return {
     mesh,
+    offset(x, y) {
+      material.uniforms.uOffset.value.set(x, y)
+    },
     lift(amount) {
       material.uniforms.uLift.value = Math.min(1, Math.max(0, amount))
     },

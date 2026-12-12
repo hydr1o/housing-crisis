@@ -137,7 +137,48 @@ const state = {
   last: 0,
   moving: false,
   els: new Set<El>(),
+  /** the way back's box: the opened map leaves it to the link */
+  back: { x: 0, y: 0, w: 0, h: 0 } as Rect,
+  /** what a zoomed map must leave uncovered on its page: the title and the way back, the key */
+  clear: [] as Rect[],
 }
+
+// --- zooming the opened map ------------------------------------------------------------------
+
+/** The opened map's zoom: a point p of the map as it lies shows at p * k + (dx, dy), inside
+ * state.open. Positions zoom; lines and labels keep their size, so it reads as a closer map,
+ * not a bigger picture. */
+const zoom = { k: 1, dx: 0, dy: 0 }
+const isZoomed = () => zoom.k > 1
+const toZoom = ([x, y]: [number, number]): [number, number] => [x * zoom.k + zoom.dx, y * zoom.k + zoom.dy]
+const fromZoom = (x: number, y: number): [number, number] => [(x - zoom.dx) / zoom.k, (y - zoom.dy) / zoom.k]
+const inOpen = (x: number, y: number) => {
+  const r = state.open
+  const within = (b: Rect) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h
+  if (within(state.back) || (isZoomed() && state.clear.some(within))) return false
+  return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h
+}
+function clampZoom() {
+  if (zoom.k <= 1.0001) return Object.assign(zoom, { k: 1, dx: 0, dy: 0 })
+  const { x, y, w, h } = state.open
+  zoom.dx = Math.min(x - x * zoom.k, Math.max(x + w - (x + w) * zoom.k, zoom.dx))
+  zoom.dy = Math.min(y - y * zoom.k, Math.max(y + h - (y + h) * zoom.k, zoom.dy))
+}
+function zoomBy(f: number, px: number, py: number) {
+  const k = Math.max(1, Math.min(10, zoom.k * f))
+  const r = k / zoom.k
+  zoom.dx = px - (px - zoom.dx) * r
+  zoom.dy = py - (py - zoom.dy) * r
+  zoom.k = k
+  clampZoom()
+  touch()
+}
+function resetZoom() {
+  Object.assign(zoom, { k: 1, dx: 0, dy: 0 })
+  touch()
+}
+/** "Whole country": the way back from a zoom, in the opened map's lower right corner. */
+let resetPill: Rect | null = null
 
 /** How open the map is, 0 (small, right page) to 1 (left page), eased. */
 export function openness(now = performance.now()) {
@@ -155,7 +196,10 @@ function setOpen(open: boolean) {
   state.to = open ? 1 : 0
   state.start = now
   state.near = false
-  if (!open) state.muni = null
+  if (!open) {
+    state.muni = null
+    Object.assign(zoom, { k: 1, dx: 0, dy: 0 })
+  }
   touch()
 }
 
@@ -209,8 +253,28 @@ export function fadeWithMap(els: El[], show: 'closed' | 'open') {
     el.ambient = (t) => {
       const busy = own?.(t) ?? false
       const o = opacity()
-      if (Math.abs(el.v('opacity') - o) < 0.002) return busy
+      if (el.v('opacity') === o) return busy
       el.set({ opacity: o, ty: (1 - o) * (show === 'closed' ? -10 : 10) })
+      return true
+    }
+  }
+}
+
+/**
+ * Fades elements out as the opened map is zoomed in, past about 1.5×, and back as it zooms out:
+ * the title gives way to a close map. Eased, as the zoom goes in steps.
+ */
+export function fadeWithZoom(els: El[]) {
+  for (const el of els) {
+    let want = 1
+    const own = el.ambient
+    el.ambient = (t) => {
+      const busy = own?.(t) ?? false
+      const k = state.to === 1 ? zoom.k : 1
+      const next = 1 - clamp01((k - 1.4) / 0.9)
+      if (next === want) return busy
+      want = next
+      el.to({ opacity: next }, 280, 1)
       return true
     }
   }
@@ -335,10 +399,12 @@ function baseMap(widthPx: number): HTMLCanvasElement {
 
 /** The opened map drawn as vectors through its projection, once per scale: crisp at any zoom,
  * where the tiled image is only good enough while it moves. Returns the image and where it goes. */
-let openCache: { key: number; img: HTMLCanvasElement; x: number; y: number; w: number; h: number } | null = null
+/** one picture per resolution, two kept: the page draws at two while it re-renders for a zoom */
+let openCaches: { key: number; img: HTMLCanvasElement; x: number; y: number; w: number; h: number }[] = []
 function openMap(texel: number) {
   const key = Math.round(Math.min(texel, 3) * 8) / 8
-  if (openCache?.key === key) return openCache
+  const had = openCaches.find((c) => c.key === key)
+  if (had) return had
   const d = data!
   const f = fitOpen()
   const project = projector(f, PITCH)
@@ -350,6 +416,27 @@ function openMap(texel: number) {
   img.height = Math.ceil(box.h * key)
   const ctx = img.getContext('2d')!
   ctx.setTransform(key, 0, 0, key, -box.x * key, -box.y * key)
+  paintOpen(ctx, project)
+  const pic = { key, img, ...box }
+  openCaches = [pic, ...openCaches].slice(0, 2)
+  return pic
+}
+
+/** The opened map's fills and lines, through a projection (page units); municipalities wholly
+ * outside `view` (page units) are skipped, which is most of them on a close zoom. */
+function paintOpen(ctx: CanvasRenderingContext2D, project: (x: number, y: number) => [number, number], view?: Rect) {
+  const d = data!
+  const f = fitOpen()
+  const [x0, , , y1] = d.bounds
+  const seen = (m: Muni) => {
+    if (!view) return true
+    const [a, b, c, e] = m.box
+    const pts = [project(f.x + (a - x0) * f.s, f.y + (y1 - b) * f.s), project(f.x + (c - x0) * f.s, f.y + (y1 - e) * f.s), project(f.x + (a - x0) * f.s, f.y + (y1 - e) * f.s), project(f.x + (c - x0) * f.s, f.y + (y1 - b) * f.s)]
+    const xs = pts.map((p) => p[0])
+    const ys = pts.map((p) => p[1])
+    return Math.max(...xs) >= view.x && Math.min(...xs) <= view.x + view.w && Math.max(...ys) >= view.y && Math.min(...ys) <= view.y + view.h
+  }
+  const munis = d.munis.filter(seen)
   const path = (pts: number[], close: boolean) => {
     for (let i = 0; i < pts.length; i += 2) {
       const [x, y] = project(f.x + (pts[i] - x0) * f.s, f.y + (y1 - pts[i + 1]) * f.s)
@@ -360,14 +447,14 @@ function openMap(texel: number) {
   const unit = f.w / 700
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
-  for (const m of d.munis) {
+  for (const m of munis) {
     ctx.beginPath()
     for (const r of m.rings) path(r, true)
     ctx.fillStyle = densityColor(m.density)
     ctx.fill('evenodd')
   }
   ctx.beginPath()
-  for (const m of d.munis) for (const r of m.rings) path(r, true)
+  for (const m of munis) for (const r of m.rings) path(r, true)
   ctx.strokeStyle = 'rgba(70, 90, 125, 0.28)'
   ctx.lineWidth = 0.3 * unit
   ctx.stroke()
@@ -381,8 +468,43 @@ function openMap(texel: number) {
   ctx.strokeStyle = C.ink3
   ctx.lineWidth = 0.5 * unit
   ctx.stroke()
-  openCache = { key, img, ...box }
-  return openCache
+}
+
+/**
+ * The zoomed map: painted for its view a moment after the zoom settles (vectors, so it is sharp at
+ * any zoom), and until then the last picture, scaled to the view.
+ */
+let zoomPic: { sig: string; texel: number; view: typeof zoom; img: HTMLCanvasElement } | null = null
+let zoomWait: { sig: string; timer: number } | null = null
+function drawZoomed(ctx: CanvasRenderingContext2D, texel: number) {
+  const r = state.open
+  const tx = Math.min(texel, 3)
+  const sig = `${zoom.k}|${zoom.dx}|${zoom.dy}|${tx}`
+  if (zoomPic?.sig === sig) return ctx.drawImage(zoomPic.img, r.x, r.y, r.w, r.h)
+  // until the close picture is painted: the whole country, scaled to the view, so nothing is ever
+  // blank; then the last close picture over it, scaled too, for what it covers
+  const o = openMap(texel)
+  ctx.drawImage(o.img, o.x * zoom.k + zoom.dx, o.y * zoom.k + zoom.dy, o.w * zoom.k, o.h * zoom.k)
+  if (zoomPic) {
+    const q = zoom.k / zoomPic.view.k
+    ctx.drawImage(zoomPic.img, (r.x - zoomPic.view.dx) * q + zoom.dx, (r.y - zoomPic.view.dy) * q + zoom.dy, r.w * q, r.h * q)
+  }
+  if (zoomWait?.sig === sig) return
+  if (zoomWait) clearTimeout(zoomWait.timer)
+  const timer = window.setTimeout(() => {
+    zoomWait = null
+    if (!isZoomed()) return
+    const img = document.createElement('canvas')
+    img.width = Math.ceil(r.w * tx)
+    img.height = Math.ceil(r.h * tx)
+    const c = img.getContext('2d')!
+    c.setTransform(tx, 0, 0, tx, -r.x * tx, -r.y * tx)
+    const project = projector(fitOpen(), PITCH)
+    paintOpen(c, (x, y) => toZoom(project(x, y)), r)
+    zoomPic = { sig, texel: tx, view: { ...zoom }, img }
+    touch()
+  }, 110)
+  zoomWait = { sig, timer }
 }
 
 /** Cities named on the map, in the national grid (metres): name, x, y, label side, dx, dy. */
@@ -493,11 +615,23 @@ function drawFlat(ctx: CanvasRenderingContext2D, offscreen = false) {
   // the map leans back as it opens; closed, it tilts a touch toward the pointer
   const [rx, ry] = [state.tilt[1] * 0.11, state.tilt[0] * 0.11]
   // it leans back as it goes
-  const project = projector(f, PITCH * k, rx, ry)
+  const lean = projector(f, PITCH * k, rx, ry)
+  const zoomOn = k === 1 && !moving && isZoomed()
+  const project = zoomOn ? (x: number, y: number) => toZoom(lean(x, y)) : lean
   const toPage = (X: number, Y: number) => project(f.x + (X - x0) * f.s, f.y + (y1 - Y) * f.s)
 
   ctx.imageSmoothingQuality = 'high'
-  if (k === 1 && !moving) {
+  ctx.save()
+  if (zoomOn) {
+    // the opened map's rect, less the title and the key, which a closer map must not cover
+    const r = state.open
+    ctx.beginPath()
+    ctx.rect(r.x, r.y, r.w, r.h)
+    for (const c of state.clear) ctx.rect(c.x, c.y, c.w, c.h)
+    ctx.clip('evenodd')
+  }
+  if (zoomOn) drawZoomed(ctx, texel)
+  else if (k === 1 && !moving) {
     const o = openMap(texel)
     ctx.drawImage(o.img, o.x, o.y, o.w, o.h)
   } else if (k === 0 && rx === 0 && ry === 0) ctx.drawImage(baseMap(f.w * texel), f.x, f.y, f.w, f.h)
@@ -606,6 +740,28 @@ function drawFlat(ctx: CanvasRenderingContext2D, offscreen = false) {
     ctx.restore()
     label(ctx, s, x + 9, y + 18, sans(600, 14), C.ink)
   }
+  ctx.restore()
+
+  // the way back from a zoom
+  resetPill = null
+  if (zoomOn && !offscreen) {
+    const r = state.open
+    ctx.font = sans(600, 15)
+    const w = ctx.measureText('Whole country').width + 30
+    // inside the left page, clear of the fold
+    const x = Math.min(r.x + r.w, PAGE_W - 40) - w - 10
+    const y = r.y + r.h - 44
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)'
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, 32, 16)
+    ctx.fill()
+    ctx.strokeStyle = BLUE
+    ctx.lineWidth = 1.4
+    ctx.stroke()
+    label(ctx, 'Whole country', x + 15, y + 21, sans(600, 15), BLUE)
+    label(ctx, `${zoom.k.toFixed(1).replace('.0', '')}×, drag to move`, x - 10, y + 21, sans(400, 13), C.ink3, 'right', 4)
+    resetPill = { x, y, w, h: 32 }
+  }
 }
 
 /** Warms the large map's cache while the reader is still looking at the small one. */
@@ -620,6 +776,8 @@ function warm() {
   if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 600 })
   else setTimeout(go, 200)
 }
+
+let dragging: { x: number; y: number; dx: number; dy: number } | null = null
 
 /** One page's share of the map. */
 class MapHalf extends El {
@@ -643,15 +801,49 @@ class MapHalf extends El {
           state.near = true
           warm()
         } else if (data) {
-          const m = muniAt(...unproject(sx, y))
+          const m = dragging ? null : muniAt(...unproject(...fromZoom(sx, y)))
           if (m) state.muni = m
           state.over = !!m
         }
-        this.interaction!.cursor = state.to === 0 ? 'pointer' : 'crosshair'
+        const onPill = resetPill && sx >= resetPill.x && sx <= resetPill.x + resetPill.w && y >= resetPill.y && y <= resetPill.y + resetPill.h
+        this.interaction!.cursor = state.to === 0 || onPill ? 'pointer' : dragging ? 'grabbing' : isZoomed() ? 'grab' : 'crosshair'
         touch()
       },
       click: () => {
         if (state.to === 0 && !transitioning()) setOpen(true)
+        const [px, py] = state.pointer
+        const p = resetPill
+        if (state.to === 1 && p && px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h) resetZoom()
+      },
+      // opened: the wheel and pinch zoom the map, and a drag moves a zoomed one
+      wheel: (x, y, e) => {
+        const sx = x + this.side * PAGE_W
+        if (state.to !== 1 || transitioning() || !inOpen(sx, y)) return false
+        if (e.zoom) zoomBy(e.zoom, sx, y)
+        else if (e.pan && isZoomed()) {
+          zoom.dx -= e.pan[0]
+          zoom.dy -= e.pan[1]
+          clampZoom()
+          touch()
+        } else return false
+        return true
+      },
+      grab: (x, y) => {
+        const sx = x + this.side * PAGE_W
+        if (state.to !== 1 || !isZoomed() || !inOpen(sx, y)) return false
+        dragging = { x: sx, y, dx: zoom.dx, dy: zoom.dy }
+        return true
+      },
+      drag: (x, y) => {
+        if (!dragging) return
+        const sx = x + this.side * PAGE_W
+        zoom.dx = dragging.dx + (sx - dragging.x)
+        zoom.dy = dragging.dy + (y - dragging.y)
+        clampZoom()
+        touch()
+      },
+      release: () => {
+        dragging = null
       },
     }
   }
@@ -661,7 +853,7 @@ class MapHalf extends El {
     const open = state.to === 1
     if (open !== (this.side === 0)) return false
     const sx = px + this.side * PAGE_W
-    if (open) return muniAt(...unproject(sx, py)) !== null
+    if (open) return inOpen(sx, py) || muniAt(...unproject(...fromZoom(sx, py))) !== null
     const f = fit(state.closed)
     const pad = 50
     return sx >= f.x - pad && sx <= f.x + f.w + pad && py >= f.y - pad && py <= f.y + f.h + pad
@@ -969,16 +1161,19 @@ class Back extends El {
   }
   protected draw(ctx: CanvasRenderingContext2D) {
     const h = this.h
-    ctx.strokeStyle = BLUE
-    ctx.lineWidth = 3
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    ctx.beginPath()
-    ctx.moveTo(h * 0.42, h * 0.22)
-    ctx.lineTo(h * 0.14, h * 0.5)
-    ctx.lineTo(h * 0.42, h * 0.78)
-    ctx.stroke()
-    label(ctx, 'Back', h * 0.62, h * 0.7, sans(600, h * 0.62), BLUE)
+    // rimmed in paper, so it reads over a zoomed map as well as on the page
+    for (const [color, width] of [[C.paper, 8], [BLUE, 3]] as const) {
+      ctx.strokeStyle = color
+      ctx.lineWidth = width
+      ctx.beginPath()
+      ctx.moveTo(h * 0.42, h * 0.22)
+      ctx.lineTo(h * 0.14, h * 0.5)
+      ctx.lineTo(h * 0.42, h * 0.78)
+      ctx.stroke()
+    }
+    label(ctx, 'Back', h * 0.62, h * 0.7, sans(600, h * 0.62), BLUE, 'left', 6)
     if (this.hovered) {
       ctx.font = sans(600, h * 0.62)
       ctx.fillStyle = BLUE
@@ -994,9 +1189,11 @@ class Back extends El {
  * `open` where it opens to (left page); `bars` and `panel` are boxes on the right page, `back`
  * on the left.
  */
-export function explorer(boxes: { closed: Rect; open: Rect; bars: Rect; panel: Rect; back: Rect }) {
+export function explorer(boxes: { closed: Rect; open: Rect; bars: Rect; panel: Rect; back: Rect; clear?: Rect[] }) {
   state.closed = boxes.closed
   state.open = boxes.open
+  state.back = boxes.back
+  state.clear = boxes.clear ?? []
   void load()
   const panel = new Panel(boxes.panel)
   const back = new Back(boxes.back)

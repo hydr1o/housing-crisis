@@ -98,10 +98,36 @@ export class PageCanvas {
     this.setHovered(null)
   }
 
+  /** Offers a wheel or pinch to the element under a page point. True if it took it. */
+  wheel(x: number, y: number, e: { zoom?: number; pan?: [number, number] }): boolean {
+    const el = this.hitTest(x, y)
+    return !!el?.interaction?.wheel?.(x - el.x, y - el.y, e)
+  }
+
+  private dragging: El | null = null
+  /** Offers a press to the element under a page point; true if it starts a drag there. */
+  grab(x: number, y: number): boolean {
+    const el = this.hitTest(x, y)
+    this.dragging = el?.interaction?.grab?.(x - el.x, y - el.y) ? el : null
+    return !!this.dragging
+  }
+  drag(x: number, y: number) {
+    const el = this.dragging
+    el?.interaction?.drag?.(x - el.x, y - el.y)
+  }
+  release() {
+    this.dragging?.interaction?.release?.()
+    this.dragging = null
+  }
+
   /** Clicks a page point. Returns true if an element took it. */
   click(x: number, y: number): boolean {
     const el = this.hitTest(x, y)
     if (!el?.interaction?.click) return false
+    // a click where the pointer last moved is the usual case, but a tap, or a click after a page
+    // turn, comes with no move before it: tell the element where first, so it acts on the right part
+    this.setHovered(el)
+    el.interaction.move?.(x - el.x, y - el.y)
     el.interaction.click()
     return true
   }

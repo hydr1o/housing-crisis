@@ -42,6 +42,14 @@ export interface RichStyle {
   dropCap?: { font: string; lines: number }
   /** Flow into side-by-side columns of this height; what doesn't fit is cut at the last column. */
   columns?: { count: number; gap: number; height: number; jump?: string }
+  /** Phrases whose first key is listed here draw in their own colours instead of the highlighter. */
+  tones?: Record<string, SpanTone>
+}
+
+/** A phrase's own look: an underline at rest, a highlighter fill when lit. */
+export interface SpanTone {
+  outline: string
+  fill: string
 }
 
 const LINK = /\[([^\]]+)\]\(([^)]+)\)/g
@@ -184,7 +192,11 @@ export class RichText extends El {
       if (cur) segs.push(cur)
     })
     let group: { ref: string; rects: Box[]; lastLi: number; open: boolean } | null = null
-    const close = () => group && this.spans.push(new RefSpan(group.rects, group.ref.split(/\s+/)))
+    const close = () => {
+      if (!group) return
+      const keys = group.ref.split(/\s+/)
+      this.spans.push(new RefSpan(group.rects, keys, this.style.tones?.[keys[0]]))
+    }
     for (const seg of segs) {
       const line = this.lines[seg.li]
       const pad = Math.max(1, lh * 0.06)
@@ -230,7 +242,7 @@ export class RichText extends El {
 
 /** A linked phrase: a highlighter stroke that deepens on hover and lights the charts. */
 export class RefSpan extends El {
-  constructor(public rects: Box[], public keys: string[]) {
+  constructor(public rects: Box[], public keys: string[], public tone?: SpanTone) {
     const x = Math.min(...rects.map((r) => r.x))
     const y = Math.min(...rects.map((r) => r.y))
     super({
@@ -264,6 +276,23 @@ export class RefSpan extends El {
 
   protected draw(ctx: CanvasRenderingContext2D) {
     const on = this.v('on')
+    if (this.tone) {
+      // underlined at rest; lit, a highlighter stroke in the tone's colour
+      for (const r of this.rects) {
+        const x = r.x - this.x
+        const y = r.y - this.y
+        if (on > 0.001) {
+          const a0 = ctx.globalAlpha
+          ctx.globalAlpha = a0 * Math.min(1, on)
+          ctx.fillStyle = this.tone.fill
+          ctx.fillRect(x, y + r.h * 0.06, r.w, r.h * 0.88)
+          ctx.globalAlpha = a0
+        }
+        ctx.fillStyle = this.tone.outline
+        ctx.fillRect(x, y + r.h * 0.84, r.w, 2)
+      }
+      return
+    }
     for (const r of this.rects) {
       const x = r.x - this.x
       const y = r.y - this.y
