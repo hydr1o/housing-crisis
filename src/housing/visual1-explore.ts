@@ -136,6 +136,8 @@ const state = {
   texel: 1,
   last: 0,
   moving: false,
+  /** when the shared animation last moved: both halves redraw for a moment after, whichever ticked it */
+  movedAt: -1e9,
   els: new Set<El>(),
   /** the way back's box: the opened map leaves it to the link */
   back: { x: 0, y: 0, w: 0, h: 0 } as Rect,
@@ -237,6 +239,7 @@ function tick(now = performance.now()) {
     moving = true
   }
   state.moving = moving
+  if (moving) state.movedAt = now
   return moving
 }
 
@@ -784,7 +787,7 @@ class MapHalf extends El {
   constructor(private side: 0 | 1) {
     super({ x: 0, y: 0, w: PAGE_W, h: PAGE_H })
     state.els.add(this)
-    this.ambient = () => tick() || transitioning()
+    this.ambient = () => tick() || transitioning() || performance.now() - state.movedAt < 80
     this.interaction = {
       cursor: 'pointer',
       hover: (on) => {

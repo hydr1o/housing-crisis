@@ -2,6 +2,7 @@ import * as d3 from 'd3'
 import { alpha, El } from '../page/elements'
 import { AVERAGE_PRICE, MUNICIPALITIES, PRICE_AND_INCOME, PRICE_INDEX, PROVINCES, YEARS_OF_INCOME } from './buying-data'
 import { C } from './canvas/theme'
+import { colourMatrix } from '../page/canvasFilter'
 
 /**
  * Visual 6, buying, in the colours of an account book: black ink, green rules, red for what it
@@ -123,6 +124,13 @@ export class FilmLayer extends El {
   private grain: FrameVideo
   private still: HTMLImageElement | null = null
   private off = document.createElement('canvas')
+  private inkCanvas: HTMLCanvasElement | null = null
+  /** Whether the paper's shader lays the grain on, at screen resolution (then it isn't drawn here). */
+  grainInPaper: () => boolean = () => false
+  /** the grain, for the paper to lay over the page (it plays and pauses with the film) */
+  get grainVideo(): HTMLVideoElement {
+    return this.grain
+  }
   private ready = false
   private fresh = false
   private seen = -1e9
@@ -250,6 +258,21 @@ export class FilmLayer extends El {
     this.fresh = true
   }
 
+  /** The film canvas as black ink with alpha = 1 − its grey, or null where canvas filters don't work. */
+  private inkAlpha(off: HTMLCanvasElement, n: number): HTMLCanvasElement | null {
+    // alpha = 1 − luma (Rec. 709, as canvas blends: in sRGB values); colour black
+    const filter = colourMatrix('film-ink-alpha', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.2126, -0.7152, -0.0722, 0, 1], [64, 191])
+    if (!filter) return null
+    if (!this.inkCanvas) this.inkCanvas = document.createElement('canvas')
+    if (this.inkCanvas.width !== n) this.inkCanvas.width = this.inkCanvas.height = n
+    const c = this.inkCanvas.getContext('2d')!
+    c.globalCompositeOperation = 'copy'
+    c.filter = filter
+    c.drawImage(off, 0, 0)
+    c.filter = 'none'
+    return this.inkCanvas
+  }
+
   private changeFrame(now: number) {
     return Math.floor(((now - this.changeAt) / 1000) * 24)
   }
@@ -308,10 +331,18 @@ export class FilmLayer extends El {
       edge(n, 0, n - fw, 0, n - fw, 0, fw, n)
       edge(0, 0, 0, fw, 0, 0, n, fw)
       edge(0, n, 0, n - fw, 0, n - fw, n, fw)
-      ctx.globalCompositeOperation = 'multiply'
       ctx.imageSmoothingQuality = 'high'
       ctx.globalAlpha = alpha(ch?.film ?? 1)
-      ctx.drawImage(off, r.x + (ch?.dx ?? 0), r.y + (ch?.dy ?? 0), r.s, r.s)
+      // The drawings are grey on white, laid on the page in a multiply. A multiply by a grey is
+      // the same as black ink whose alpha is one less the grey: turned so on the small film
+      // canvas, it lays on the big page as a plain draw, which is many times cheaper than a
+      // blend that has to read the page back (at high zoom, the difference of whole frames).
+      const ink = this.inkAlpha(off, n)
+      if (ink) ctx.drawImage(ink, r.x + (ch?.dx ?? 0), r.y + (ch?.dy ?? 0), r.s, r.s)
+      else {
+        ctx.globalCompositeOperation = 'multiply'
+        ctx.drawImage(off, r.x + (ch?.dx ?? 0), r.y + (ch?.dy ?? 0), r.s, r.s)
+      }
       ctx.globalAlpha = alpha(1)
     }
     ctx.globalCompositeOperation = 'source-over'
@@ -329,8 +360,8 @@ export class FilmLayer extends El {
       }
     }
 
-    // one grain over the whole page
-    if (this.grain.readyState >= 2 && !REDUCED) {
+    // one grain over the whole page, unless the paper lays it on (see grainVideo)
+    if (!this.grainInPaper() && this.grain.readyState >= 2 && !REDUCED) {
       ctx.globalCompositeOperation = 'overlay'
       ctx.globalAlpha = alpha(0.7)
       ctx.drawImage(this.grain, 0, 0, this.w, this.h)
@@ -510,6 +541,8 @@ abstract class Hoverable<T> extends El {
   protected at: [number, number] = [0, 0]
   constructor(box: Box) {
     super(box)
+    // the tooltip and its shadow reach past the chart's edges
+    this.bleed = 48
     this.interaction = {
       cursor: 'default',
       hover: (on) => {
@@ -809,16 +842,3 @@ export class MunicipalStrip extends Hoverable<number> {
   }
 }
 
-/** "chapter two" and DEMAND, in the chapter's red: the label of every page of the chapter. */
-export class ChapterTwoLabel extends El {
-  protected draw(ctx: CanvasRenderingContext2D) {
-    ctx.font = `600 22px "Antonio"`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillStyle = C.ink
-    ctx.fillText('chapter two', 0, 22)
-    const w = ctx.measureText('chapter two ').width
-    ctx.fillStyle = '#A3201B'
-    ctx.fillText('DEMAND', w + 4, 22)
-  }
-}

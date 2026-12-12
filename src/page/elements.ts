@@ -7,6 +7,17 @@ export interface Box {
   h: number
 }
 
+/** The smallest box holding both (either may be null). */
+export function unite(a: Box | null, b: Box | null): Box | null {
+  if (!a) return b
+  if (!b) return a
+  const x = Math.min(a.x, b.x)
+  const y = Math.min(a.y, b.y)
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }
+}
+
+export const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
 /** The alpha the element being drawn starts at (its own fade); see alpha(). */
 let drawingAlpha = 1
 /**
@@ -66,6 +77,12 @@ export abstract class El {
   origin: [number, number] = [0.5, 0.5]
   /** Resting drop-shadow strength, 0–1. Cutouts sit a little above the paper. */
   shadow = 0
+  /**
+   * How far (page units) the drawing may reach outside the box: labels hung off a chart, a
+   * tooltip, a glow. A page redraws only the part of itself that changed, so ink outside
+   * box + bleed would be left behind when the element moves or fades. `Infinity`: the whole page.
+   */
+  bleed = 8
   hitArea: 'rect' | 'circle' = 'rect'
   hitPad = 0
   interaction?: Interaction
@@ -108,6 +125,7 @@ export abstract class El {
   set(values: Values): this {
     for (const [k, value] of Object.entries(values)) {
       const s = this.spring(k)
+      if (s.value !== value) this.stale = true
       s.value = s.target = value
       s.velocity = 0
     }
@@ -143,6 +161,41 @@ export abstract class El {
   }
 
   private stale = false
+
+  /**
+   * Where the element draws now, in page units: its box as the channels place it (offset,
+   * rotation, scale), plus `bleed` and its drop shadow. Null while it's invisible. `scale` is the
+   * page's texels per unit: canvas shadows are measured in texels, not page units.
+   */
+  bounds(scale: number): Box | null {
+    if (this.v('opacity') <= 0) return null
+    if (this.bleed === Infinity) return { x: -1e5, y: -1e5, w: 2e5, h: 2e5 }
+    const [ox, oy] = this.origin
+    const k = this.v('scale')
+    const cx = this.x + this.w * ox + this.v('tx')
+    const cy = this.y + this.h * oy + this.v('ty')
+    const a = ((this.v('rot') + this.v('wobble')) * Math.PI) / 180
+    const cos = Math.cos(a) * k
+    const sin = Math.sin(a) * k
+    let x0 = Infinity
+    let y0 = Infinity
+    let x1 = -Infinity
+    let y1 = -Infinity
+    for (const [lx, ly] of [[0, 0], [this.w, 0], [0, this.h], [this.w, this.h]]) {
+      const dx = lx - this.w * ox
+      const dy = ly - this.h * oy
+      const px = cx + dx * cos - dy * sin
+      const py = cy + dx * sin + dy * cos
+      x0 = Math.min(x0, px)
+      y0 = Math.min(y0, py)
+      x1 = Math.max(x1, px)
+      y1 = Math.max(y1, py)
+    }
+    let pad = this.bleed * Math.max(1, Math.abs(k))
+    const lift = Math.max(0, this.v('lift'))
+    if (this.shadow > 0 || lift > 0) pad += (1.5 * (6 + 30 * lift) + 3 + 18 * lift) / Math.max(0.25, scale)
+    return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad }
+  }
 
   /** Asks for a redraw on the next frame even if no channel moves (e.g. what it shows changed). */
   invalidate() {

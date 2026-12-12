@@ -16,12 +16,44 @@ const DISSOLVE = 500 // ms, between one play and the next
 
 type FrameVideo = HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }
 
+/**
+ * The alpha half's grey becomes alpha on the GPU, through an SVG colour matrix used as a canvas
+ * filter: alpha = (g - 6) * 1.05, the same levels as the CPU path. Reading every frame back to
+ * the CPU and joining the halves pixel by pixel took most of a frame for this film.
+ */
+const LUMA_ALPHA = 'film-luma-alpha'
+function lumaAlphaFilter(): string {
+  if (!document.getElementById(LUMA_ALPHA)) {
+    const ns = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(ns, 'svg')
+    svg.setAttribute('width', '0')
+    svg.setAttribute('height', '0')
+    svg.setAttribute('aria-hidden', 'true')
+    Object.assign(svg.style, { position: 'absolute', width: '0', height: '0' })
+    const filter = document.createElementNS(ns, 'filter')
+    filter.id = LUMA_ALPHA
+    filter.setAttribute('color-interpolation-filters', 'sRGB')
+    const m = document.createElementNS(ns, 'feColorMatrix')
+    m.setAttribute('type', 'matrix')
+    m.setAttribute('values', `0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 1.05 0 0 ${(-6 * 1.05) / 255}`)
+    filter.appendChild(m)
+    svg.appendChild(filter)
+    document.body.appendChild(svg)
+  }
+  return `url(#${LUMA_ALPHA})`
+}
+
 export class FilmLoop extends El {
   private video: FrameVideo
   private work: CanvasRenderingContext2D
   private out: HTMLCanvasElement
   private outCtx: CanvasRenderingContext2D
   private image: ImageData | null = null
+  /** the alpha half as alpha, for the GPU path */
+  private mask: HTMLCanvasElement | null = null
+  /** 'gpu' once the filter path is checked against the CPU path on a real frame; 'cpu' if it failed */
+  private path: 'untested' | 'gpu' | 'cpu' = typeof CanvasRenderingContext2D !== 'undefined' && 'filter' in CanvasRenderingContext2D.prototype ? 'untested' : 'cpu'
+  private composed = false
   /** the last frame of the play before, fading out over the next one's start */
   private ghost: HTMLCanvasElement
   private ghostAt = -1e9
@@ -109,7 +141,7 @@ export class FilmLoop extends El {
   private again() {
     this.left--
     const v = this.video
-    if (this.image) {
+    if (this.composed) {
       const g = this.ghost.getContext('2d')!
       g.clearRect(0, 0, this.ghost.width, this.ghost.height)
       g.drawImage(this.out, 0, 0)
@@ -132,6 +164,68 @@ export class FilmLoop extends El {
     const w = v.videoWidth
     const h = v.videoHeight / 2
     if (!w) return
+    if (this.path !== 'cpu') {
+      this.composeGpu(w, h)
+      // the first frame: check the filter did what the CPU path does, or use the CPU path
+      if (this.path === 'untested') this.path = this.agrees(w, h) ? 'gpu' : 'cpu'
+      if (this.path === 'gpu') {
+        this.composed = true
+        this.invalidate()
+        return
+      }
+    }
+    this.composeCpu(w, h)
+  }
+
+  private composeGpu(w: number, h: number) {
+    const v = this.video
+    if (!this.mask) {
+      this.mask = document.createElement('canvas')
+      this.mask.width = w
+      this.mask.height = h
+    }
+    const m = this.mask.getContext('2d')!
+    m.globalCompositeOperation = 'copy'
+    m.filter = lumaAlphaFilter()
+    m.drawImage(v, 0, h, w, h, 0, 0, w, h)
+    m.filter = 'none'
+    const o = this.outCtx
+    o.globalCompositeOperation = 'copy'
+    o.drawImage(this.mask, 0, 0)
+    o.globalCompositeOperation = 'source-in'
+    o.drawImage(v, 0, 0, w, h, 0, 0, w, h)
+    o.globalCompositeOperation = 'source-over'
+  }
+
+  /** Whether the GPU-joined frame matches the CPU join, on a sparse grid of points. */
+  private agrees(w: number, h: number): boolean {
+    try {
+      this.work.drawImage(this.video, 0, 0)
+      const src = this.work.getImageData(0, 0, w, h * 2).data
+      const probe = document.createElement('canvas')
+      probe.width = w
+      probe.height = h
+      const pc = probe.getContext('2d', { willReadFrequently: true })!
+      pc.drawImage(this.out, 0, 0)
+      const got = pc.getImageData(0, 0, w, h).data
+      let bad = 0
+      let n = 0
+      for (let y = 4; y < h; y += Math.max(1, Math.floor(h / 24))) {
+        for (let x = 4; x < w; x += Math.max(1, Math.floor(w / 24))) {
+          const i = (y * w + x) * 4
+          const want = Math.max(0, Math.min(255, (src[w * h * 4 + i + 1] - 6) * 1.05))
+          n++
+          if (Math.abs(got[i + 3] - want) > 12) bad++
+        }
+      }
+      return bad <= n * 0.02
+    } catch {
+      return false
+    }
+  }
+
+  private composeCpu(w: number, h: number) {
+    const v = this.video
     this.work.drawImage(v, 0, 0)
     const src = this.work.getImageData(0, 0, w, h * 2).data
     this.image ??= this.outCtx.createImageData(w, h)
@@ -146,11 +240,12 @@ export class FilmLoop extends El {
       dst[i + 3] = a < 0 ? 0 : a > 255 ? 255 : a
     }
     this.outCtx.putImageData(this.image, 0, 0)
+    this.composed = true
     this.invalidate()
   }
 
   protected draw(ctx: CanvasRenderingContext2D) {
-    if (!this.image) return
+    if (!this.composed) return
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(this.out, 0, 0, this.w, this.h)
     const k = (performance.now() - this.ghostAt) / DISSOLVE

@@ -248,6 +248,8 @@ export class Timeline extends El {
   private placed: { x: number; level: number }[] | null = null
   constructor(box: Box) {
     super(box)
+    // the last events' labels hang past the right edge, and the card can rise above the line
+    this.bleed = 90
     this.interaction = {
       cursor: 'default',
       hover: (on) => {

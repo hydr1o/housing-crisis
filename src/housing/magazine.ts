@@ -1,6 +1,7 @@
 import * as d3 from 'd3'
 import { El, Text, type TextStyle } from '../page/elements'
 import { PageCanvas, PAGE_H, PAGE_W } from '../page/PageCanvas'
+import { layFilmGrain, paperPatched } from '../page/paperDetail'
 import {
   Chart,
   MAP_TAGS,
@@ -27,7 +28,7 @@ import { constructionSpread } from './visual2'
 import { AtomPlate, Counting, CountsWhy, DepositionRuler, FullMap, NATURE_EDGE, NatureMap, NearBars, PermitBands, PermitLines, Timeline, WhyLow } from './visual3'
 import { ChapterTwoLabel, GREEN, LookingFree, PriceToIncome, RISK_TONE, RISKS, RiskNote, ShortageLine, ShortageTitle, StreetBand, STREET_H, StuckFour, swapOnFocus, TARGET_KEY, TargetBars, TITLE_CAP, TITLE_SIZE } from './visual5'
 import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSearch, Relief, SameCable, SEARCH_AT, WHITE } from './visual4'
-import { ANT, B, BuyingTitle, ChapterTwoLabel as BuyingChapterLabel, FilmLayer, FRANK, Ground, Ledger, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, YearsChart } from './visual6'
+import { ANT, B, BuyingTitle, FilmLayer, FRANK, Ground, Ledger, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, YearsChart } from './visual6'
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage } from './doors'
 import { affordability, completions } from './data'
@@ -649,7 +650,7 @@ function buyingSpread() {
 
   L.add(new Ground({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }))
   const typeFrom = L.elements.length
-  L.add(new BuyingChapterLabel({ x: M, y: 112, w: 600, h: 30 }))
+  L.add(new ChapterTwoLabel({ x: M, y: 112, w: 600, h: 30 }))
   L.add(new BuyingTitle({ x: M - 4, y: 164, w: colW, h: 190 }))
   let y = txt(L, M, 452, colW, 'In 2013 an average home cost under seven years of a typical household’s income. By 2022 it cost more than ten. It still costs almost ten.', NEWS(28), 37, B.ink)
   y += 34
@@ -671,6 +672,9 @@ function buyingSpread() {
   const film = new FilmLayer({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, FILM, '/video/plans-film-ink.mp4', '/video/film-grain.mp4', '/images/plans-film-ink-still.jpg')
   film.projected = L.elements.slice(typeFrom)
   L.add(film)
+  // the grain is laid on by the paper's shader (see layFilmGrain), not blended into the page
+  layFilmGrain(L.texture, film.grainVideo, 0.7)
+  film.grainInPaper = paperPatched
   L.add(new Door(PAGE_W - M - 132, FILM.y + FILM.h + 4, 'Play it again', () => film.play(), { id: 'v6-again', size: 26, color: B.green, enabled: () => !film.playing }))
 
   // --- the accounts ----------------------------------------------------------------------------

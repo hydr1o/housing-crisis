@@ -9,7 +9,7 @@ import { buildHousingIssue } from './housing/magazine'
 import { createIntro } from './intro'
 import { createPaperSwap } from './paperSwap'
 import { NEWS_W } from './housing/visual2'
-import { PAGE_H, PAGE_W, type PageCanvas } from './page/PageCanvas'
+import { PAGE_H, PAGE_W, PageCanvas } from './page/PageCanvas'
 import './style.css'
 
 const host = document.getElementById('scene')!
@@ -26,6 +26,42 @@ async function loadFonts() {
   const faces = ['600 20px "Antonio"', '400 20px "IM Fell English"', 'italic 400 20px "IM Fell English"', '400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"']
   const timeout = new Promise((resolve) => setTimeout(resolve, 4000))
   await Promise.race([Promise.all(faces.map((f) => document.fonts.load(f))), timeout])
+}
+
+/**
+ * Updates part of a page's texture in place (a hover, a film frame) instead of re-sending the
+ * whole page: at high zoom a page is up to 4416 px square, and a whole upload costs more than a
+ * frame. The region is copied, upside down (the texture is stored bottom row first), into a
+ * scratch canvas and from there into the texture.
+ */
+function regionUploader(renderer: THREE.WebGLRenderer) {
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) return null
+  const scratch = document.createElement('canvas')
+  const sc = scratch.getContext('2d')!
+  return (page: PageCanvas, x: number, y: number, w: number, h: number) => {
+    const texture = page.texture
+    const props = renderer.properties.get(texture) as { __webglTexture?: WebGLTexture; __version?: number }
+    const canvas = page.canvas
+    if (!props.__webglTexture || props.__version !== texture.version) return false
+    // the scratch canvas only grows, in steps, so most regions reuse it as it is
+    if (scratch.width < w || scratch.height < h) {
+      scratch.width = Math.max(scratch.width, Math.ceil(w / 256) * 256)
+      scratch.height = Math.max(scratch.height, Math.ceil(h / 256) * 256)
+    }
+    sc.setTransform(1, 0, 0, -1, 0, h)
+    sc.globalCompositeOperation = 'copy'
+    sc.drawImage(canvas, x, y, w, h, 0, 0, w, h)
+    const state = renderer.state
+    state.bindTexture(gl.TEXTURE_2D, props.__webglTexture)
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, texture.premultiplyAlpha)
+    state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, canvas.height - y - h, w, h, gl.RGBA, gl.UNSIGNED_BYTE, scratch)
+    if (texture.generateMipmaps) gl.generateMipmap(gl.TEXTURE_2D)
+    return true
+  }
 }
 
 async function start() {
@@ -45,6 +81,12 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50)
   const sunPosition: [number, number, number] = [-3.5, 2.8, 6]
 
+  PageCanvas.uploadRegion = regionUploader(renderer)
+  // development: ?verify checks every partial redraw against a whole one
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('verify')) PageCanvas.verify = true
+  // development: ?whole redraws whole pages, every page every frame, as before (to compare)
+  const whole = import.meta.env.DEV && new URLSearchParams(location.search).has('whole')
+  if (whole) PageCanvas.partial = false
   const pages: PageCanvas[] = buildHousingIssue()
   const anisotropy = renderer.capabilities.getMaxAnisotropy()
   for (const page of pages) {
@@ -202,11 +244,12 @@ async function start() {
   /** The page resolution a zoom needs. */
   const need = (z: number) => step(((fit * z * renderer.getPixelRatio()) / PAGE_W) * 1.05)
   let settled = 0
+  /** How many pages away from the open ones. */
+  const away = (page: PageCanvas) => Math.min(...magazine.visiblePages.map((v) => Math.abs(v - page.index)))
   function sharpen(dt: number) {
     settled = Math.abs(goal.z - view.z) < 0.004 ? settled + dt : 0
     const near = need(1)
-    const visible = magazine.visiblePages
-    const distance = (page: PageCanvas) => Math.min(...visible.map((v) => Math.abs(v - page.index)))
+    const distance = away
     for (const page of pages) {
       const d = distance(page)
       if (d === 0) {
@@ -291,6 +334,48 @@ async function start() {
     }
     if (index === undefined || u < 0 || u > 1) return null
     return { page: pages[index], x: u * PAGE_W, y: v * PAGE_H }
+  }
+
+  /**
+   * Zoomed in, the part of each open page that's on screen (page units, with a margin for the
+   * paper's bulge and the next moment of a pan); null at the fitted view, during a turn, and for
+   * pages off view. Pages draw their changes only there; the rest waits until it scrolls in.
+   */
+  const corner = new THREE.Vector2()
+  function pageViews() {
+    for (const page of pages) page.view = null
+    if (Math.max(view.z, goal.z) < 1.15 || magazine.turning || paper.active || intro.active) return
+    magazine.updateWorldMatrix(true, false)
+    inverse.copy(magazine.matrixWorld).invert()
+    plane.constant = 0
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+    for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      raycaster.setFromCamera(corner.set(cx, cy), camera)
+      localRay.copy(raycaster.ray).applyMatrix4(inverse)
+      if (!localRay.intersectPlane(plane, point)) return
+      x0 = Math.min(x0, point.x)
+      x1 = Math.max(x1, point.x)
+      y0 = Math.min(y0, point.y)
+      y1 = Math.max(y1, point.y)
+    }
+    for (const index of magazine.visiblePages) {
+      // the spine is x = 0: even pages on the right, odd on the left
+      const left = magazine.layout === 'spread' && index % 2 === 1
+      const ux0 = left ? x0 + 1 : x0
+      const ux1 = left ? x1 + 1 : x1
+      const margin = 0.06 * Math.max(ux1 - ux0, (y1 - y0) / aspect) + 0.03
+      const px0 = Math.max(0, ux0 - margin) * PAGE_W
+      const px1 = Math.min(1, ux1 + margin) * PAGE_W
+      const py0 = Math.max(0, (aspect / 2 - y1) / aspect - margin) * PAGE_H
+      const py1 = Math.min(1, (aspect / 2 - y0) / aspect + margin) * PAGE_H
+      if (px1 <= px0 || py1 <= py0) {
+        // off screen altogether: nothing of it needs drawing yet
+        pages[index].view = { x: 0, y: 0, w: 0, h: 0 }
+        continue
+      }
+      const all = px0 <= 0 && py0 <= 0 && px1 >= PAGE_W && py1 >= PAGE_H
+      pages[index].view = all ? null : { x: px0, y: py0, w: px1 - px0, h: py1 - py0 }
+    }
   }
 
   let hovered: PageCanvas | null = null
@@ -413,7 +498,8 @@ async function start() {
   canvas.addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return
     const hit = pageAt(e.clientX, e.clientY)
-    hit?.page.click(hit.x, hit.y)
+    // a click may change the facing page too (a door opens its view there): redraw both whole
+    if (hit?.page.click(hit.x, hit.y)) for (const i of magazine.visiblePages) pages[i].refresh()
   })
 
   // Eye tracking: a viewport point becomes a page point, and the margin (in screen px) becomes
@@ -434,6 +520,7 @@ async function start() {
     ;(window as unknown as Record<string, unknown>).__pages = pages
     ;(window as unknown as Record<string, unknown>).__magazine = magazine
     ;(window as unknown as Record<string, unknown>).__paper = paper
+    ;(window as unknown as Record<string, unknown>).__three = { renderer, scene, camera, sun }
     ;(window as unknown as Record<string, unknown>).__view = () => ({ camera: camera.position.toArray(), view, goal, shift, visible: magazine.visiblePages, layout: magazine.layout })
     ;(window as unknown as Record<string, unknown>).__pageToScreen = (index: number, px: number, py: number) => {
       const u = px / PAGE_W
@@ -492,9 +579,18 @@ async function start() {
     last = now
     if (magazine.turning && hovered) hover(null)
     const visible = new Set(magazine.visiblePages)
+    for (const page of pages) page.update(dt, now / 1000, visible.has(page.index))
+    pageViews()
+    // Draw what is on view now. Pages a turn or two away keep up, one per frame; the rest wait
+    // until they come near (a hover that lights marks across the issue doesn't redraw it all).
+    let spare = 1
     for (const page of pages) {
-      page.update(dt, now / 1000, visible.has(page.index))
-      page.render()
+      if (!page.pending) continue
+      if (visible.has(page.index) || whole) page.render()
+      else if (spare > 0 && away(page) <= 2) {
+        page.render()
+        spare--
+      }
     }
     intro.update(dt)
     paper.update(dt)

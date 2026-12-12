@@ -36,7 +36,14 @@ const FINISHES: Record<Finish, FinishSettings> = {
 
 /** Per sheet: its own finish uniforms, and the library's (to see which pages it carries). */
 interface SheetState {
-  own: { uPaperGrain: { value: number }; uInkHold: { value: number }; uDensity: { value: number } }
+  own: {
+    uPaperGrain: { value: number }
+    uInkHold: { value: number }
+    uDensity: { value: number }
+    uFilmGrain: { value: THREE.Texture }
+    uFilmGrainFront: { value: number }
+    uFilmGrainBack: { value: number }
+  }
   library: Record<string, THREE.IUniform> | null
 }
 const sheetState = new WeakMap<THREE.Material, SheetState>()
@@ -47,6 +54,44 @@ export function setEnvironment(texture: THREE.Texture) {
   environment = texture
 }
 
+// --- film grain over a page ----------------------------------------------------------------
+
+/**
+ * A moving film grain laid over a whole page, as an overlay blend at `strength`: done here, in the
+ * sheet's shader, at screen resolution, it costs one texture lookup. Drawn into the page's canvas
+ * it meant blending the whole page, every frame, and re-sending it to the GPU.
+ */
+const filmGrain = new Map<THREE.Texture, { map: THREE.Texture; strength: number }>()
+const NO_GRAIN = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1)
+NO_GRAIN.needsUpdate = true
+
+/** Lays `video` (grey grain around mid grey) over the page whose texture is `page`. */
+export function layFilmGrain(page: THREE.Texture, video: HTMLVideoElement, strength: number) {
+  const map = new THREE.VideoTexture(video)
+  // the grain's values are blended as they are stored, as the canvas's overlay did
+  map.colorSpace = THREE.NoColorSpace
+  map.generateMipmaps = false
+  map.minFilter = THREE.LinearFilter
+  filmGrain.set(page, { map, strength })
+}
+
+// The page's colour, before lighting: where the grain is laid on.
+const FACE = 'vec4 faceColor = gl_FrontFacing ? frontColor : backColor;'
+const FILM_GRAIN = /* glsl */ `
+  ${FACE}
+  {
+    float grainStrength = gl_FrontFacing ? uFilmGrainFront : uFilmGrainBack;
+    if (grainStrength > 0.0) {
+      vec2 grainUv = gl_FrontFacing ? vSheetUv : vec2(1.0 - vSheetUv.x, vSheetUv.y);
+      vec3 g = texture2D(uFilmGrain, grainUv).rgb;
+      // canvas blends in sRGB values: go there, overlay, come back
+      vec3 d = pow(max(faceColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+      vec3 o = mix(2.0 * d * g, 1.0 - 2.0 * (1.0 - d) * (1.0 - g), step(0.5, d));
+      faceColor.rgb = pow(mix(d, o, grainStrength), vec3(2.2));
+    }
+  }
+`
+
 // --- grain and fibre relief ---------------------------------------------------------------
 
 // The library's own grain lookup, which this replaces.
@@ -56,6 +101,9 @@ const GRAIN_FUNCTIONS = /* glsl */ `
   uniform float uPaperGrain;
   uniform float uInkHold;
   uniform float uDensity;
+  uniform sampler2D uFilmGrain;
+  uniform float uFilmGrainFront;
+  uniform float uFilmGrainBack;
   float paperHeight;
   float paperRelief;
   float paperSpeck(float g) { return 2.0 * pow(g, 7.0); }
@@ -140,17 +188,23 @@ const INK_HOLD = /* glsl */ `
 `
 
 const patched = new WeakSet<THREE.Material>()
+let shaderPatched = false
+/** Whether the sheets' shaders took the patches (if leafthrough's shader changed, they didn't). */
+export const paperPatched = () => shaderPatched
 
 function refine(material: THREE.MeshStandardMaterial) {
   patched.add(material)
-  const state: SheetState = { own: { uPaperGrain: { value: 1 }, uInkHold: { value: 1 }, uDensity: { value: 1 } }, library: null }
+  const state: SheetState = {
+    own: { uPaperGrain: { value: 1 }, uInkHold: { value: 1 }, uDensity: { value: 1 }, uFilmGrain: { value: NO_GRAIN }, uFilmGrainFront: { value: 0 }, uFilmGrainBack: { value: 0 } },
+    library: null,
+  }
   sheetState.set(material, state)
   const original = material.onBeforeCompile.bind(material)
   material.onBeforeCompile = (program, renderer) => {
     original(program, renderer)
     state.library = program.uniforms
     const fs = program.fragmentShader
-    if (!GRAIN.test(fs) || !fs.includes('#include <normal_fragment_maps>') || !fs.includes(DARKEN) || !fs.includes(SHEET)) {
+    if (!GRAIN.test(fs) || !fs.includes('#include <normal_fragment_maps>') || !fs.includes(DARKEN) || !fs.includes(SHEET) || !fs.includes(FACE)) {
       if (import.meta.env.DEV) console.warn('[paper] leafthrough shader changed; zoom detail is off')
       return
     }
@@ -161,9 +215,11 @@ function refine(material: THREE.MeshStandardMaterial) {
       .replace(SHEET, `${SHEET}\n        diffuseColor.rgb = pow(diffuseColor.rgb, vec3(uDensity));`)
       .replace('#include <normal_fragment_maps>', RELIEF)
       .replace(DARKEN, INK_HOLD)
+      .replace(FACE, FILM_GRAIN)
+    shaderPatched = true
   }
   const key = material.customProgramCacheKey.bind(material)
-  material.customProgramCacheKey = () => `${key()}|zoom-detail|ink-hold`
+  material.customProgramCacheKey = () => `${key()}|zoom-detail|ink-hold|film-grain`
   material.needsUpdate = true
 }
 
@@ -190,6 +246,11 @@ export function refinePaper(root: THREE.Object3D, cover: ReadonlySet<THREE.Textu
     state.own.uPaperGrain.value = f.grain
     state.own.uInkHold.value = f.inkHold
     state.own.uDensity.value = f.density
+    const front = lib ? filmGrain.get(lib.uFront?.value) : undefined
+    const back = lib ? filmGrain.get(lib.uBack?.value) : undefined
+    state.own.uFilmGrain.value = front?.map ?? back?.map ?? NO_GRAIN
+    state.own.uFilmGrainFront.value = front?.strength ?? 0
+    state.own.uFilmGrainBack.value = back && (!front || back.map === front.map) ? back.strength : 0
     const envMap = f.reflections > 0 ? environment : null
     if (material.envMap !== envMap) {
       material.envMap = envMap
