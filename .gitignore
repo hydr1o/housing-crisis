@@ -13,3 +13,10 @@ data/video/jack-house-rgba/
 
 # the Natura 2000 register download, 21 MB (scripts/data/natura2000.py fetches it again)
 data/raw/pdok-natura2000.json
+
+# CBS postcode-4 areas from PDOK, 40 MB (scripts/data/grid-map.py fetches them again)
+data/raw/pdok-postcode4-2024.json
+
+# Netbeheer Nederland capaciteitskaart export, 49 MB, no licence stated (download again from
+# https://capaciteitskaart.netbeheernederland.nl/api/download/<file>.csv; scripts/data/grid-map.py reads it)
+data/raw/capaciteitskaart-2026-12-04/

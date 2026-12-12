@@ -24,6 +24,7 @@ import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStri
 import { explorer, fadeWithMap } from './visual1-explore'
 import { constructionSpread } from './visual2'
 import { AtomPlate, Counting, DepositionRuler, NatureMap, NearBars, PermitBands, PermitLines, Timeline } from './visual3'
+import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSearch, Relief, SameCable, SEARCH_AT, WHITE } from './visual4'
 import { affordability, completions } from './data'
 
 /**
@@ -428,6 +429,58 @@ function nitrogenSpread() {
   return [L, R]
 }
 
+/**
+ * Visual 4, the grid block. The left page is a photograph of power pylons at dusk, edge to edge,
+ * with the chapter label, the title and two sentences in white on its sky; the title is set as the
+ * nitrogen block's, the two blocks a pair. The right page is three charts on paper and little else:
+ * the queue against flat connections, then two bar charts on one scale of homes.
+ */
+function gridSpread() {
+  const alt = 'The Grid Block. Power pylons against a dusk sky. Facing it: the queue of large users waiting for the grid, from 668 requests in 2022 to 15,498 in June 2026, while new household connections stay near 105,000 a year; about 600,000 homes registered with grid operators against about 285,000 built in a normal three years; and homes that can connect or are waiting, at Stedin and Enexis.'
+  const L = page(9, alt, 'The Grid Block.', false)
+  L.add(new GridPhoto({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }))
+  L.add(new ChapterLabelOn({ x: M, y: 112, w: 600, h: 30 }))
+  const ty = txt(L, M - 5, 152, 760, 'The Grid\nBlock', sans(800, 100), 92, WHITE, { tracking: -4 })
+  let by = txt(L, M, ty + 24, 600, 'Heat pumps, electric cars and solar panels grew faster than the cables. In much of the country the power grid is full, and since July 2026 new homes wait in the same queue as everyone else.', serif(400, 22), 29, WHITE)
+  // the story, short, on the sky; the right page shows each part of it
+  const story = [
+    'Full means this: on 57% of the land, the regional grid has no room for a new user. A new home, school or workshop there goes on a waiting list.',
+    'The country does not use much more power than ten years ago. At its busiest moment it still draws about 20 gigawatts. But since 2015 solar capacity has grown nineteenfold, heat pumps and electric cars have taken off, and contracts have claimed what the local cables and stations can carry.',
+    'Until July 2026 grid space was set aside for households. Now new housing estates join one queue with everyone else, in the third of the regulator’s three priority groups.',
+    'Fixing it is slow. A new high-voltage station takes about ten years, most of it permits. Local grids need upgrading in about 1,000 neighbourhoods a year; in 2025 the operators finished 20, and some work is paused for lack of technicians.',
+    'The quickest way around is homes that draw less power at the peak. On the same cable, 1,000 of them fit where 820 ordinary homes would. From 2028 every new home must meet a limit.',
+  ]
+  by += 30
+  for (const para of story) by = txt(L, M, by, 520, para, serif(400, 17), 24, WHITE) + 12
+  // the photo's source, small and faint on the dark ground along the foot
+  txt(L, M, PAGE_H - M - 14, 900, 'Photo: Rystad Energy, “Power grids require $3.1 trillion in investments by 2030 to keep pace with energy transition”.\nrystadenergy.com/news/power-grids-investments-energy-transition-permitting-policies', sans(400, 11), 14, 'rgba(255, 255, 255, 0.4)')
+
+  const R = page(10, alt, 'Where the grid is full; how the red clears; neighbourhoods upgraded; homes on the same cable.', false)
+  // a chart's heading: the title, its source set right on the same line, and one line of what it shows
+  const head = (x: number, y: number, w: number, title: string, sub: string, source: string) => {
+    txt(R, x, y + 5, w, source, sans(400, 12.5), 20, C.ink3, { align: 'right' })
+    const yy = txt(R, x, y, w - 150, title, sans(700, 20), 25, C.ink)
+    return txt(R, x, yy + 4, w, sub, sans(400, 15), 20, C.ink2)
+  }
+  // the map holds the left two thirds; the right column carries the build-out and the way around it
+  const mw = 800
+  const rx = M + mw + 72
+  const rw = PAGE_W - M - rx
+  let y = head(M, 112, mw, 'Where the grid is full', 'The regional grid for a new user, a dot every 2 km.', 'Netbeheer Nederland, 4 December 2026')
+  R.add(new GridKey({ x: M, y: y + 16, w: mw, h: 22 }))
+  R.add(new GridMap({ x: M, y: y + 56, w: mw, h: 850 }))
+  // the reader's own postcode, in the sea under the headline
+  R.add(new PostcodeSearch({ x: M + SEARCH_AT.x, y: y + 56 + SEARCH_AT.y, w: 290, h: 160 }))
+  R.add(new Relief({ x: M, y: y + 56 + 850 + 16, w: mw, h: 232 }))
+
+  let ry = head(rx, 112, rw, 'Grid upgrades: finished vs needed', 'About 1,000 neighbourhoods a year need a stronger local grid. Each square is one of them.', 'LAN, October 2026')
+  R.add(new Neighbourhoods({ x: rx, y: ry + 24, w: rw, h: 1.6 * rw + 30 }))
+  ry = head(rx, ry + 24 + 1.6 * rw + 30 + 48, rw, 'One cable, more homes', 'A model: how many new homes one 1.1 MW grid connection can serve in a planned neighbourhood. Homes built to draw less power at the busiest hour fit more. A house is 50 homes.', 'CE Delft, June 2026')
+  R.add(new SameCable({ x: rx, y: ry + 22, w: rw, h: 196 }))
+  txt(R, M, PAGE_H - M - 14, PAGE_W - 2 * M, 'Sources: Netbeheer Nederland, capaciteitskaart export (4 December 2026), with CBS postcode areas (PDOK); Landelijk Actieprogramma Netcongestie, progress report (October 2026); CE Delft, Waarde van netbewuste nieuwbouw (June 2026).', sans(400, 11), 14, C.ink3)
+  return [L, R]
+}
+
 function opener() {
   const p = page(9, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
   // the header box: headline left, standfirst right, a rule between, a heavy rule below
@@ -740,5 +793,5 @@ function backCover() {
 }
 
 export function buildHousingIssue(): PageCanvas[] {
-  return [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  return [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
 }
