@@ -1334,8 +1334,36 @@ function rentSpread() {
 
 const fmt7 = (n: number) => Math.round(n).toLocaleString('en-GB')
 
+
+/** The final cover: Bruegel's whole Tower of Babel in the middle of the page, the title repeated. */
+class Painting extends El {
+  private img = new Image()
+  constructor(box: { x: number; y: number; w: number; h: number }, src: string) {
+    super(box)
+    this.img.onload = () => this.invalidate()
+    this.img.src = src
+  }
+  protected draw(ctx: CanvasRenderingContext2D) {
+    if (this.img.complete && this.img.naturalWidth) ctx.drawImage(this.img, 0, 0, this.w, this.h)
+  }
+}
+
+function finalCover() {
+  const p = page(27, 'Back cover: Pieter Bruegel the Elder’s Tower of Babel in the middle of the page, under the title Ran Out of Room.', 'The Housing Issue. Ran Out of Room.', false)
+  const w = 1000
+  const h = Math.round((w * 1756) / 2400)
+  const x = (PAGE_W - w) / 2
+  const y = 330
+  p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, C.ink), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
+  txt(p, M, 150, PAGE_W - 2 * M, 'Ran Out of Room', serif(500, 96), 100, C.ink, { tracking: -2, align: 'center' })
+  p.add(new Painting({ x, y, w, h }, import.meta.env.BASE_URL + 'images/babel-cover.jpg'))
+  txt(p, x, y + h + 14, w, 'Pieter Bruegel the Elder, The Tower of Babel, 1563. Kunsthistorisches Museum, Vienna.', serif(400, 15), 20, C.ink2, { align: 'right' })
+  txt(p, M, PAGE_H - 130, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 28), 32, C.ink, { tracking: 1, align: 'center' })
+  return p
+}
+
 export function buildHousingIssue(): PageCanvas[] {
-  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...waveSpread(), ...chapterThreeSpread(), ...forecastSpread(), ...whereSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...waveSpread(), ...chapterThreeSpread(), ...forecastSpread(), ...whereSpread(), finalCover()]
   // a page's number is its place in the issue: it decides which side it sits on, and whether it
   // counts as on screen (and so animates); a spread put in without renumbering what follows breaks both
   pages.forEach((p, i) => {
