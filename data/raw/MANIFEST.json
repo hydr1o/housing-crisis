@@ -503,5 +503,26 @@
     "bytes": 4085198,
     "sha256": "c70e49b3e7ed844e0377519593e42bc8d39349cad05a1a38885f98c64c374b6f",
     "licence": "© Interprovinciaal Overleg (IPO), no open licence stated; figures quoted with attribution"
+  },
+  "cbs-83625NED-price-region-1995": {
+    "file": "data/raw/cbs-83625NED-price-region-1995.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/83625NED/TypedDataSet?%24format=json&%24filter=startswith%28RegioS%2C%27GM%27%29",
+    "retrieved": "2026-12-13T14:45:31.885Z",
+    "bytes": 2115627,
+    "sha256": "80e78149e04869c28c54050bdad8cc1feaef1424f8cb8962b39c2a9921fc7a8a"
+  },
+  "cbs-85792NED-price-index": {
+    "file": "data/raw/cbs-85792NED-price-index.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/85792NED/TypedDataSet?%24format=json&%24select=RegioS%2CPerioden%2CPrijsindexVerkoopprijzen_1%2CVerkochteWoningen_4",
+    "retrieved": "2026-12-13T14:45:32.336Z",
+    "bytes": 368978,
+    "sha256": "346aa6e4962ac2acab43e398c7f9a58272d1b166d9f2892eda90f24e563ede4d"
+  },
+  "cbs-85950NED-tenant-costs": {
+    "file": "data/raw/cbs-85950NED-tenant-costs.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/85950NED/TypedDataSet?%24format=json&%24filter=EigenaarHuurder+eq+%27A025404%27+and+HuishoudensEnWoningkenmerken+eq+%27T001139%27+and+startswith%28RegioS%2C%27GM%27%29&%24select=RegioS%2CPerioden%2CAantalHuishoudens_1%2CNettoWoonlasten_3",
+    "retrieved": "2026-12-13T14:45:32.778Z",
+    "bytes": 418714,
+    "sha256": "ebe0358f492ba7bd682e2b39f33b04cc2cc7a24bc8e1ffdda06300888c220bea"
   }
 }
