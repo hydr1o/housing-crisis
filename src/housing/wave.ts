@@ -1,9 +1,10 @@
-// THE WAVE (pages 21–22, chapter three's first visual): the Netherlands from above, each municipality coloured by how fast its
+// THE WAVE (pages 19–20, chapter two's last visual, after rent): the Netherlands from above, each municipality coloured by how fast its
 // average sale price rose compared with the middle municipality, in two colours (slower, faster)
 // around a neutral middle; a second view ranks the twelve provinces. One engine draws the whole
 // spread; each page shows its half (see WaveHalf). Data: public/data/wave-map.json (wave-map.py).
 
 import { El } from '../page/elements'
+import { DEMAND_RED } from './visual5'
 
 type RGB = [number, number, number]
 interface Mun { id: string; name: string; prov: string; cx: number; cy: number; few: boolean; price: (number | null)[]; nb: [number, number][]; rings: number[][] }
@@ -924,10 +925,10 @@ const SLIDER = { x: COLX + 56, y: 742, w: COLW - 56 }
 function drawColumn() {
   const x = COLX
   ctx.save(); ctx.globalAlpha = clamp01((S.op - 0.1) / 0.6)
-  // chapter three A way out, as the chapter's cover sets it: the title in its gold IM Fell English Italic
-  ctx.font = `600 22px "Antonio"`; ctx.fillStyle = INK; ctx.fillText('chapter three', x, 92)
-  const cw = ctx.measureText('chapter three ').width
-  ctx.font = `italic 400 25px "IM Fell English"`; ctx.fillStyle = CH3_GOLD; ctx.fillText('A way out', x + cw + 4, 92)
+  // chapter two Demand, as the chapter's other spreads set it: the word in the cover's red Playfair
+  ctx.font = `600 22px "Antonio"`; ctx.fillStyle = INK; ctx.fillText('chapter two', x, 92)
+  const cw = ctx.measureText('chapter two ').width
+  ctx.font = `700 22px "Playfair Display"`; ctx.fillStyle = DEMAND_RED; ctx.fillText('Demand', x + cw + 4, 92)
   title('THE', 'WAVE', x, 130)
   ctx.font = NEWS(400, 23); ctx.fillStyle = INK
   para('House prices rose first around Amsterdam. Then the rise rolled outward, and the cheaper north and east went up fastest.', x, 412, COLW, 31)

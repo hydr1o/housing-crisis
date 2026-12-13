@@ -1,7 +1,7 @@
 import { El, type Box } from '../page/elements'
 
 /**
- * Visual 10, forecasts (pages 23–24): chapter three's second visual, after the wave. The roof shot from Vivarium runs full-bleed
+ * Visual 10, forecasts (pages 23–24): chapter three's first visual. The roof shot from Vivarium runs full-bleed
  * along the foot of the left page: a man climbs a slate roof and the camera rises over its ridge
  * onto the street of identical houses beyond. The rest of the page is the film's own sky, without
  * its clouds: teal-blue at the left to peach-pink at the right, read from the film frame by frame,
