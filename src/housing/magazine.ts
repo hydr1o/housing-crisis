@@ -716,8 +716,8 @@ function buyingSpread() {
 function waveSpread() {
   const alt =
     'The wave. A map of the Netherlands across both pages, seen from above, each municipality coloured by how fast its average house price rose in a year compared with the middle municipality: violet and blue for slower, gold and red for faster. A slider plays the years from 1996 to 2025. From 2015 to 2017 Amsterdam’s prices rose faster than in more than 85% of municipalities. From 2019 Amsterdam rose more slowly than most of the country, and the fastest provinces were Flevoland in 2020 and 2022 and Groningen in 2021. In 2023 prices fell in seven in ten municipalities, most within 25 km of Amsterdam. The map can also show the change since a chosen year. A Rankings view orders the twelve provinces each year by how much their CBS price index has risen since 2013: Noord-Holland first from 2014 to 2022, Flevoland first from 2023.'
-  const L = page(19, alt, 'The wave.', false)
-  const R = page(20, alt, 'The wave: house prices across the country, year by year.', false)
+  const L = page(21, alt, 'The wave.', false)
+  const R = page(22, alt, 'The wave: house prices across the country, year by year.', false)
   const clock = introClock(L, 0)
   L.add(new WaveHalf(0, clock))
   R.add(new WaveHalf(1, clock))
@@ -764,8 +764,8 @@ function chapterThreeSpread() {
   const [left, right] = chapterThree()
   const alt =
     'Chapter three: A way out. Across both pages, a widescreen film of details from Pieter Bruegel the Elder’s Tower of Babel (1563), on 16mm film: stonemasons at work, a mason kneeling before King Nimrod and his court, the town and its river, ships in the harbour, treadwheel cranes, the red upper tiers in scaffolding and the summit in a cloud. Each detail pans slowly and dissolves into the next. Under its right end: Pieter Bruegel the Elder, The Tower of Babel, 1563.'
-  const L = page(21, alt, 'Chapter three. A way out.', false)
-  const R = page(22, alt, 'Chapter three. A way out.', false)
+  const L = page(19, alt, 'Chapter three. A way out.', false)
+  const R = page(20, alt, 'Chapter three. A way out.', false)
   left.forEach((el) => L.add(el))
   right.forEach((el) => R.add(el))
   return [L, R]
@@ -1250,7 +1250,7 @@ function rentSpread() {
 const fmt7 = (n: number) => Math.round(n).toLocaleString('en-GB')
 
 export function buildHousingIssue(): PageCanvas[] {
-  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...waveSpread(), ...chapterThreeSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...chapterThreeSpread(), ...waveSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
   // a page's number is its place in the issue: it decides which side it sits on, and whether it
   // counts as on screen (and so animates); a spread put in without renumbering what follows breaks both
   pages.forEach((p, i) => {
