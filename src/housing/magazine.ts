@@ -25,12 +25,15 @@ import { chapterTwo } from './chapter2'
 import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStrip, TulipRow } from './visual1'
 import { explorer, fadeWithMap, fadeWithZoom } from './visual1-explore'
 import { constructionSpread } from './visual2'
+import { ARCH, BlockCutout, CAPS, IncomeShare, KindLines, NEWS7, Reactions, SKY, RentIndex, SocialPhoto, TallWord } from './visual7'
+import { BeforeAfter, Explainer, Facade, fadeIn, Flows, introClock, LongStairs, PointsCard, RentRuler, RentStairs, RuleLines, skyTone, textWidth, Tide } from './rent-sky'
+import { tweak } from './tweaks'
 import { AtomPlate, Counting, CountsWhy, DepositionRuler, FullMap, NATURE_EDGE, NatureMap, NearBars, PermitBands, PermitLines, Timeline, WhyLow } from './visual3'
 import { ChapterTwoLabel, GREEN, LookingFree, PriceToIncome, RISK_TONE, RISKS, RiskNote, ShortageLine, ShortageTitle, StreetBand, STREET_H, StuckFour, swapOnFocus, TARGET_KEY, TargetBars, TITLE_CAP, TITLE_SIZE } from './visual5'
 import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSearch, Relief, SameCable, SEARCH_AT, WHITE } from './visual4'
 import { ANT, B, BuyingTitle, FilmLayer, FRANK, Ground, Ledger, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, YearsChart } from './visual6'
 import { MUNICIPALITIES } from './buying-data'
-import { BackLink, Door, escapeTo, stage } from './doors'
+import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
 import { affordability, completions } from './data'
 
 /**
@@ -701,7 +704,7 @@ function buyingSpread() {
 }
 
 function opener() {
-  const p = page(17, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
+  const p = page(19, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
   // the header box: headline left, standfirst right, a rule between, a heavy rule below
   let y = kicker(p, M, TOP + 10, span(4), 'The Netherlands')
   y = txt(p, M, y + 10, span(4), 'The Country That\nRan Out of Room', sans(800, 56), 56, C.ink, { tracking: -1.4 })
@@ -746,7 +749,7 @@ function opener() {
 }
 
 function prices() {
-  const p = page(18, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
+  const p = page(20, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
   let y = figHead(p, M, TOP + 6, span(4), 'Prices left incomes behind', 'Average house price and median household income, indexed to 1995 = 100', [
     { kind: 'line', color: C.price, label: 'House prices' },
     { kind: 'line', color: C.income, label: 'Incomes' },
@@ -773,7 +776,7 @@ function prices() {
 }
 
 function building() {
-  const p = page(19, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
+  const p = page(21, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part one')
   y = txt(p, M, y + 10, span(6), 'Building, but never enough', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'A target of 100,000 homes a year has never been met. The backlog grows by tens of thousands every year it isn’t.', serif(400, 18), 24, C.ink2)
@@ -812,7 +815,7 @@ function building() {
 }
 
 function provincesBuilt() {
-  const p = page(20, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
+  const p = page(22, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
   let y = figHead(p, M, TOP + 6, span(5), 'Every province fell short', 'New homes per year by province, 2010–2025, thousands. Red line: the province’s share of the national target.', [
     { kind: 'block', color: C.muted, label: 'Before the target' },
     { kind: 'block', color: C.income, label: 'Since 2022' },
@@ -824,7 +827,7 @@ function provincesBuilt() {
 }
 
 function postcode() {
-  const p = page(21, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
+  const p = page(23, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part two')
   y = txt(p, M, y + 10, span(6), 'A crisis with a postcode', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The squeeze is tightest where the jobs are, and spreading.', serif(400, 18), 24, C.ink2)
@@ -860,7 +863,7 @@ function postcode() {
 }
 
 function mapPage() {
-  const p = page(22, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
+  const p = page(24, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
   let y = figHead(p, M, TOP + 6, span(3), 'Where a home costs the most years of income', 'Provinces raised and coloured by the years of median household income needed to buy the average home, 2025', [
     { kind: 'ramp', colors: C.ramp, ticks: ['<6', '6', '7.5', '9', '10.5+'], label: 'years' },
   ])
@@ -883,7 +886,7 @@ function mapPage() {
 let TENURE_TOP = 400
 
 function tenureLeft() {
-  const p = page(23, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
+  const p = page(25, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part three')
   y = txt(p, M, y + 10, span(6), 'Who gets a home', sans(800, 56), 56, C.ink, { tracking: -1.4 })
   y = txt(p, M, y + 10, span(4), 'Fifty-five years of Dutch housing in one picture: social renting rose, then shrank; owning filled the space; private renting is back.', serif(400, 18), 24, C.ink2)
@@ -919,7 +922,7 @@ function tenureLeft() {
 }
 
 function tenureRight() {
-  const p = page(24, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
+  const p = page(26, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
   // the chart continues from the left page, at the same height
   const leftTop = TENURE_TOP
   chart(p, 0, leftTop, PAGE_W - M, 600, paintTenureSpread(PAGE_W - M, (PAGE_W - M) * 2))
@@ -937,7 +940,7 @@ function tenureRight() {
 }
 
 function rentOrBuy() {
-  const p = page(25, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
+  const p = page(27, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
   let y = kicker(p, M, TOP + 10, span(4), 'The calculator')
   y = txt(p, M, y + 10, span(4), 'Is It Better to Rent or Buy?', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The choice depends on more than the price of the home. A static mock of an interactive: in the real thing, every row is a slider.', serif(400, 16), 22, C.ink2)
@@ -989,7 +992,7 @@ function rentOrBuy() {
 }
 
 function coda() {
-  const p = page(26, 'Continued text, closing, and a note about the mock data.', 'Continued.')
+  const p = page(28, 'Continued text, closing, and a note about the mock data.', 'Continued.')
   let y = kicker(p, M, TOP + 10, span(4), 'Continued from previous pages', C.ink)
   p.add(new Block({ x: M, y: y + 10, w: PAGE_W - 2 * M, h: 2.5 }, C.ink))
   body(p, colX(0), y + 30, 2, 1150, [...filler(81, 8), ...filler(91, 8)], { colW: span(2) })
@@ -1004,15 +1007,284 @@ function coda() {
 }
 
 function backCover() {
-  const p = page(27, 'Back cover.', 'The Housing Issue.', false)
+  const p = page(29, 'Back cover.', 'The Housing Issue.', false)
   p.add(new Block({ x: M, y: 600, w: PAGE_W - 2 * M, h: 4 }, C.ink))
   txt(p, M, 630, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 34), 38, C.ink, { tracking: 1, align: 'center' })
   p.add(new Block({ x: M, y: 728, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
   return p
 }
 
+/**
+ * Visual 7, rent. The left page is a photograph: a long white block of rented homes low along its
+ * foot, a deep sky over it, and RENT in very tall white capitals. The right page is white: a column
+ * of text on the left, five figures on the right. Phrases in the text light what they speak of.
+ */
+function rentSpreadEarlier() {
+  const alt = 'Rent. On the left, the word Rent over a deep blue sky and a long white block of rented homes, boys playing football on the field before it, with the story and two figures: the share of income each kind of household spends on housing, and the reactions a rental listing draws. On the right, the same block on white, girls sitting on its field, under two figures. Dutch rents go up once a year, on 1 July, and have risen every year since 1960. Since 1996 they have gone up by 121%, consumer prices by 95%. In 2024 the typical private renter spent 30% of income on housing, the poorest fifth of them 43%, housing-association tenants 25% and owners 16%. Social rents were held almost still in 2021 and 2023, then rose 5.6% in 2024 and 5.1% in 2025. The Affordable Rent Act of 1 July 2024 brought the points system to mid-rent homes up to 186 points. Homes let by landlords other than housing associations fell by 6,145 to 1,180,686 on 1 January 2025, the first fall since 2019. Reactions per free-sector listing on Pararius went from 8 in early 2021 to 46 in early 2025 and 23 in the third quarter of 2026.'
+  const L = page(17, alt, 'Rent.', false)
+  L.add(new SocialPhoto({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, 0))
+  L.add(new ChapterTwoLabel({ x: M, y: 112, w: 600, h: 30 }, WHITE, WHITE))
+
+  // the masthead: RENT, and beside it the headline and deck
+  const colW = 380
+  const gap = 40
+  const cx = M + colW + gap
+  L.add(new TallWord({ x: M, y: 166, w: colW, h: 330 }, 'RENT'))
+  let y = txt(L, cx, 172, colW, 'Up every year since 1960', ARCH(800, 40), 44, WHITE, { tracking: -0.8 })
+  txt(L, cx, y + 18, colW, 'Dutch rents go up once a year, on 1 July, and they have gone up every year since 1960. Over the last three decades they have outpaced prices.', NEWS7(400, 21), 29, WHITE)
+
+  // the story, in two columns
+  const lit = { outline: WHITE, fill: 'rgba(255, 255, 255, 0.18)' }
+  const story = [
+    'For those who pay it, rent is the heaviest bill. In 2024 the typical tenant of a private landlord spent [30% of their income](v7r-burden-private) on housing, energy and local taxes included; the poorest fifth of them, [43%](v7r-burden-poor). Housing-association tenants spent 25%, owners 16%.',
+    'Each year the government sets how far regulated rents may rise on 1 July, and the rises add up: [since 1996 rents have gone up by 121%, prices by 95%](v7r-1996). Social rents were held almost still in [2021 and 2023](v7r-hold), then caught up: 5.6% in 2024 and 5.1% in 2025, more than rents in the free sector.',
+    'On [1 July 2024](v7r-law) the Affordable Rent Act brought the points system, which caps a rent by the quality of a home, to mid-rent homes up to 186 points; the government expected about 157,000 homes to come down in rent. Temporary contracts largely ended the same day.',
+    'In the first count since, homes let by landlords other than housing associations fell for the first time since 2019: 6,145 fewer on 1 January 2025. A listing on Pararius drew [23 reactions in the third quarter of 2026](v7r-reactions), against 46 early in 2025; Pararius reads that as supply moving to dearer homes, not as less competition.',
+  ]
+  const tones = Object.fromEntries(['v7r-burden-private', 'v7r-burden-poor', 'v7r-1996', 'v7r-hold', 'v7r-law', 'v7r-reactions'].map((k) => [k, lit]))
+  const style = { font: NEWS7(400, 17), lineHeight: 26, color: WHITE, paraGap: 10, tones }
+  const top = 560
+  const probe = new RichText(M, top, colW, story, { ...style, columns: { count: 1, gap, height: 1e5 } })
+  const half = Math.ceil((probe.lines[probe.lines.length - 1].y + style.lineHeight) / 2 / style.lineHeight) * style.lineHeight + style.paraGap
+  const rt = new RichText(M, top, colW, story, { ...style, columns: { count: 2, gap, height: half } })
+  L.add(...rt.spans, rt)
+  if (rt.overflow || top + half > 1080) console.warn('rentSpread: the story runs past its columns')
+
+  // two figures in white on the sky, in the third column
+  const sx = cx + colW + 80
+  const sw = PAGE_W - M - sx
+  L.add(new IncomeShare({ x: sx, y: 166, w: sw, h: 300 }, { title: 'What a home takes', sub: 'Housing costs as a share of income, 2024: the median household of each kind.', source: 'CBS' }, SKY))
+  L.add(new Reactions({ x: sx, y: 560, w: sw, h: 440 }, { title: 'Reactions to one listing', sub: 'The average number of reactions to a free-sector rental listing on Pararius.', source: 'Pararius' }, SKY))
+  txt(L, M, 1412, 520, 'The photograph is lengthened, and its sky extended and deepened, for this spread. The children in it were made with an image generator.', ARCH(400, 11), 14, WHITE)
+
+  // the right page: two figures over the block, cut from its sky
+  const R7 = page(18, alt, 'Rent: up every year since 1960.', false)
+  R7.add(new BlockCutout({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }))
+  const fw = PAGE_W - 2 * M
+  R7.add(new RentIndex({ x: M, y: 112, w: fw, h: 380 }, { title: 'Rents outran prices', sub: 'Rents and consumer prices since 1996, both set to 100 in 1996: rents at their level each July, prices as the yearly average.', source: 'CBS' }))
+  R7.add(new KindLines({ x: M, y: 560, w: fw, h: 440 }, { title: 'Social rents caught up', sub: 'The rent increase on 1 July by kind of rent: housing associations, other regulated homes, the free sector.', source: 'CBS' }))
+  txt(R7, 560, 1398, PAGE_W - M - 560, 'Sources: CBS, rent increase (70675), consumer prices (83131), housing costs (85949), rent increase by kind of rent (83163), homes by owner (82900); Pararius Huurmonitor, quarterly; Rijksoverheid and Volkshuisvesting Nederland, Affordable Rent Act. Housing costs: rent or mortgage, energy, water and local taxes, after rent allowance.', ARCH(400, 11), 15, WHITE)
+  return [L, R7]
+}
+
+// --- visual 7, rent: versions A and B, and the earlier one, switched by tweaks ----------------------
+
+/** The rent spread in the version the tweaks panel chose (B outside development). */
+function rentSpread() {
+  const version = tweak('rent.version', 'Rent spread (pp 17–18)', [
+    { value: 'B', label: 'B · Before and after 1 July 2024' },
+    { value: 'A', label: 'A · How Dutch renting works' },
+    { value: 'earlier', label: 'Earlier version' },
+  ], 17)
+  if (version === 'earlier') return rentSpreadEarlier()
+  const accent = tweak('rent.accent', 'Accent: the 2024 law', [
+    { value: '#F2B33D', label: 'Amber' },
+    { value: '#FF8A65', label: 'Coral' },
+    { value: '#FFFFFF', label: 'None (white only)' },
+  ], 17)
+  const stairs = tweak('rent.stairs', 'Rents against prices', [
+    { value: 'steps', label: 'Staircase (a step each July)' },
+    { value: 'line', label: 'Line' },
+  ], 17)
+  return rentSpreadSky(version, accent, stairs)
+}
+
+function rentSpreadSky(version: 'A' | 'B', accent: string, stairs: 'steps' | 'line') {
+  const T = skyTone(accent)
+  // the opening: only the photograph and a squat RENT, which stretches up; then everything else
+  const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const COL = 400
+  const GAP = 76
+  const col = (i: number) => M + i * (COL + GAP)
+  const FULL = PAGE_W - 2 * M
+  const alt =
+    version === 'A'
+      ? 'Rent, how Dutch renting works. Both pages are a deep blue sky over a long white block of rented homes, boys playing football on the field before it on the left, girls sitting on the right. On the left the word Rent, the headline Up every year since 1960, a staircase of rents against consumer prices since 1996 (rents up 121%, prices 95%), the story and a list of terms. On the right four figures: the points bands that set the highest rent (social up to 143 points, at most €932.93 in 2026; mid-rent 144 to 186 points, at most €1,228.07, since 1 July 2024; free sector above); one hundred windows showing who owns Dutch homes in 2026 (58 owner-occupiers, 28 housing associations, 6 individual landlords, 5 companies, 3 other organisations); the rent rise each 1 July by kind of landlord, 2015 to 2026, with the freeze of 2021 and the cut of 2023; and homes investors bought and sold per quarter, 2019 to 2025, with 65,361 sold in 2025.'
+      : 'Rent, before and after 1 July 2024. Both pages are a deep blue sky over a long white block of rented homes, boys playing football on the field before it on the left, girls sitting on the right. On the left the word Rent, the headline Up every year since 1960, a staircase of rents against consumer prices since 1996, the story and a list of terms. On the right one timeline from 2019 to 2026 in four rows, cut by the date of the Affordable Rent Act: the rent rise each July by kind of landlord; homes investors bought and sold each quarter, sales rising to 65,361 in 2025; homes let by private landlords, up every year to 1.19 million in 2024, then down to 1.16 million in 2026; and reactions per free-sector listing on Pararius, 8 in 2021, 46 early in 2025, 23 in the third quarter of 2026.'
+
+  // --- left page: the masthead, rents against prices, the story and the terms
+  const L = page(17, alt, 'Rent.', false)
+  const clock = introClock(L, 0.4)
+  L.add(new SocialPhoto({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, 0))
+  L.add(new ChapterTwoLabel({ x: M, y: 112, w: 600, h: 30 }, WHITE, WHITE))
+  L.add(new TallWord({ x: col(0), y: 166, w: COL, h: 330 }, 'RENT', WHITE, still ? undefined : { clock, from: 0, dur: 1.3, k0: 0.32 }))
+  let y = txt(L, col(1), 172, COL, 'Up every year since 1960', ARCH(800, 40), 44, WHITE, { tracking: -0.8 })
+  y = txt(L, col(1), y + 18, COL, 'Dutch rents go up once a year, on 1 July, and they have gone up every year since 1960. Over the last three decades they have outpaced prices.', NEWS7(400, 21), 29, WHITE)
+  L.add(new RentStairs({ x: col(2), y: 166, w: COL, h: 340 }, { title: 'Rents outran prices', sub: stairs === 'steps' ? 'Rents step up each 1 July; prices move all year. Both 100 in 1996.' : 'Rents each July and yearly consumer prices, both 100 in 1996.', source: 'CBS' }, T, stairs))
+
+  const lit = { outline: WHITE, fill: 'rgba(255, 255, 255, 0.18)' }
+  const storyA = [
+    '**Who lets the homes.** The Netherlands has 8.3 million homes, and 42% of them are rented. Two thirds of those, 2.35 million homes, belong to [housing associations](v7r-assoc); no other EU country has as large a share of social housing. The other [1.16 million](v7r-private) belong to private landlords.',
+    '**What sets the rent.** [A home’s points](v7r-points) set the most its landlord may ask. Up to 143 points it is [social rent](v7r-cap); associations ask €643 a month on average. Each 1 July the government sets how far rents may rise. It [froze social rents in 2021 and cut them for low incomes in 2023](v7r-hold), then allowed 5.8% in 2024. Since 1996 [rents have risen by 121%, prices by 95%](v7r-1996).',
+    '**The law of 1 July 2024.** Until then every home above 143 points was free. The [Affordable Rent Act](v7r-law) gave homes of 144 to 186 points a maximum rent too, for every contract signed since. The government expected about 157,000 homes to come down in rent, by €240 a month on average. Another law, the same day, ended most temporary leases.',
+    '**Selling up.** Many private landlords sold. Investors sold [65,361 homes in 2025](v7r-sold), a record, and bought 27,135. Most went to people who moved in. On 1 January 2026 private landlords let 22,000 fewer homes than a year before. The ministry says the law is not the only reason; it will be evaluated by July 2027.',
+  ]
+  const storyB = [
+    '**Before.** Until 1 July 2024 Dutch rents came in two kinds, set by [a home’s points](v7r-points). A home of up to 143 points was [social rent](v7r-cap), with a legal maximum; housing associations ask €643 a month on average. Above 143 points the rent was free. Since 1996 [rents have risen by 121%, prices by 95%](v7r-1996).',
+    '**1 July 2024.** The [Affordable Rent Act](v7r-law) added a middle band: homes of 144 to 186 points got a maximum rent too, for every new contract. The government expected about 157,000 homes to come down in rent, by €240 a month on average. A second law ended most temporary leases the same day.',
+    '**After.** Landlords sold. Investors sold [51,027 homes in 2024 and 65,361 in 2025](v7r-sold), and bought back fewer than half as many. Most went to buyers who moved in. Homes let by private landlords, which grew every year from 2019 to 2024, [fell to 1.16 million](v7r-private) by 1 January 2026.',
+    '**For tenants.** A free-sector listing on Pararius drew [46 reactions early in 2025 and 23 in the third quarter of 2026](v7r-reactions). Pararius warns that fewer reactions need not mean less competition: more of the homes on offer are dearer ones. The ministry says the law is not the only reason landlords sell; it will be evaluated by 1 July 2027.',
+  ]
+  const story = version === 'A' ? storyA : storyB
+  const keys = ['v7r-points', 'v7r-assoc', 'v7r-private', 'v7r-cap', 'v7r-hold', 'v7r-1996', 'v7r-law', 'v7r-sold', 'v7r-reactions']
+  const tones = Object.fromEntries(keys.map((k) => [k, lit]))
+  const style = { font: NEWS7(400, 17), bold: NEWS7(600, 17), lineHeight: 26, color: WHITE, paraGap: 12, tones }
+  const top = 572
+  const probe = new RichText(col(0), top, COL, story, { ...style, columns: { count: 1, gap: GAP, height: 1e5 } })
+  const half = Math.ceil((probe.lines[probe.lines.length - 1].y + style.lineHeight) / 2 / style.lineHeight) * style.lineHeight + style.paraGap
+  const rt = new RichText(col(0), top, COL, story, { ...style, columns: { count: 2, gap: GAP, height: half } })
+  L.add(...rt.spans, rt)
+  if (rt.overflow || top + half > 1090) console.warn('rentSpread: the story runs past its columns')
+  // pointing at "a home's points" shows how points work, over the second column
+  const cardY = Math.min(top - 16, y + 34)
+  L.add(new PointsCard({ x: col(1) - 14, y: cardY, w: COL + 28, h: 1095 - cardY }, PAGE_H))
+
+  // the terms, in the third column
+  L.add(new Block({ x: col(2), y: top - 12, w: COL, h: 2 }, WHITE))
+  txt(L, col(2), top + 4, COL, 'Terms used here', ARCH(700, 19), 24, WHITE)
+  const terms: [string, string][] = [
+    ['Housing association', 'A non-profit landlord whose task in law is to house people on low incomes. Associations own 28% of Dutch homes.'],
+    ['Private landlord', 'Anyone else who lets a home: a person, a company, an investment fund. They own 14% of homes.'],
+    ['Points', 'A home’s score for its size, energy label, kitchen, bathroom, outdoor space and value. It sets the highest rent.'],
+    ['Social rent', 'Up to 143 points: at most €932.93 a month in 2026.'],
+    ['Mid-rent', '144 to 186 points: since 1 July 2024 at most €1,228.07 a month (2026).'],
+    ['Free sector', 'Above 186 points. The landlord sets the rent; only the yearly rise is capped.'],
+  ]
+  let ty = top + 38
+  for (const [head, body] of terms) {
+    ty = txt(L, col(2), ty, COL, head.toUpperCase(), CAPS(28), 28, WHITE, { tracking: 0.6 })
+    ty = txt(L, col(2), ty + 1, COL, body, NEWS7(400, 15), 20, WHITE) + 10
+  }
+  if (ty > 1095) console.warn('rentSpread: the terms run into the roof')
+  txt(L, M, 1412, 520, 'The photograph is lengthened, and its sky extended and deepened, for this spread. The children in it were made with an image generator.', ARCH(400, 11), 14, WHITE)
+
+  // --- right page: the sky again; figures, and the views the doors open
+  type View = 'home' | 'long' | 'flows' | 'decides' | 'cause' | 'ruler' | 'owners'
+  const R7 = page(18, alt, version === 'A' ? 'Rent: how Dutch renting works.' : 'Rent: before and after 1 July 2024.', false)
+  R7.add(new SocialPhoto({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, 1))
+  const st: Stage<View> = stage<View>('home')
+  escapeTo(st, 'home')
+  const open = (v: View) => () => st.go(v)
+  const door = (x: number, baseline: number, text: string, v: View, id: string, delay: number, size = 26) =>
+    new Door(x, baseline, text, open(v), { id: `v7${version.toLowerCase()}-${id}`, size, color: WHITE, delay, enabled: () => st.view === 'home' })
+  const afterTitle = (f: { x: number; y: number }, title: string) => f.x + textWidth(title, ARCH(700, 19)) + 18
+
+  // left-page door: the long run of rents, on the right page
+  const stairsTitle = 'Rents outran prices'
+  L.add(door(afterTitle({ x: col(2), y: 166 }, stairsTitle), 166 + 31, 'Since 1960?', 'long', 'long', 0.2))
+
+  const home0 = R7.elements.length
+  if (version === 'A') {
+    const hw = (FULL - 60) / 2
+    const g = [
+      { x: M, y: 112 },
+      { x: M + hw + 60, y: 112 },
+      { x: M, y: 640 },
+      { x: M + hw + 60, y: 640 },
+    ]
+    const heads = [
+      { title: 'Points set the highest rent', sub: 'Every home is scored in points. The score puts it in one of three kinds of rent, and sets the most its landlord may ask.', source: 'Rijksoverheid, Aedes' },
+      { title: 'Who owns the homes', sub: 'One window for every hundred Dutch homes, by who owns them, on 1 January.', source: 'CBS' },
+      { title: 'The rise each 1 July', sub: 'The average rent rise by kind of landlord. Short bars: the most social rents were allowed to rise.', source: 'CBS, Rijksoverheid' },
+      { title: 'Investors selling', sub: 'Homes investors bought and sold each quarter. Sales after the law in the accent.', source: 'Kadaster' },
+    ]
+    R7.add(new RentRuler({ ...g[0], w: hw, h: 470 }, heads[0], T))
+    R7.add(new Facade({ ...g[1], w: hw, h: 470 }, heads[1], T))
+    R7.add(new RuleLines({ ...g[2], w: hw, h: 440 }, heads[2], T))
+    R7.add(new Tide({ ...g[3], w: hw, h: 440 }, heads[3], T))
+    R7.add(door(afterTitle(g[1], heads[1].title), g[1].y + 31, 'Where did the sold homes go?', 'flows', 'flows', 0.6))
+    R7.add(door(afterTitle(g[2], heads[2].title), g[2].y + 31, 'Who sets the yearly rise?', 'decides', 'decides', 1))
+    R7.add(door(afterTitle(g[3], heads[3].title), g[3].y + 31, 'Did the law cause the sales?', 'cause', 'cause', 1.4))
+  } else {
+    const ba = new BeforeAfter({ x: M, y: 112, w: FULL, h: 968 }, { title: 'Before and after 1 July 2024', sub: 'Four measures on one timeline. The dashed upright is the day the Affordable Rent Act took effect; what came after it is in the accent. Point at any quarter to read every row.', source: 'CBS, Kadaster, Pararius' }, T)
+    R7.add(ba, ba.layer)
+    const doors: [number, number, string, View, string][] = [
+      [0, 0, 'Which homes have a capped rent?', 'ruler', 'ruler'],
+      [0, 1, 'Who sets the yearly rise?', 'decides', 'decides'],
+      [1, 0, 'Where did the sold homes go?', 'flows', 'flows'],
+      [1, 1, 'Did the law cause the sales?', 'cause', 'cause'],
+      [2, 0, 'Who owns all the homes?', 'owners', 'owners'],
+    ]
+    doors.forEach(([row, k, text, v, id], i) => R7.add(door(M - 2, ba.rowTop(row) + 82 + k * 32, text, v, id, 0.3 + i * 0.35, 22)))
+  }
+  st.bind(R7.elements.slice(home0), ['home'])
+
+  // the views
+  const VB = { x: M, y: 168, w: FULL, h: 900 }
+  const viewAt = R7.elements.length
+  R7.add(new BackLink({ x: M - 8, y: 100, w: 380, h: 40 }, version === 'A' ? 'Back to the figures' : 'Back to the timeline', () => st.go('home'), WHITE))
+  st.bind(R7.elements.slice(viewAt), ['long', 'flows', 'decides', 'cause', 'ruler', 'owners'])
+  const view = (v: View, el: El & { layer?: El }) => {
+    const els = el.layer ? [el, el.layer] : [el]
+    R7.add(...els)
+    st.bind(els, [v], 14)
+  }
+  view('long', new LongStairs(VB, { title: 'Rents since 1960, before and after inflation', sub: 'The average rent rise each 1 July, chained into one index (1959 = 100): as charged, and with the rise in consumer prices taken out. Each step up the side is a multiple. Point at a year.', source: 'CBS' }, T))
+  view('flows', new Flows({ ...VB, h: 760 }, { title: 'Where the sold homes went', sub: 'Net moves of rented homes from landlords to other owners, over 2024 and 2025 together.', source: 'CBS, Kadaster' }, T))
+  view(
+    'decides',
+    new Explainer(
+      VB,
+      'Who sets the yearly rise',
+      [
+        'Every year the government sets the highest rise a landlord may ask. Each kind of rent has its own formula. The cap limits the rise; it does not freeze the rent.',
+        'Twice in five years the government held social rents down. It froze them from 1 July 2021 to 30 June 2022. In 2023 it cut the rents of about 600,000 low-income housing-association households to €575.03 a month, which is why association rents rose by only 0.1% that year.',
+      ],
+      [
+        ['Social rent: average inflation of the last three years, plus 0.5', '4.1%'],
+        ['Mid-rent: the rise in agreed wages, plus 1', '6.1%'],
+        ['Free sector: inflation or the wage rise, whichever is lower, plus 1', '4.4%'],
+      ],
+      'Highest rise allowed in 2026',
+    ),
+  )
+  view(
+    'cause',
+    new Explainer(
+      VB,
+      'Did the law cause the sales?',
+      [
+        'Investors have sold more homes than they bought in every year since 2021. The selling sped up after 1 July 2024: they sold 51,027 homes that year and 65,361 in 2025, a record.',
+        'In 2025, 61% of the homes they sold went to people who bought them to live in. Private landlords also added about 25,000 homes that year by building and converting; counting housing associations, the number of rented homes held steady.',
+        'In April 2026 the housing minister told parliament that the law is not the only reason landlords sell. It is to be evaluated by 1 July 2027.',
+      ],
+      [
+        ['Sold by investors, 2023', fmt7(29_710)],
+        ['Sold by investors, 2024', fmt7(51_027)],
+        ['Sold by investors, 2025', fmt7(65_361)],
+        ['Bought by investors, 2025', fmt7(27_135)],
+      ],
+      'Homes a year (Kadaster)',
+    ),
+  )
+  if (version === 'B') {
+    view('ruler', new RentRuler({ ...VB, h: 440 }, { title: 'Which homes have a capped rent', sub: 'Every home is scored in points, and its points decide whether its rent is capped. Switch between the rule since 1 July 2024 and the rule before it.', source: 'Rijksoverheid, Aedes' }, T))
+    view('owners', new Facade({ ...VB, h: 640 }, { title: 'Who owns the homes, 2012 and 2026', sub: 'One window for every hundred Dutch homes, by who owns them, on 1 January.', source: 'CBS' }, T))
+  }
+
+  const srcAt = R7.elements.length
+  const sources =
+    'Sources: CBS, homes by owner (86286, 82900), net moves between owners 2024–2025, rent increase (70675, 83163), consumer prices (83131); Kadaster, investors’ purchases and sales; Rijksoverheid and Volkshuisvesting Nederland, rent rules and the Affordable Rent Act; Aedes, average association rent' +
+    (version === 'B' ? '; Pararius Huurmonitor.' : '.')
+  txt(R7, 560, 1398, PAGE_W - M - 560, sources, ARCH(400, 11), 15, WHITE)
+
+  if (!still) {
+    // top to bottom on the left, then the right; all in by about 2.6 s after the spread comes into view
+    const at = (el: El, t0: number) => t0 + Math.max(0, Math.min(1, (el.y - 100) / 1000)) * 0.45
+    for (const el of L.elements) {
+      if (el instanceof SocialPhoto || el instanceof TallWord || el instanceof PointsCard) continue
+      fadeIn(el, clock, at(el, 0.85), 0.7)
+    }
+    for (const el of R7.elements.slice(home0, viewAt)) fadeIn(el, clock, at(el, 1.1), 0.7, () => st.shown('home'))
+    for (const el of R7.elements.slice(srcAt)) fadeIn(el, clock, 1.4, 0.6)
+  }
+  return [L, R7]
+}
+
+const fmt7 = (n: number) => Math.round(n).toLocaleString('en-GB')
+
 export function buildHousingIssue(): PageCanvas[] {
-  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
   // a page's number is its place in the issue: it decides which side it sits on, and whether it
   // counts as on screen (and so animates); a spread put in without renumbering what follows breaks both
   pages.forEach((p, i) => {

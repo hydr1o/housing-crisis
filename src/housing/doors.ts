@@ -258,7 +258,7 @@ export function stage<V extends string>(home: V, duration = REDUCED ? 1 : 520): 
 
 /** "‹ Back to …", in the blue that means "press", underlined on hover. */
 export class BackLink extends El {
-  constructor(box: Box, private text: string, private onBack: () => void) {
+  constructor(box: Box, private text: string, private onBack: () => void, private color = INK) {
     super(box)
     this.interaction = {
       cursor: 'pointer',
@@ -269,7 +269,7 @@ export class BackLink extends El {
   protected draw(ctx: CanvasRenderingContext2D) {
     const h = this.h
     const size = h * 0.48
-    ctx.strokeStyle = INK
+    ctx.strokeStyle = this.color
     ctx.lineWidth = 2.4
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
@@ -279,12 +279,12 @@ export class BackLink extends El {
     ctx.lineTo(h * 0.34, h * 0.72)
     ctx.stroke()
     ctx.font = sans(600, size)
-    ctx.fillStyle = INK
+    ctx.fillStyle = this.color
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
     ctx.fillText(this.text, h * 0.5, h * 0.67)
     const w = ctx.measureText(this.text).width
-    penLine(ctx, h * 0.5, h * 0.5 + w, h * 0.84, this.v('ul'), INK, 1.8)
+    penLine(ctx, h * 0.5, h * 0.5 + w, h * 0.84, this.v('ul'), this.color, 1.8)
   }
 }
 
