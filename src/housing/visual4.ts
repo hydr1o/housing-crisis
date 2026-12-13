@@ -24,7 +24,7 @@ export class GridPhoto extends El {
       this.img = img
       this.invalidate()
     }
-    img.src = '/images/grid-left.webp'
+    img.src = import.meta.env.BASE_URL + 'images/grid-left.webp'
   }
   protected draw(ctx: CanvasRenderingContext2D) {
     if (!this.img) return
@@ -101,7 +101,7 @@ let loading: Promise<void> | null = null
 const waiting = new Set<El>()
 function load(el: El) {
   waiting.add(el)
-  loading ??= fetch('/data/v4-grid.json')
+  loading ??= fetch(import.meta.env.BASE_URL + 'data/v4-grid.json')
     .then((r) => r.json())
     .then((g: Grid) => {
       grid = g

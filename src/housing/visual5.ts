@@ -94,7 +94,7 @@ function loadModules(): Promise<Modules> {
       const img = new Image()
       img.onload = () => ok(img)
       img.onerror = fail
-      img.src = `/images/vivarium/${name}.png`
+      img.src = `${import.meta.env.BASE_URL}images/vivarium/${name}.png`
     })
   modules ??= Promise.all([...ORDER, 'help'].map(one)).then(([a, s, b, c, help]) => ({ a, s, b, c, help }))
   return modules
@@ -245,7 +245,7 @@ function loadHouses(): Promise<Houses> {
       const img = new Image()
       img.onload = () => ok(img)
       img.onerror = fail
-      img.src = `/images/vivarium/${name}.webp`
+      img.src = `${import.meta.env.BASE_URL}images/vivarium/${name}.webp`
     })
   houses ??= Promise.all([one('stuck-house'), one('stuck-house-help')]).then(([plain, help]) => ({ plain, help }))
   return houses
@@ -320,7 +320,7 @@ let europeLoading: Promise<void> | null = null
 const europeWaiting = new Set<El>()
 function loadEurope(el: El) {
   europeWaiting.add(el)
-  europeLoading ??= fetch('/data/v5-europe.json')
+  europeLoading ??= fetch(import.meta.env.BASE_URL + 'data/v5-europe.json')
     .then((r) => r.json())
     .then((e: Europe) => {
       europe = e
@@ -678,7 +678,7 @@ export class TargetBars extends El {
   private years: { year: number; homes: number }[] | null = null
   constructor(box: Box) {
     super(box)
-    void fetch('/data/building.json')
+    void fetch(import.meta.env.BASE_URL + 'data/building.json')
       .then((r) => r.json())
       .then((b: { series: { year: number; newBuild: number | null }[] }) => {
         this.years = b.series.filter((d) => d.year >= TARGET.from && d.newBuild != null).map((d) => ({ year: d.year, homes: d.newBuild! }))

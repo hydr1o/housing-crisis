@@ -1216,7 +1216,7 @@ const input = {
 let loading: Promise<void> | null = null
 const halves: El[] = []
 function load() {
-  loading ??= fetch('/data/wave-map.json')
+  loading ??= fetch(import.meta.env.BASE_URL + 'data/wave-map.json')
     .then((r) => r.json())
     .then(async (d: Data) => {
       D = d; Y1 = D.years.length - 1; build()

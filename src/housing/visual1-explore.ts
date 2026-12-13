@@ -68,7 +68,7 @@ const display = (name: string) => (name === "'s-Gravenhage" ? 'The Hague' : name
 let data: Data | null = null
 let loading: Promise<Data> | null = null
 function load(): Promise<Data> {
-  loading ??= Promise.all([fetch('/data/nl-map-2025.json').then((r) => r.json()), fetch('/data/v1.json').then((r) => r.json())]).then(([map, v1]) => {
+  loading ??= Promise.all([fetch(import.meta.env.BASE_URL + 'data/nl-map-2025.json').then((r) => r.json()), fetch(import.meta.env.BASE_URL + 'data/v1.json').then((r) => r.json())]).then(([map, v1]) => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
     for (const l of map.coast as number[][])
       for (let i = 0; i < l.length; i += 2) {

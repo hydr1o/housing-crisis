@@ -17,8 +17,8 @@ import { INK, PAGE_H, PAGE_W } from '../page/PageCanvas'
  */
 
 const SPINE = PAGE_W
-const SRC = '/video/babel-film.mp4'
-const POSTER = '/images/babel-film-poster.jpg'
+const SRC = import.meta.env.BASE_URL + 'video/babel-film.mp4'
+const POSTER = import.meta.env.BASE_URL + 'images/babel-film-poster.jpg'
 
 /** The strip, in spread units: 2.4:1, centred on the fold. */
 const STRIP = { w: 2400, h: 1000, y: 196 }

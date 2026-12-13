@@ -72,7 +72,7 @@ function loadFigures(): Promise<void> {
             resolve()
           }
           mask.onerror = () => resolve()
-          mask.src = `/images/blueprints/${name}.png`
+          mask.src = `${import.meta.env.BASE_URL}images/blueprints/${name}.png`
         }),
     ),
   ).then(() => undefined)
@@ -86,7 +86,7 @@ export function loadFigure(name: string): Promise<Figure> {
     mask.decoding = 'async'
     mask.onload = () => resolve({ mask, blue: null, sized: null })
     mask.onerror = reject
-    mask.src = `/images/blueprints/${name}.png`
+    mask.src = `${import.meta.env.BASE_URL}images/blueprints/${name}.png`
   })
 }
 

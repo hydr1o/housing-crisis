@@ -190,7 +190,7 @@ class Tiles {
   private have: Map<number, Set<string>> | null = null
   /** detail tiles fade into the national map; they're skipped when zoomed out past `upTo` m a texel */
   constructor(public city: string, private upTo = Infinity) {
-    void fetch(`/v11/${city}/tiles.json`)
+    void fetch(`${import.meta.env.BASE_URL}v11/${city}/tiles.json`)
       .then((r) => r.json())
       .then((d: TileIndex) => {
         this.index = d
@@ -207,7 +207,7 @@ class Tiles {
       const img = new Image()
       img.decoding = 'async'
       img.onload = () => ctl.touch()
-      img.src = `/v11/${this.city}/${key}.webp`
+      img.src = `${import.meta.env.BASE_URL}v11/${this.city}/${key}.webp`
       const entry = {
         img,
         seen: tileClock,
@@ -437,7 +437,7 @@ class Red {
     type File = { origin: [number, number]; lotHa?: number; lots?: { c: number; k: number; p: number[] }[]; trees?: { c: number; p: number[] }[]; buildings: { id: string; s: number; homes: number; h: number; p: number[] }[] }
     this.ox = city.x
     this.oy = city.y
-    const get = (f: string) => fetch(`/v11/${city.id}/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    const get = (f: string) => fetch(`${import.meta.env.BASE_URL}v11/${city.id}/${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
     void Promise.all([get('pipeline.json'), get('generated.json')]).then(([real, gen]: [File | null, File | null]) => {
       if (!real && !gen) return
       // the real pipeline first, the city's own (BAG ids start with its municipality code), under
@@ -718,7 +718,7 @@ class Woningdam {
   private moving = false
 
   constructor() {
-    void fetch('/v11/woningdam/plan.json')
+    void fetch(import.meta.env.BASE_URL + 'v11/woningdam/plan.json')
       .then((r) => r.json())
       .then((d: DamFile) => {
         // only what the reveal needs: each district's outline, homes and land
@@ -888,7 +888,7 @@ interface Place {
   km2: number
 }
 let places: Place[] = []
-void fetch('/v11/places.json')
+void fetch(import.meta.env.BASE_URL + 'v11/places.json')
   .then((r) => r.json())
   .then((d: { places: Place[] }) => {
     places = d.places

@@ -35,9 +35,9 @@ let loading: Promise<void> | null = null
 
 function load() {
   loading ??= Promise.all([
-    fetch('/data/v2.json').then((r) => r.json()),
-    fetch('/data/natura2000.json').then((r) => r.json()),
-    fetch('/data/nl-map-2025.json').then((r) => r.json()),
+    fetch(import.meta.env.BASE_URL + 'data/v2.json').then((r) => r.json()),
+    fetch(import.meta.env.BASE_URL + 'data/natura2000.json').then((r) => r.json()),
+    fetch(import.meta.env.BASE_URL + 'data/nl-map-2025.json').then((r) => r.json()),
   ]).then(([v2, n2k, map]) => {
     const coast: number[][] = map.coast
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
@@ -144,7 +144,7 @@ export class AtomPlate extends El {
       this.img = img
       this.invalidate()
     }
-    img.src = '/images/atom.webp'
+    img.src = import.meta.env.BASE_URL + 'images/atom.webp'
   }
   protected draw(ctx: CanvasRenderingContext2D) {
     if (!this.img) return
@@ -1066,7 +1066,7 @@ let v3map: V3Map | null = null
 let mapLoading: Promise<void> | null = null
 const mapWaiting = new Set<El>()
 function loadMap() {
-  mapLoading ??= Promise.all([fetch('/data/v3-map.json').then((r) => r.json()), load()]).then(([m]) => {
+  mapLoading ??= Promise.all([fetch(import.meta.env.BASE_URL + 'data/v3-map.json').then((r) => r.json()), load()]).then(([m]) => {
     v3map = m
     for (const el of mapWaiting) el.invalidate()
   })

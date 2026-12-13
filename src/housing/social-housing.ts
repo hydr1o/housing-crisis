@@ -223,7 +223,7 @@ export class DoorQueue extends El {
       this.img = img
       this.invalidate()
     }
-    img.src = '/images/social/door-iso.webp'
+    img.src = import.meta.env.BASE_URL + 'images/social/door-iso.webp'
     focus.on((keys) => {
       this.lit = keys
       this.invalidate()

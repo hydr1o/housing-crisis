@@ -89,7 +89,7 @@ export function loadKeys(): Promise<void> {
             resolve()
           }
           img.onerror = () => resolve()
-          img.src = `/images/keys/${name}.webp`
+          img.src = `${import.meta.env.BASE_URL}images/keys/${name}.webp`
         }),
     ),
   ).then(() => undefined)

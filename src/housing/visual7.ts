@@ -547,9 +547,9 @@ export class Reactions extends Figure<number> {
 
 // --- the photograph --------------------------------------------------------------------------------
 
-export const PHOTO = '/images/social/social-housing.webp'
+export const PHOTO = import.meta.env.BASE_URL + 'images/social/social-housing.webp'
 /** The right half of the photograph with its sky taken away (scripts/images/socialhousing.py, step 7). */
-const BLOCK = '/images/social/rent-block.webp'
+const BLOCK = import.meta.env.BASE_URL + 'images/social/rent-block.webp'
 const shared = new Map<string, Promise<HTMLImageElement>>()
 export const load = (src: string) => {
   if (!shared.has(src))

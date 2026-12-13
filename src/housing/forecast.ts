@@ -63,7 +63,7 @@ export const forecast = {
 let loading: Promise<void> | null = null
 /** Loads the data, calibrates the model, and runs it at the target's settings. */
 export function loadForecast() {
-  return (loading ??= Promise.all([fetch('/data/v10.json').then((r) => r.json()), fetch('/data/building.json').then((r) => r.json())]).then(([v10, building]) => {
+  return (loading ??= Promise.all([fetch(import.meta.env.BASE_URL + 'data/v10.json').then((r) => r.json()), fetch(import.meta.env.BASE_URL + 'data/building.json').then((r) => r.json())]).then(([v10, building]) => {
     const m = new ForecastModel(v10.model as ModelData)
     forecast.calibration = m.calibrate()
     const net = new Map<number, number>(building.series.filter((r: { net: number | null }) => r.net != null).map((r: { year: number; net: number }) => [r.year, r.net]))

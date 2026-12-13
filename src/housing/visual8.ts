@@ -45,7 +45,7 @@ const waiting = new Set<El>()
 function load(el: El) {
   if (data) return data
   waiting.add(el)
-  loading ??= fetch('/data/wave.json')
+  loading ??= fetch(import.meta.env.BASE_URL + 'data/wave.json')
     .then((r) => r.json())
     .then((d: V8) => {
       data = d

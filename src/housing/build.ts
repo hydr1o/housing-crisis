@@ -30,7 +30,7 @@ const TO = 2030
 
 let loading: Promise<{ years: Year[]; target: number }> | null = null
 function load() {
-  return (loading ??= fetch('/data/v10.json')
+  return (loading ??= fetch(import.meta.env.BASE_URL + 'data/v10.json')
     .then((r) => r.json())
     .then((v) => {
       const counted = new Map<number, number>(v.completions.map((r: { year: number; homes: number }) => [r.year, r.homes]))

@@ -120,7 +120,7 @@ const GAP_EXACT = 119922
 
 let loading: Promise<Data> | null = null
 const load = () =>
-  (loading ??= Promise.all([fetch('/data/building.json').then((r) => r.json()), fetch('/data/v2.json').then((r) => r.json())]).then(([b, v2]) => ({
+  (loading ??= Promise.all([fetch(import.meta.env.BASE_URL + 'data/building.json').then((r) => r.json()), fetch(import.meta.env.BASE_URL + 'data/v2.json').then((r) => r.json())]).then(([b, v2]) => ({
     years: (b.series as Year[]).filter((d) => d.newBuild != null).map((d) => ({ year: d.year, homes: d.newBuild! })),
     costs: v2.years.years as CostYear[],
     monthly: v2.monthly as Monthly,
@@ -1287,12 +1287,12 @@ export const NEWS_H = 1840
 
 /** The photographs, with captions that say only what each picture shows. */
 const PHOTOS = {
-  aerial: { src: '/images/newspaper/construction4.jpg', caption: 'From the air: a new district on open land, street by street.' },
-  lelystad: { src: '/images/newspaper/construction6.jpg', caption: 'Lelystad: on bare sand, a sign and a spade.' },
-  woonwijk: { src: '/images/newspaper/construction3.jpg', caption: 'A sign for the new “Woonwijk” goes up by a row of new houses.' },
-  works: { src: '/images/newspaper/construction1.jpg', caption: 'Cranes over a deep cutting in the city.' },
-  frame: { src: '/images/newspaper/construction2.jpg', caption: 'A concrete frame rises, floor by floor.' },
-  flats: { src: '/images/newspaper/construction5.jpg', caption: 'New flats along a city street.' },
+  aerial: { src: import.meta.env.BASE_URL + 'images/newspaper/construction4.jpg', caption: 'From the air: a new district on open land, street by street.' },
+  lelystad: { src: import.meta.env.BASE_URL + 'images/newspaper/construction6.jpg', caption: 'Lelystad: on bare sand, a sign and a spade.' },
+  woonwijk: { src: import.meta.env.BASE_URL + 'images/newspaper/construction3.jpg', caption: 'A sign for the new “Woonwijk” goes up by a row of new houses.' },
+  works: { src: import.meta.env.BASE_URL + 'images/newspaper/construction1.jpg', caption: 'Cranes over a deep cutting in the city.' },
+  frame: { src: import.meta.env.BASE_URL + 'images/newspaper/construction2.jpg', caption: 'A concrete frame rises, floor by floor.' },
+  flats: { src: import.meta.env.BASE_URL + 'images/newspaper/construction5.jpg', caption: 'New flats along a city street.' },
 }
 type PhotoKey = keyof typeof PHOTOS
 
@@ -1554,7 +1554,7 @@ export function constructionSpread(): [PageCanvas, PageCanvas] {
   txt(L, hx + bigW + 20, gy + 6, hw - bigW - 20, 'more homes permitted than finished since 2015 (CBS 86098)', sans(500, 15), 19, C.ink2)
   L.add(new Door(hx + bigW + 20, gy + 72, 'Where are they?', () => openPipe('gap'), { id: 'v2-gap', size: 27, delay: 1 }))
 
-  L.add(new FilmLoop({ x: 0, y: filmTop, w: PAGE_W, h: fh }, '/video/jack-wall.mp4', 1))
+  L.add(new FilmLoop({ x: 0, y: filmTop, w: PAGE_W, h: fh }, import.meta.env.BASE_URL + 'video/jack-wall.mp4', 1))
   // the snowy peak at the top of the film, at (650, 224) in the clip's 1664 × 696 picture
   const k = PAGE_W / 1664
   L.add(new MountainNote(675 * k, filmTop + 238 * k))

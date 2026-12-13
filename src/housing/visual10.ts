@@ -22,9 +22,9 @@ import { El, type Box } from '../page/elements'
  * Off the page it pauses. With reduced motion it holds the last frame (the poster), all shown.
  */
 
-const SRC = '/video/roof-film.mp4'
-const POSTER = '/images/roof-film-poster.jpg'
-const TRACK = '/video/roof-film.json'
+const SRC = import.meta.env.BASE_URL + 'video/roof-film.mp4'
+const POSTER = import.meta.env.BASE_URL + 'images/roof-film-poster.jpg'
+const TRACK = import.meta.env.BASE_URL + 'video/roof-film.json'
 
 /** The film's frame, in px. */
 export const FILM = { w: 1280, h: 536 }

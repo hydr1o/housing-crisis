@@ -678,7 +678,7 @@ function buyingSpread() {
   txt(L, lx, FILM.y + FILM.h + 330, lw, 'The film: elevations and floor plans of Dutch and American houses, and of Berlage’s exchange in Amsterdam. The prices over them are national averages for the year shown, not the prices of these houses. * 2025 income is provisional.', FRANK(400, 13), 18, B.ink3)
 
   // the film over all of it
-  const film = new FilmLayer({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, FILM, '/video/plans-film-ink.mp4', '/video/film-grain.mp4', '/images/plans-film-ink-still.jpg')
+  const film = new FilmLayer({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, FILM, import.meta.env.BASE_URL + 'video/plans-film-ink.mp4', import.meta.env.BASE_URL + 'video/film-grain.mp4', import.meta.env.BASE_URL + 'images/plans-film-ink-still.jpg')
   film.projected = L.elements.slice(typeFrom)
   L.add(film)
   // the grain is laid on by the paper's shader (see layFilmGrain), not blended into the page

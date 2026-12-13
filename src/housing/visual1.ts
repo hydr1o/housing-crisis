@@ -42,7 +42,7 @@ interface NLMap {
 
 let data: Promise<{ v1: V1; map: NLMap }> | null = null
 const load = () =>
-  (data ??= Promise.all([fetch('/data/v1.json').then((r) => r.json()), fetch('/data/nl-map-2025.json').then((r) => r.json())]).then(([v1, map]) => ({ v1, map })))
+  (data ??= Promise.all([fetch(import.meta.env.BASE_URL + 'data/v1.json').then((r) => r.json()), fetch(import.meta.env.BASE_URL + 'data/nl-map-2025.json').then((r) => r.json())]).then(([v1, map]) => ({ v1, map })))
 
 type Box = { x: number; y: number; w: number; h: number }
 

@@ -41,7 +41,7 @@ const pics = new Map<string, { d: Drawing; img: HTMLImageElement }>()
 
 /** Loads plans.json and every drawing; resolves when all are decoded. */
 export async function load() {
-  const m: { buildings: { set: string; building: number; house: Drawing[]; floor: Drawing[] }[] } = await (await fetch('/images/plans/plans.json')).json()
+  const m: { buildings: { set: string; building: number; house: Drawing[]; floor: Drawing[] }[] } = await (await fetch(import.meta.env.BASE_URL + 'images/plans/plans.json')).json()
   const all = m.buildings.flatMap((b) => [...b.house, ...b.floor])
   await Promise.all(
     all.map(async (d) => {
