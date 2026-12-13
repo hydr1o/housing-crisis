@@ -175,8 +175,14 @@ export class PageCanvas {
     }
   }
 
+  /** When the page last came into view, in the `time` of update(): openings run from it. */
+  visibleSince = 0
+  private wasVisible = false
+
   /** Steps springs (and ambient motion, while visible). */
   update(dt: number, time: number, visible: boolean) {
+    if (visible && !this.wasVisible) this.visibleSince = time
+    this.wasVisible = visible
     for (const el of this.elements) {
       if (el.step(dt)) this.changed.add(el)
       if (visible && el.ambient?.(time)) this.changed.add(el)

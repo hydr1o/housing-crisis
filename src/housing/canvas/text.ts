@@ -20,6 +20,8 @@ export function textHeight(text: string, font: string, lineHeight: number, width
 interface Piece {
   text: string
   ref?: string
+  /** set in the style's bold font (a `**run-in head**`) */
+  bold?: boolean
   x: number
   w: number
   space?: boolean
@@ -44,6 +46,8 @@ export interface RichStyle {
   columns?: { count: number; gap: number; height: number; jump?: string }
   /** Phrases whose first key is listed here draw in their own colours instead of the highlighter. */
   tones?: Record<string, SpanTone>
+  /** The font for `**bold**` runs, such as a run-in head. Without it they keep the body font. */
+  bold?: string
 }
 
 /** A phrase's own look: an underline at rest, a highlighter fill when lit. */
@@ -56,23 +60,33 @@ const LINK = /\[([^\]]+)\]\(([^)]+)\)/g
 
 /** Splits `text [linked phrase](key other-key) more` into words made of pieces. */
 function tokenize(para: string) {
-  const segs: { text: string; ref?: string }[] = []
+  const segs: { text: string; ref?: string; bold?: boolean }[] = []
   let last = 0
+  // `**bold**` runs, outside links
+  const plain = (text: string) => {
+    let at = 0
+    for (const m of text.matchAll(/\*\*(.+?)\*\*/g)) {
+      if (m.index! > at) segs.push({ text: text.slice(at, m.index) })
+      segs.push({ text: m[1], bold: true })
+      at = m.index! + m[0].length
+    }
+    if (at < text.length) segs.push({ text: text.slice(at) })
+  }
   for (const m of para.matchAll(LINK)) {
-    if (m.index! > last) segs.push({ text: para.slice(last, m.index) })
+    if (m.index! > last) plain(para.slice(last, m.index))
     segs.push({ text: m[1], ref: m[2] })
     last = m.index! + m[0].length
   }
-  if (last < para.length) segs.push({ text: para.slice(last) })
-  const tokens: { text: string; ref?: string }[][] = []
-  let cur: { text: string; ref?: string }[] | null = null
+  if (last < para.length) plain(para.slice(last))
+  const tokens: { text: string; ref?: string; bold?: boolean }[][] = []
+  let cur: { text: string; ref?: string; bold?: boolean }[] | null = null
   for (const seg of segs) {
     for (const part of seg.text.split(/(\s+)/)) {
       if (!part) continue
       if (/^\s+$/.test(part)) {
         if (cur) tokens.push(cur)
         cur = null
-      } else (cur ??= []).push({ text: part, ref: seg.ref })
+      } else (cur ??= []).push({ text: part, ref: seg.ref, bold: seg.bold })
     }
   }
   if (cur) tokens.push(cur)
@@ -130,7 +144,11 @@ export class RichText extends El {
         lx = 0
       }
       for (const tok of tokens) {
-        const widths = tok.map((p) => measure.measureText(p.text).width)
+        const widths = tok.map((p) => {
+          measure.font = p.bold && s.bold ? s.bold : s.font
+          return measure.measureText(p.text).width
+        })
+        measure.font = s.font
         const tw = widths.reduce((a, b) => a + b, 0)
         if (line.length && lx + space + tw > this.w - start()) flush()
         if (line.length) {
@@ -140,7 +158,7 @@ export class RichText extends El {
           lx += space
         }
         tok.forEach((p, i) => {
-          line.push({ text: p.text, ref: p.ref, x: start() + lx, w: widths[i] })
+          line.push({ text: p.text, ref: p.ref, bold: p.bold, x: start() + lx, w: widths[i] })
           lx += widths[i]
         })
       }
@@ -227,7 +245,12 @@ export class RichText extends El {
     ctx.font = s.font
     for (const line of this.lines) {
       if (line.hidden) continue
-      for (const p of line.pieces) if (!p.space) ctx.fillText(p.text, line.x0 + p.x, line.y + base)
+      for (const p of line.pieces) {
+        if (p.space) continue
+        const font = p.bold && s.bold ? s.bold : s.font
+        if (ctx.font !== font) ctx.font = font
+        ctx.fillText(p.text, line.x0 + p.x, line.y + base)
+      }
     }
     if (this.overflow && s.columns?.jump) {
       const last = s.columns.count - 1

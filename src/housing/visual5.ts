@@ -139,11 +139,15 @@ export class StreetBand extends El {
 
 /** "chapter two" with "Demand" in the cover's red serif. */
 export class ChapterTwoLabel extends El {
+  /** In ink and the chapter's red; on a photo, both in one colour (as visual 7's, in white). */
+  constructor(box: Box, private ink = C.ink, private word = DEMAND_RED) {
+    super(box)
+  }
   protected draw(ctx: CanvasRenderingContext2D) {
-    label(ctx, 'chapter two', 0, 22, `600 22px "Antonio"`, C.ink)
+    label(ctx, 'chapter two', 0, 22, `600 22px "Antonio"`, this.ink)
     ctx.font = `600 22px "Antonio"`
     const w = ctx.measureText('chapter two ').width
-    label(ctx, 'Demand', w + 4, 22, `700 22px "Playfair Display"`, DEMAND_RED)
+    label(ctx, 'Demand', w + 4, 22, `700 22px "Playfair Display"`, this.word)
   }
 }
 
