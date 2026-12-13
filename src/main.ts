@@ -393,6 +393,9 @@ async function start() {
     'pointerdown',
     (e) => {
       if (e.button !== 0) return
+      // where the press began, for the click that may follow: set here too, because a page that
+      // takes the press stops it before the listener below would see it
+      down = { x: e.clientX, y: e.clientY }
       const hit = pageAt(e.clientX, e.clientY)
       if (hit && hit.page.grab(hit.x, hit.y)) {
         held = hit.page

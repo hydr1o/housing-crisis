@@ -27,6 +27,8 @@ import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStri
 import { explorer, fadeWithMap, fadeWithZoom } from './visual1-explore'
 import { constructionSpread } from './visual2'
 import { ARCH, CAPS, NEWS7, SocialPhoto, TallWord } from './visual7'
+import { AverageView, FallView } from './visual8'
+import { DOOR_Y, showCorner, WaveHalf, waveView, waveWords } from './wave'
 import { BeforeAfter, Explainer, Facade, fadeIn, Flows, introClock, LongStairs, PointsCard, RentRuler, RentStairs, skyTone, textWidth } from './rent-sky'
 import { AtomPlate, Counting, CountsWhy, DepositionRuler, FullMap, NATURE_EDGE, NatureMap, NearBars, PermitBands, PermitLines, Timeline, WhyLow } from './visual3'
 import { ChapterTwoLabel, GREEN, LookingFree, PriceToIncome, RISK_TONE, RISKS, RiskNote, ShortageLine, ShortageTitle, StreetBand, STREET_H, StuckFour, swapOnFocus, TARGET_KEY, TargetBars, TITLE_CAP, TITLE_SIZE } from './visual5'
@@ -703,6 +705,57 @@ function buyingSpread() {
   return [L, R]
 }
 
+// --- visual 8, the wave: house prices across the country, year by year ---------------------------
+
+/**
+ * Visual 8, the price map. Every municipality a block on a tilted map across both pages: its height
+ * the average sale price, its colour how fast that price rose that year. Playing the years shows the
+ * rise start in Amsterdam and roll outward; the Rent switch shows rents moving everywhere at once. The
+ * right third of the right page holds the title, the controls, the wave by distance, and the text.
+ */
+function waveSpread() {
+  const alt =
+    'The wave. A map of the Netherlands across both pages, seen from above, each municipality coloured by how fast its average house price rose in a year compared with the middle municipality: violet and blue for slower, gold and red for faster. A slider plays the years from 1996 to 2025. From 2015 to 2017 Amsterdam’s prices rose faster than in more than 85% of municipalities. From 2019 Amsterdam rose more slowly than most of the country, and the fastest provinces were Flevoland in 2020 and 2022 and Groningen in 2021. In 2023 prices fell in seven in ten municipalities, most within 25 km of Amsterdam. The map can also show the change since a chosen year. A Rankings view orders the twelve provinces each year by how much their CBS price index has risen since 2013: Noord-Holland first from 2014 to 2022, Flevoland first from 2023.'
+  const L = page(19, alt, 'The wave.', false)
+  const R = page(20, alt, 'The wave: house prices across the country, year by year.', false)
+  const clock = introClock(L, 0)
+  L.add(new WaveHalf(0, clock))
+  R.add(new WaveHalf(1, clock))
+
+  // the left page's corner: the map's key and controls, or a door's view in their place
+  type View = 'home' | 'fall' | 'average'
+  const st = stage<View>('home')
+  escapeTo(st, 'home')
+  st.onChange((v) => showCorner(v === 'home'))
+  const door = (y: number, text: string, v: View, delay: number) => new Door(M + 20, y, text, () => st.go(v), { id: `v8-${v}`, size: 26, delay, enabled: () => st.view === 'home' })
+  const doors = [door(DOOR_Y[0], 'Why did prices fall in 2023?', 'fall', 0.4), door(DOOR_Y[1], 'Is an average price fair?', 'average', 0.8)]
+  L.add(...doors)
+  // the doors belong to the map: shown at home, and only while the map (not the rankings) is up
+  const level = () => (waveView() === 'map' ? st.shown('home') * waveWords() : 0)
+  for (const el of doors) {
+    el.set({ opacity: level() })
+    const own = el.ambient
+    el.ambient = (t) => {
+      const busy = own?.(t) ?? false
+      const o = level()
+      if (el.v('opacity') === o) return busy
+      el.set({ opacity: o, ty: (1 - o) * 10 })
+      return true
+    }
+    const hit = el.hit.bind(el)
+    el.hit = (x, y) => level() === 1 && !st.moving() && hit(x, y)
+  }
+  const VB = { x: M + 20, y: 150, w: 500, h: 560 }
+  const back = new BackLink({ x: M + 12, y: 90, w: 380, h: 40 }, 'Back to the map', () => st.go('home'))
+  const fall = new FallView(VB)
+  const average = new AverageView(VB)
+  L.add(back, fall, average)
+  st.bind([back], ['fall', 'average'])
+  st.bind([fall], ['fall'], 14)
+  st.bind([average], ['average'], 14)
+  return [L, R]
+}
+
 /**
  * Chapter three, A way out: details of Bruegel's Tower of Babel on 16mm, in a 2.4:1 strip across
  * the fold, "chapter three" above it and the title below (chapter3.ts).
@@ -711,15 +764,15 @@ function chapterThreeSpread() {
   const [left, right] = chapterThree()
   const alt =
     'Chapter three: A way out. Across both pages, a widescreen film of details from Pieter Bruegel the Elder’s Tower of Babel (1563), on 16mm film: stonemasons at work, a mason kneeling before King Nimrod and his court, the town and its river, ships in the harbour, treadwheel cranes, the red upper tiers in scaffolding and the summit in a cloud. Each detail pans slowly and dissolves into the next. Under its right end: Pieter Bruegel the Elder, The Tower of Babel, 1563.'
-  const L = page(19, alt, 'Chapter three. A way out.', false)
-  const R = page(20, alt, 'Chapter three. A way out.', false)
+  const L = page(21, alt, 'Chapter three. A way out.', false)
+  const R = page(22, alt, 'Chapter three. A way out.', false)
   left.forEach((el) => L.add(el))
   right.forEach((el) => R.add(el))
   return [L, R]
 }
 
 function opener() {
-  const p = page(21, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
+  const p = page(23, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
   // the header box: headline left, standfirst right, a rule between, a heavy rule below
   let y = kicker(p, M, TOP + 10, span(4), 'The Netherlands')
   y = txt(p, M, y + 10, span(4), 'The Country That\nRan Out of Room', sans(800, 56), 56, C.ink, { tracking: -1.4 })
@@ -764,7 +817,7 @@ function opener() {
 }
 
 function prices() {
-  const p = page(22, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
+  const p = page(24, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
   let y = figHead(p, M, TOP + 6, span(4), 'Prices left incomes behind', 'Average house price and median household income, indexed to 1995 = 100', [
     { kind: 'line', color: C.price, label: 'House prices' },
     { kind: 'line', color: C.income, label: 'Incomes' },
@@ -791,7 +844,7 @@ function prices() {
 }
 
 function building() {
-  const p = page(23, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
+  const p = page(25, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part one')
   y = txt(p, M, y + 10, span(6), 'Building, but never enough', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'A target of 100,000 homes a year has never been met. The backlog grows by tens of thousands every year it isn’t.', serif(400, 18), 24, C.ink2)
@@ -830,7 +883,7 @@ function building() {
 }
 
 function provincesBuilt() {
-  const p = page(24, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
+  const p = page(26, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
   let y = figHead(p, M, TOP + 6, span(5), 'Every province fell short', 'New homes per year by province, 2010–2025, thousands. Red line: the province’s share of the national target.', [
     { kind: 'block', color: C.muted, label: 'Before the target' },
     { kind: 'block', color: C.income, label: 'Since 2022' },
@@ -842,7 +895,7 @@ function provincesBuilt() {
 }
 
 function postcode() {
-  const p = page(25, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
+  const p = page(27, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part two')
   y = txt(p, M, y + 10, span(6), 'A crisis with a postcode', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The squeeze is tightest where the jobs are, and spreading.', serif(400, 18), 24, C.ink2)
@@ -878,7 +931,7 @@ function postcode() {
 }
 
 function mapPage() {
-  const p = page(26, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
+  const p = page(28, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
   let y = figHead(p, M, TOP + 6, span(3), 'Where a home costs the most years of income', 'Provinces raised and coloured by the years of median household income needed to buy the average home, 2025', [
     { kind: 'ramp', colors: C.ramp, ticks: ['<6', '6', '7.5', '9', '10.5+'], label: 'years' },
   ])
@@ -901,7 +954,7 @@ function mapPage() {
 let TENURE_TOP = 400
 
 function tenureLeft() {
-  const p = page(27, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
+  const p = page(29, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part three')
   y = txt(p, M, y + 10, span(6), 'Who gets a home', sans(800, 56), 56, C.ink, { tracking: -1.4 })
   y = txt(p, M, y + 10, span(4), 'Fifty-five years of Dutch housing in one picture: social renting rose, then shrank; owning filled the space; private renting is back.', serif(400, 18), 24, C.ink2)
@@ -937,7 +990,7 @@ function tenureLeft() {
 }
 
 function tenureRight() {
-  const p = page(28, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
+  const p = page(30, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
   // the chart continues from the left page, at the same height
   const leftTop = TENURE_TOP
   chart(p, 0, leftTop, PAGE_W - M, 600, paintTenureSpread(PAGE_W - M, (PAGE_W - M) * 2))
@@ -955,7 +1008,7 @@ function tenureRight() {
 }
 
 function rentOrBuy() {
-  const p = page(29, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
+  const p = page(31, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
   let y = kicker(p, M, TOP + 10, span(4), 'The calculator')
   y = txt(p, M, y + 10, span(4), 'Is It Better to Rent or Buy?', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The choice depends on more than the price of the home. A static mock of an interactive: in the real thing, every row is a slider.', serif(400, 16), 22, C.ink2)
@@ -1007,7 +1060,7 @@ function rentOrBuy() {
 }
 
 function coda() {
-  const p = page(30, 'Continued text, closing, and a note about the mock data.', 'Continued.')
+  const p = page(32, 'Continued text, closing, and a note about the mock data.', 'Continued.')
   let y = kicker(p, M, TOP + 10, span(4), 'Continued from previous pages', C.ink)
   p.add(new Block({ x: M, y: y + 10, w: PAGE_W - 2 * M, h: 2.5 }, C.ink))
   body(p, colX(0), y + 30, 2, 1150, [...filler(81, 8), ...filler(91, 8)], { colW: span(2) })
@@ -1022,7 +1075,7 @@ function coda() {
 }
 
 function backCover() {
-  const p = page(31, 'Back cover.', 'The Housing Issue.', false)
+  const p = page(33, 'Back cover.', 'The Housing Issue.', false)
   p.add(new Block({ x: M, y: 600, w: PAGE_W - 2 * M, h: 4 }, C.ink))
   txt(p, M, 630, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 34), 38, C.ink, { tracking: 1, align: 'center' })
   p.add(new Block({ x: M, y: 728, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
@@ -1197,7 +1250,7 @@ function rentSpread() {
 const fmt7 = (n: number) => Math.round(n).toLocaleString('en-GB')
 
 export function buildHousingIssue(): PageCanvas[] {
-  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...chapterThreeSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...waveSpread(), ...chapterThreeSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
   // a page's number is its place in the issue: it decides which side it sits on, and whether it
   // counts as on screen (and so animates); a spread put in without renumbering what follows breaks both
   pages.forEach((p, i) => {
