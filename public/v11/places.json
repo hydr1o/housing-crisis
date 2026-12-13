@@ -1,0 +1,245 @@
+{
+"source": "CBS 86165NED (1 Jan 2025), PDOK gemeenten 2025",
+"places": [
+{
+"code": "GM0363",
+"name": "Amsterdam",
+"x": 119292,
+"y": 487588,
+"people": 934526,
+"km2": 188.1
+},
+{
+"code": "GM0599",
+"name": "Rotterdam",
+"x": 93293,
+"y": 437673,
+"people": 672960,
+"km2": 218.4
+},
+{
+"code": "GM0518",
+"name": "The Hague",
+"x": 79209,
+"y": 454268,
+"people": 568945,
+"km2": 82.4
+},
+{
+"code": "GM0344",
+"name": "Utrecht",
+"x": 135230,
+"y": 455027,
+"people": 376757,
+"km2": 93.8
+},
+{
+"code": "GM0772",
+"name": "Eindhoven",
+"x": 159357,
+"y": 384440,
+"people": 249035,
+"km2": 88.0
+},
+{
+"code": "GM0014",
+"name": "Groningen",
+"x": 234222,
+"y": 581118,
+"people": 244441,
+"km2": 185.5
+},
+{
+"code": "GM0855",
+"name": "Tilburg",
+"x": 132775,
+"y": 399719,
+"people": 230357,
+"km2": 125.9
+},
+{
+"code": "GM0034",
+"name": "Almere",
+"x": 143664,
+"y": 486948,
+"people": 229574,
+"km2": 129.2
+},
+{
+"code": "GM0268",
+"name": "Nijmegen",
+"x": 186196,
+"y": 428286,
+"people": 189007,
+"km2": 52.8
+},
+{
+"code": "GM0758",
+"name": "Breda",
+"x": 112979,
+"y": 397482,
+"people": 188779,
+"km2": 125.7
+},
+{
+"code": "GM0202",
+"name": "Arnhem",
+"x": 188592,
+"y": 446496,
+"people": 169364,
+"km2": 97.7
+},
+{
+"code": "GM0392",
+"name": "Haarlem",
+"x": 104359,
+"y": 488665,
+"people": 168743,
+"km2": 29.2
+},
+{
+"code": "GM0307",
+"name": "Amersfoort",
+"x": 156545,
+"y": 463985,
+"people": 163298,
+"km2": 62.5
+},
+{
+"code": "GM0153",
+"name": "Enschede",
+"x": 256485,
+"y": 471651,
+"people": 162317,
+"km2": 140.7
+},
+{
+"code": "GM0193",
+"name": "Zwolle",
+"x": 203182,
+"y": 503321,
+"people": 133810,
+"km2": 110.7
+},
+{
+"code": "GM0546",
+"name": "Leiden",
+"x": 93023,
+"y": 462910,
+"people": 130638,
+"km2": 21.9
+},
+{
+"code": "GM0080",
+"name": "Leeuwarden",
+"x": 183591,
+"y": 576003,
+"people": 129973,
+"km2": 237.6
+},
+{
+"code": "GM0935",
+"name": "Maastricht",
+"x": 176817,
+"y": 318738,
+"people": 125563,
+"km2": 55.8
+},
+{
+"code": "GM0114",
+"name": "Emmen",
+"x": 260669,
+"y": 530570,
+"people": 109678,
+"km2": 335.3
+},
+{
+"code": "GM0362",
+"name": "Amstelveen",
+"x": 118505,
+"y": 477690,
+"people": 95822,
+"km2": 41.1
+},
+{
+"code": "GM0917",
+"name": "Heerlen",
+"x": 196838,
+"y": 321013,
+"people": 87522,
+"km2": 44.9
+},
+{
+"code": "GM0995",
+"name": "Lelystad",
+"x": 164016,
+"y": 505910,
+"people": 84713,
+"km2": 229.0
+},
+{
+"code": "GM0405",
+"name": "Hoorn",
+"x": 133793,
+"y": 519036,
+"people": 76036,
+"km2": 20.4
+},
+{
+"code": "GM0106",
+"name": "Assen",
+"x": 233076,
+"y": 557418,
+"people": 70392,
+"km2": 81.9
+},
+{
+"code": "GM0118",
+"name": "Hoogeveen",
+"x": 229661,
+"y": 527197,
+"people": 56906,
+"km2": 127.5
+},
+{
+"code": "GM0687",
+"name": "Middelburg",
+"x": 33893,
+"y": 391751,
+"people": 50152,
+"km2": 48.4
+},
+{
+"code": "GM0718",
+"name": "Vlissingen",
+"x": 31016,
+"y": 387155,
+"people": 45755,
+"km2": 34.4
+},
+{
+"code": "GM0664",
+"name": "Goes",
+"x": 48640,
+"y": 393022,
+"people": 40120,
+"km2": 92.5
+},
+{
+"code": "GM0385",
+"name": "Edam-Volendam",
+"x": 129675,
+"y": 506783,
+"people": 37140,
+"km2": 54.3
+},
+{
+"code": "GM0388",
+"name": "Enkhuizen",
+"x": 147271,
+"y": 525351,
+"people": 18847,
+"km2": 12.7
+}
+]
+}

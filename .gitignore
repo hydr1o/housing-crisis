@@ -24,3 +24,7 @@ data/raw/capaciteitskaart-2026-12-04/
 # Python bytecode
 __pycache__/
 .work/
+
+# visual 11's map tiles, 1.1 GB of .webp (the v11-*.py scripts in scripts/data render them again;
+# see their headers); the JSON beside them is kept
+public/v11/**/*.webp

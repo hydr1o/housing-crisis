@@ -1,0 +1,1 @@
+{"extent": [10000, 300000, 290000, 630000], "tile": 512, "levels": [{"m": 256, "cols": 3, "rows": 3}, {"m": 128, "cols": 5, "rows": 6}, {"m": 64, "cols": 9, "rows": 11}, {"m": 32, "cols": 18, "rows": 21}, {"m": 16, "cols": 35, "rows": 41}], "look": "A", "source": "TOP100NL (Kadaster, PDOK), CC BY 4.0"}
