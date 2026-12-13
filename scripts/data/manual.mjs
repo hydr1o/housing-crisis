@@ -45,7 +45,8 @@ export function validateManual(obj, file) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort()
+  // skips macOS's ._ metadata files, which external drives grow beside every file
+  const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('.')).sort()
   for (const f of files) {
     const obj = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'))
     validateManual(obj, f)

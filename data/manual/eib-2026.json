@@ -1,0 +1,26 @@
+{
+  "source": "EIB (Economisch Instituut voor de Bouw), Verwachtingen bouwproductie en werkgelegenheid 2026, January 2026",
+  "url": "https://vastgoedactueel.nl/eib-verwacht-na-magere-jaren-80-000-nieuwe-woningen-in-2026/",
+  "retrieved": "2026-12-13",
+  "label": "trade press",
+  "figures": {
+    "completions": {
+      "value": [
+        { "period": "2025", "value": 68000 },
+        { "period": "2026", "value": 80000 },
+        { "period": "2027", "value": 84000 }
+      ],
+      "unit": "new-build homes completed",
+      "period": "2025 to 2027",
+      "locator": "as reported by Vastgoed Actueel, Houtwereld and Stadszaken; to read in the EIB report",
+      "status": "pending"
+    },
+    "plateau": {
+      "value": 85000,
+      "unit": "new-build homes completed a year, after a peak in 2028",
+      "period": "2028 onward",
+      "locator": "as reported by Vastgoed Actueel; to read in the EIB report",
+      "status": "pending"
+    }
+  }
+}
