@@ -1,4 +1,4 @@
-// THE WAVE (pages 19–20): the Netherlands from above, each municipality coloured by how fast its
+// THE WAVE (pages 21–22, chapter three's first visual): the Netherlands from above, each municipality coloured by how fast its
 // average sale price rose compared with the middle municipality, in two colours (slower, faster)
 // around a neutral middle; a second view ranks the twelve provinces. One engine draws the whole
 // spread; each page shows its half (see WaveHalf). Data: public/data/wave-map.json (wave-map.py).
@@ -15,7 +15,9 @@ const COLX = 2472, COLW = 412
 
 // --- type and ink, as in the issue's other figures ------------------------------------------------
 
-const INK = '#15181d', INK2 = '#4a4f57', INK3 = '#7d828a', RULE = '#d6d7da', FAINT = '#ececee', RED = '#A3201B'
+const INK = '#15181d', INK2 = '#4a4f57', INK3 = '#7d828a', RULE = '#d6d7da', FAINT = '#ececee'
+/** Chapter three's gold, as on its cover (chapter3.ts). */
+const CH3_GOLD = '#CB9006'
 const ARCH = (w: number, s: number) => `${w} ${s}px "Archivo"`
 const NARROW = (w: number, s: number) => `${w} ${s}px "Archivo Narrow"`
 const NEWS = (w: number, s: number, it = false) => `${it ? 'italic ' : ''}${w} ${s}px "Newsreader"`
@@ -922,10 +924,10 @@ const SLIDER = { x: COLX + 56, y: 742, w: COLW - 56 }
 function drawColumn() {
   const x = COLX
   ctx.save(); ctx.globalAlpha = clamp01((S.op - 0.1) / 0.6)
-  // chapter two Demand, as on the other spreads
-  ctx.font = `600 22px "Antonio"`; ctx.fillStyle = INK; ctx.fillText('chapter two', x, 92)
-  const cw = ctx.measureText('chapter two ').width
-  ctx.font = `700 22px "Playfair Display"`; ctx.fillStyle = RED; ctx.fillText('Demand', x + cw + 4, 92)
+  // chapter three A way out, as the chapter's cover sets it: the title in its gold IM Fell English Italic
+  ctx.font = `600 22px "Antonio"`; ctx.fillStyle = INK; ctx.fillText('chapter three', x, 92)
+  const cw = ctx.measureText('chapter three ').width
+  ctx.font = `italic 400 25px "IM Fell English"`; ctx.fillStyle = CH3_GOLD; ctx.fillText('A way out', x + cw + 4, 92)
   title('THE', 'WAVE', x, 130)
   ctx.font = NEWS(400, 23); ctx.fillStyle = INK
   para('House prices rose first around Amsterdam. Then the rise rolled outward, and the cheaper north and east went up fastest.', x, 412, COLW, 31)
@@ -960,7 +962,7 @@ function drawColumn() {
   for (const mo of MOMENTS) {
     const on = yr >= mo.from && yr <= mo.to
     ctx.font = ARCH(700, 18); ctx.fillStyle = on ? INK : INK3; ctx.fillText(mo.head, x, y)
-    ctx.font = ARCH(500, 13); ctx.fillStyle = on ? RED : INK3; ctx.textAlign = 'right'; ctx.fillText(mo.from === 1996 ? 'to 2018' : `${mo.from}–${mo.to}`, x + COLW, y); ctx.textAlign = 'left'
+    ctx.font = ARCH(500, 13); ctx.fillStyle = on ? CH3_GOLD : INK3; ctx.textAlign = 'right'; ctx.fillText(mo.from === 1996 ? 'to 2018' : `${mo.from}–${mo.to}`, x + COLW, y); ctx.textAlign = 'left'
     y += 28
     if (on) { ctx.font = NEWS(400, 18); ctx.fillStyle = INK2; y = para(mo.body, x, y, COLW, 25) + 6 }
     y += 12
@@ -1218,7 +1220,7 @@ function load() {
     .then(async (d: Data) => {
       D = d; Y1 = D.years.length - 1; build()
       S.t = S.target = D.years.indexOf(2013)
-      await Promise.all([ARCH(500, 20), ARCH(700, 20), ARCH(600, 20), NARROW(700, 40), NEWS(400, 20), NEWS(400, 20, true), CAPS(40), `600 22px "Antonio"`, `700 22px "Playfair Display"`].map((f) => document.fonts.load(f)))
+      await Promise.all([ARCH(500, 20), ARCH(700, 20), ARCH(600, 20), NARROW(700, 40), NEWS(400, 20), NEWS(400, 20, true), CAPS(40), `600 22px "Antonio"`, `italic 400 25px "IM Fell English"`].map((f) => document.fonts.load(f)))
       changed = true
       for (const h of halves) h.invalidate()
     })
