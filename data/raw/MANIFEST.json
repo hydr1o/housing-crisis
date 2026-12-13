@@ -503,5 +503,45 @@
     "bytes": 4085198,
     "sha256": "c70e49b3e7ed844e0377519593e42bc8d39349cad05a1a38885f98c64c374b6f",
     "licence": "© Interprovinciaal Overleg (IPO), no open licence stated; figures quoted with attribution"
+  },
+  "cbs-86036NED-households-intervals": {
+    "file": "data/raw/cbs-86036NED-households-intervals.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86036NED/TypedDataSet?%24format=json&%24filter=Geslacht+eq+%27T001038%27&%24select=PrognoseInterval%2CPerioden%2CTotaalPersonenInParticuliereHuish_2%2CAlleenstaand_4%2CTotaalParticuliereHuishoudens_9%2CGemiddeldeHuishoudensgrootte_10",
+    "retrieved": "2026-12-13T20:27:10.904Z",
+    "rows": 230,
+    "bytes": 47406,
+    "sha256": "420ee96fe14df6a8ac80b9a77ff849c9b99488a4a6a527b49d486924c6fb7501"
+  },
+  "cbs-71486NED-households": {
+    "file": "data/raw/cbs-71486NED-households.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/71486ned/TypedDataSet?%24format=json&%24filter=startswith%28RegioS%2C%27NL01%27%29+and+LeeftijdReferentiepersoon+eq+%2710000%27&%24select=Perioden%2CTotaalParticuliereHuishoudens_1%2CEenpersoonshuishouden_2",
+    "retrieved": "2026-12-13T20:27:13.695Z",
+    "rows": 27,
+    "bytes": 2701,
+    "sha256": "787d8d2bff74dc7e52ddce918d135d7ada03be74963e86c74a61d6fd9af4fe63"
+  },
+  "cbs-86040NED-population-forecast": {
+    "file": "data/raw/cbs-86040NED-population-forecast.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/86040NED/TypedDataSet?%24format=json&%24select=PrognoseInterval%2CPerioden%2CBevolkingOp1Januari_1%2CImmigratie_20%2CEmigratieInclusiefCorrecties_21%2CMigratiesaldoInclusiefCorrecties_22",
+    "retrieved": "2026-12-13T20:27:17.126Z",
+    "rows": 235,
+    "bytes": 45690,
+    "sha256": "5b8d420006aa02c3d64128f304822125acb62582d6bc4327bf607981147cbe50"
+  },
+  "cbs-71488NED-young-at-home": {
+    "file": "data/raw/cbs-71488NED-young-at-home.json",
+    "source": "https://opendata.cbs.nl/ODataFeed/odata/71488ned/TypedDataSet?%24format=json&%24filter=startswith%28RegioS%2C%27NL01%27%29+and+Geslacht+eq+%27T001038%27+and+%28Leeftijd+eq+%2770500%27+or+Leeftijd+eq+%2770600%27+or+Leeftijd+eq+%2770700%27%29&%24select=Leeftijd%2CPerioden%2CThuiswonendKind_3",
+    "retrieved": "2026-12-13T20:27:20.501Z",
+    "rows": 78,
+    "bytes": 5435,
+    "sha256": "3db472f5ef6c9389e0f6ed9173e26da5e694dbcb6081d324848b2d6d528b80e1"
+  },
+  "manual-eib-2026": {
+    "file": "data/manual/eib-2026.json",
+    "source": "EIB (Economisch Instituut voor de Bouw), Verwachtingen bouwproductie en werkgelegenheid 2026, January 2026",
+    "retrieved": "2026-12-13",
+    "manual": true,
+    "bytes": 951,
+    "sha256": "f34062e0f617875137c1cdaf2716a950cb95fb20eb5e75b0d10339d771d5f5a5"
   }
 }

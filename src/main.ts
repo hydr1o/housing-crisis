@@ -24,7 +24,7 @@ const zoomLabel = document.getElementById('zoom-level')!
 
 /** Canvas text needs the web fonts loaded before the first draw. */
 async function loadFonts() {
-  const faces = ['600 20px "Antonio"', '400 20px "IM Fell English"', 'italic 400 20px "IM Fell English"', '400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"', '400 20px "Archivo"', '500 20px "Archivo"', '600 20px "Archivo"', '700 20px "Archivo"', '800 20px "Archivo"', '700 20px "Archivo Narrow"', '400 20px "Six Caps"']
+  const faces = ['600 20px "Antonio"', '400 20px "IM Fell English"', 'italic 400 20px "IM Fell English"', '400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '300 20px "Libre Franklin"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"', '400 20px "Archivo"', '500 20px "Archivo"', '600 20px "Archivo"', '700 20px "Archivo"', '800 20px "Archivo"', '700 20px "Archivo Narrow"', '400 20px "Six Caps"']
   const timeout = new Promise((resolve) => setTimeout(resolve, 4000))
   await Promise.race([Promise.all(faces.map((f) => document.fonts.load(f))), timeout])
 }

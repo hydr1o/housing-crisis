@@ -23,6 +23,9 @@ import { C, sans, serif } from './canvas/theme'
 import { chapterOne } from './chapters'
 import { chapterTwo } from './chapter2'
 import { chapterThree } from './chapter3'
+import { BuildForecast } from './build'
+import { filmHeight, filmReveal, gate, RoofFilm } from './visual10'
+import { ForecastFan, HealthyBy, KeyFigures, LEVERS, LeverRow, MethodView, MoreToggle, moreLevel, Scenarios } from './forecast'
 import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStrip, TulipRow } from './visual1'
 import { explorer, fadeWithMap, fadeWithZoom } from './visual1-explore'
 import { constructionSpread } from './visual2'
@@ -719,8 +722,81 @@ function chapterThreeSpread() {
   return [L, R]
 }
 
+/**
+ * Visual 10, forecasts: chapter three's first visual. The left page is the film's sky, the roof shot
+ * from Vivarium along its foot, "chapter three A way out" and "Forecasts" behind its ridge
+ * (visual10.ts); on the sky the story, and who the new households are (solo.ts). The right page is
+ * the model (forecast.ts): when the shortage gets back to 2%, the path there, five levers, and how
+ * it is done behind "How do we know?".
+ */
+function forecastSpread() {
+  const alt =
+    'Forecasts. The page is an evening sky, light blue at the left to pink at the right. Along its foot, a shot from the film Vivarium: a man climbs a slate roof, and as the camera rises over its ridge the title appears in the street of identical houses beyond. Beside the story, new homes completed each year: about 70,000 since 2019, and the construction industry expects about 85,000 a year from 2028, short of the 100,000 target. On the right, a model of the shortage: at 100,000 homes a year it is back to a healthy 2% in 2034, likely between 2030 and 2045.'
+  const L = page(21, alt, 'Forecasts.', false)
+  const film = new RoofFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H })
+  L.add(film)
+  const filmTop = PAGE_H - filmHeight(PAGE_W)
+  const textW = 720
+  const y = txt(L, M, 104, textW, 'When does the shortage end? Building 100,000 homes a year, the Netherlands gets back to a healthy 2% in 2034. At today’s pace, not before the 2040s.', serif(400, 24), 31, C.ink)
+  const story = [
+    'A shortage closes only when homes are added faster than households form. For a decade they weren’t. About 70,000 to 80,000 homes were added a year, and the shortage grew from 262,000 in 2018 to 401,000 in 2024, before easing to 384,000 this year.',
+    'The supply side is stuck in the pipeline. A new home now takes 23 months from permit to keys, against 16 in 2015. Construction starts picked up in 2025, so about 90,000 homes should be finished in 2027 if starts turn into homes as they have since 2017. After that, the pace is a choice, and it can only change so fast: completions have never risen by more than 27,000 in a single year.',
+    'Demand moves faster. Households grow faster than the population, because more people live alone: of the 970,000 households the country is expected to add by 2050, seven in ten are one person. And migration swings it more than anything. CBS’s own forecast allows for anything from 18,000 more people leaving than arriving to 154,000 more arriving, a year.',
+    'The model on the right starts from the official count and does the arithmetic. At Primos’s own inputs it gives Primos’s own answers; the rest is yours to change. What it can’t tell you is what migration will be, or whether 100,000 homes a year will ever be built. That is a choice, not a forecast.',
+  ]
+  const style = { font: serif(400, 16.5), lineHeight: 24.5, color: C.ink, paraGap: 10 }
+  const colW = (textW - 30) / 2
+  const probe = new RichText(M, 0, colW, story, { ...style, columns: { count: 1, gap: 30, height: 1e5 } })
+  const half = Math.ceil((probe.lines[probe.lines.length - 1].y + style.lineHeight) / 2 / style.lineHeight) * style.lineHeight + style.paraGap
+  const rt = new RichText(M, y + 30, colW, story, { ...style, columns: { count: 2, gap: 30, height: half } })
+  L.add(...rt.spans, rt)
+  if (rt.overflow || y + 30 + half > filmTop - 50) console.warn('forecastSpread: the story runs into the film', y + 30 + half, filmTop)
+  txt(L, M, filmTop - 30, textW, 'Image: Vivarium (2019), directed by Lorcan Finnegan.', sans(400, 11), 14, C.ink2)
+  const sx = M + textW + 60
+  L.add(new BuildForecast({ x: sx, y: y + 34, w: PAGE_W - M - sx, h: 440 }))
+  // until the film has played, the page is the film alone
+  gate(L.elements.filter((e) => e !== film), () => filmReveal.level())
+
+  // the right page: the model
+  const R = page(22, alt, 'Forecasts: the model.', false)
+  type View = 'home' | 'method'
+  const st = stage<View>('home')
+  escapeTo(st, 'home')
+  const W = PAGE_W - 2 * M
+  const show = (views: View[], extra: () => number = () => 1) => () => filmReveal.level() * Math.max(...views.map((v) => st.shown(v))) * extra()
+  // while the film plays, the year alone stands on the page; the rest comes with the reveal
+  const year = new HealthyBy({ x: M, y: 74, w: 560, h: 170 }, 'year')
+  const head = new HealthyBy({ x: M, y: 74, w: W - 260, h: 170 }, 'rest')
+  const how = new Door(PAGE_W - M - 172, 100, 'How do we know?', () => st.go('method'), { id: 'v10-method', size: 27, delay: 0.6 })
+  const fan = new ForecastFan({ x: M - 48, y: 270, w: W + 48 + 8, h: 470 })
+  R.add(fan, year, head, how)
+  gate([head, how, fan], show(['home']))
+  gate([year], () => st.shown('home'))
+  const method = new MethodView({ x: M, y: 150, w: W, h: 590 })
+  const back = new BackLink({ x: M - 8, y: 84, w: 320, h: 40 }, 'Back to the forecast', () => st.go('home'))
+  R.add(method, back)
+  gate([method, back], show(['method']))
+
+  // the controls: scenarios and the two main levers, the further three on request; the figures beside
+  const top = 790
+  const rule = new Rule(M, top, W, C.ink2, 1)
+  const leverW = 800
+  const scen = new Scenarios({ x: M, y: top + 22, w: leverW + 120, h: 36 })
+  const main = LEVERS.slice(0, 2).map((spec, i) => new LeverRow({ x: M, y: top + 80 + i * 100, w: leverW, h: 94 }, spec))
+  const more = new MoreToggle({ x: M, y: top + 286, w: 320, h: 30 })
+  const further = LEVERS.slice(2).map((spec, i) => new LeverRow({ x: M, y: top + 326 + i * 88, w: leverW, h: 86 }, spec, true))
+  const figures = new KeyFigures({ x: M + leverW + 70, y: top + 80, w: W - leverW - 70, h: 260 })
+  R.add(rule, scen, ...main, more, ...further, figures)
+  gate([rule, scen, ...main, more, figures], () => filmReveal.level())
+  gate(further, () => filmReveal.level() * moreLevel(), 6)
+  const source = txt(R, M, PAGE_H - 34, W, 'Model: the statistical shortage of Primos 2026 (ABF Research for the ministry), carried forward with CBS’s household forecast 2025 and its intervals (86030, 86036), net migration (86040), households counted (71486), homes added (82235), construction starts and completions (86098), young adults at home (71488) and WoON 2024.', sans(400, 10.5), 13, C.ink3)
+  void source
+  gate([R.elements[R.elements.length - 1]], () => filmReveal.level())
+  return [L, R]
+}
+
 function opener() {
-  const p = page(21, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
+  const p = page(23, 'Opening page: headline, standfirst, three columns of text and key figures.', 'The Country That Ran Out of Room.')
   // the header box: headline left, standfirst right, a rule between, a heavy rule below
   let y = kicker(p, M, TOP + 10, span(4), 'The Netherlands')
   y = txt(p, M, y + 10, span(4), 'The Country That\nRan Out of Room', sans(800, 56), 56, C.ink, { tracking: -1.4 })
@@ -765,7 +841,7 @@ function opener() {
 }
 
 function prices() {
-  const p = page(22, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
+  const p = page(24, 'Chart: house prices against incomes since 1995, and the same line for each province.', 'Prices left incomes behind.')
   let y = figHead(p, M, TOP + 6, span(4), 'Prices left incomes behind', 'Average house price and median household income, indexed to 1995 = 100', [
     { kind: 'line', color: C.price, label: 'House prices' },
     { kind: 'line', color: C.income, label: 'Incomes' },
@@ -792,7 +868,7 @@ function prices() {
 }
 
 function building() {
-  const p = page(23, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
+  const p = page(25, 'Part one: Building, but never enough. Completions chart, the shortage figure and a quote.', 'Building, but never enough.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part one')
   y = txt(p, M, y + 10, span(6), 'Building, but never enough', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'A target of 100,000 homes a year has never been met. The backlog grows by tens of thousands every year it isn’t.', serif(400, 18), 24, C.ink2)
@@ -831,7 +907,7 @@ function building() {
 }
 
 function provincesBuilt() {
-  const p = page(24, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
+  const p = page(26, 'Small multiples: homes built per year in each of the twelve provinces, against each province’s share of the target.', 'Every province fell short.')
   let y = figHead(p, M, TOP + 6, span(5), 'Every province fell short', 'New homes per year by province, 2010–2025, thousands. Red line: the province’s share of the national target.', [
     { kind: 'block', color: C.muted, label: 'Before the target' },
     { kind: 'block', color: C.income, label: 'Since 2022' },
@@ -843,7 +919,7 @@ function provincesBuilt() {
 }
 
 function postcode() {
-  const p = page(25, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
+  const p = page(27, 'Part two: A crisis with a postcode. Province ranking and city before-and-after chart.', 'A crisis with a postcode.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part two')
   y = txt(p, M, y + 10, span(6), 'A crisis with a postcode', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The squeeze is tightest where the jobs are, and spreading.', serif(400, 18), 24, C.ink2)
@@ -879,7 +955,7 @@ function postcode() {
 }
 
 function mapPage() {
-  const p = page(26, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
+  const p = page(28, 'Map: the twelve provinces raised by how many years of income a home costs, highest in Noord-Holland.', 'Where a home costs the most years of income.')
   let y = figHead(p, M, TOP + 6, span(3), 'Where a home costs the most years of income', 'Provinces raised and coloured by the years of median household income needed to buy the average home, 2025', [
     { kind: 'ramp', colors: C.ramp, ticks: ['<6', '6', '7.5', '9', '10.5+'], label: 'years' },
   ])
@@ -902,7 +978,7 @@ function mapPage() {
 let TENURE_TOP = 400
 
 function tenureLeft() {
-  const p = page(27, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
+  const p = page(29, 'Part three: Who gets a home. The left half of a chart of homes by tenure since 1970.', 'Who gets a home.')
   let y = kicker(p, M, TOP + 10, span(4), 'Part three')
   y = txt(p, M, y + 10, span(6), 'Who gets a home', sans(800, 56), 56, C.ink, { tracking: -1.4 })
   y = txt(p, M, y + 10, span(4), 'Fifty-five years of Dutch housing in one picture: social renting rose, then shrank; owning filled the space; private renting is back.', serif(400, 18), 24, C.ink2)
@@ -938,7 +1014,7 @@ function tenureLeft() {
 }
 
 function tenureRight() {
-  const p = page(28, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
+  const p = page(30, 'The right half of the tenure chart, and text on rents and waiting lists.', 'Who gets a home, continued.')
   // the chart continues from the left page, at the same height
   const leftTop = TENURE_TOP
   chart(p, 0, leftTop, PAGE_W - M, 600, paintTenureSpread(PAGE_W - M, (PAGE_W - M) * 2))
@@ -956,7 +1032,7 @@ function tenureRight() {
 }
 
 function rentOrBuy() {
-  const p = page(29, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
+  const p = page(31, 'A static rent-or-buy calculator: three histograms and the break-even rent.', 'Rent or buy?')
   let y = kicker(p, M, TOP + 10, span(4), 'The calculator')
   y = txt(p, M, y + 10, span(4), 'Is It Better to Rent or Buy?', sans(800, 46), 48, C.ink, { tracking: -1 })
   y = txt(p, M, y + 10, span(4), 'The choice depends on more than the price of the home. A static mock of an interactive: in the real thing, every row is a slider.', serif(400, 16), 22, C.ink2)
@@ -1008,7 +1084,7 @@ function rentOrBuy() {
 }
 
 function coda() {
-  const p = page(30, 'Continued text, closing, and a note about the mock data.', 'Continued.')
+  const p = page(32, 'Continued text, closing, and a note about the mock data.', 'Continued.')
   let y = kicker(p, M, TOP + 10, span(4), 'Continued from previous pages', C.ink)
   p.add(new Block({ x: M, y: y + 10, w: PAGE_W - 2 * M, h: 2.5 }, C.ink))
   body(p, colX(0), y + 30, 2, 1150, [...filler(81, 8), ...filler(91, 8)], { colW: span(2) })
@@ -1023,7 +1099,7 @@ function coda() {
 }
 
 function backCover() {
-  const p = page(31, 'Back cover.', 'The Housing Issue.', false)
+  const p = page(33, 'Back cover.', 'The Housing Issue.', false)
   p.add(new Block({ x: M, y: 600, w: PAGE_W - 2 * M, h: 4 }, C.ink))
   txt(p, M, 630, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 34), 38, C.ink, { tracking: 1, align: 'center' })
   p.add(new Block({ x: M, y: 728, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
@@ -1300,7 +1376,7 @@ function rentSpreadSky(version: 'A' | 'B', accent: string, stairs: 'steps' | 'li
 const fmt7 = (n: number) => Math.round(n).toLocaleString('en-GB')
 
 export function buildHousingIssue(): PageCanvas[] {
-  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...chapterThreeSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
+  const pages = [cover(), ...chapterOneSpread(), ...introSpread(), ...constructionSpread(), ...nitrogenSpread(), ...gridSpread(), ...chapterTwoSpread(), ...shortageSpread(), ...buyingSpread(), ...rentSpread(), ...chapterThreeSpread(), ...forecastSpread(), opener(), prices(), building(), provincesBuilt(), postcode(), mapPage(), tenureLeft(), tenureRight(), rentOrBuy(), coda(), backCover()]
   // a page's number is its place in the issue: it decides which side it sits on, and whether it
   // counts as on screen (and so animates); a spread put in without renumbering what follows breaks both
   pages.forEach((p, i) => {

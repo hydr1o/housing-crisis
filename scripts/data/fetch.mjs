@@ -162,6 +162,25 @@ const jobs = {
       select: ['Perioden', 'TotaalPersonenInHuishoudens_1', 'TotaalParticuliereHuishoudens_9', 'Eenpersoonshuishouden_10', 'TotaalMeerpersoonshuishoudens_11', 'Paar_12', 'Eenouderhuishouden_13', 'OverigHuishouden_14', 'GemiddeldeHuishoudensgrootte_22'],
     }),
   'cbs-85616NED-homeless': async () => cbs('85616NED'),
+  // Visual 10, the model: the household forecast's intervals, actual households (backtest), net
+  // migration with its intervals, and young adults living with their parents (hidden demand)
+  'cbs-86036NED-households-intervals': async () =>
+    cbs('86036NED', {
+      filter: "Geslacht eq 'T001038'",
+      select: ['PrognoseInterval', 'Perioden', 'TotaalPersonenInParticuliereHuish_2', 'Alleenstaand_4', 'TotaalParticuliereHuishoudens_9', 'GemiddeldeHuishoudensgrootte_10'],
+    }),
+  'cbs-71486NED-households': async () =>
+    cbs('71486ned', {
+      filter: "startswith(RegioS,'NL01') and LeeftijdReferentiepersoon eq '10000'",
+      select: ['Perioden', 'TotaalParticuliereHuishoudens_1', 'Eenpersoonshuishouden_2'],
+    }),
+  'cbs-86040NED-population-forecast': async () =>
+    cbs('86040NED', { select: ['PrognoseInterval', 'Perioden', 'BevolkingOp1Januari_1', 'Immigratie_20', 'EmigratieInclusiefCorrecties_21', 'MigratiesaldoInclusiefCorrecties_22'] }),
+  'cbs-71488NED-young-at-home': async () =>
+    cbs('71488ned', {
+      filter: "startswith(RegioS,'NL01') and Geslacht eq 'T001038' and (Leeftijd eq '70500' or Leeftijd eq '70600' or Leeftijd eq '70700')",
+      select: ['Leeftijd', 'Perioden', 'ThuiswonendKind_3'],
+    }),
   'cbs-86286NED-vacancy-owner': async () => cbs('86286NED', { filter: "startswith(RegioS,'NL') or startswith(RegioS,'PV')" }),
   'cbs-85949NED-housing-burden': async () => cbs('85949NED', { filter: "startswith(Regiokenmerken,'NL01') and startswith(Woningkenmerken,'T001100')" }),
 
