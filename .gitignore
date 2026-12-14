@@ -28,3 +28,6 @@ __pycache__/
 # visual 11's map tiles, 1.1 GB of .webp (the v11-*.py scripts in scripts/data render them again;
 # see their headers); the JSON beside them is kept
 public/v11/**/*.webp
+
+# the full Hunters in the Snow scan, 8 MB (Wikimedia Commons, Google Art Project); public/images/hunters has the web copy
+data/images/bruegel-dl/
