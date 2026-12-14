@@ -27,7 +27,7 @@ import { whereToBuild } from './visual11'
 import { BuildForecast } from './build'
 import { filmHeight, filmReveal, gate, RoofFilm } from './visual10'
 import { ForecastFan, HealthyBy, KeyFigures, LEVERS, LeverRow, MethodView, MoreToggle, moreLevel, Scenarios } from './forecast'
-import { BLUE as BLUE_INK, BlueEtching, ChapterLabel, DensityKey, fell, LandStrip, TulipRow } from './visual1'
+import { BLUE as BLUE_INK, bricolage, ChapterLabel, DensityKey, Hunters, HUNTERS_CREDIT, LandStrip } from './visual1'
 import { explorer, fadeWithMap, fadeWithZoom } from './visual1-explore'
 import { constructionSpread } from './visual2'
 import { ARCH, CAPS, NEWS7, SocialPhoto, TallWord } from './visual7'
@@ -267,70 +267,97 @@ function chapterTwoSpread() {
   return [page(11, alt, 'Chapter two. Demand.', false).add(left), page(12, alt, 'Chapter two. Demand.', false).add(right)]
 }
 
+const INTRO_PARAS = [
+  'The Netherlands is small, flat and full. About 18 million people share some 34,000 square kilometres of land: 530 to every square kilometre, nearly five times the EU average. Of the EU’s countries, only the island state of Malta is more crowded.',
+  'A quarter of that land lies below sea level, and more than half could flood without the dunes, dikes and pumps that hold the water back.',
+  'Much of it was made. For centuries, windmills pumped lakes dry to turn them into polders. In 1932 the Afsluitdijk closed off the Zuiderzee, an arm of the North Sea, and turned it into a freshwater lake; parts of it were then drained. Flevoland, the newest province, lies on its former floor.',
+  'Most people live in the Randstad, the ring of cities formed by Amsterdam, Rotterdam, The Hague and Utrecht. The Hague, the densest municipality, fits about 6,900 people into each square kilometre.',
+  'The Dutch live in small households: 2.1 people on average, and four in ten households are one person living alone. Each of them needs a home of its own.',
+  'In 1921 the country had about 1.4 million homes; today it has more than 8 million. Yet CBS counts more households, 8.43 million, than homes, 8.27 million, and expects nearly a million more households by 2050.',
+]
+/** The four figures: the number, then what it counts. */
+const INTRO_FIGS: [string, string][] = [
+  ['18.0', 'million people'],
+  ['8.43', 'million households'],
+  ['26%', 'of the land lies\nbelow sea level'],
+  ['8.27', 'million homes'],
+]
+
+/** Visual 1's title face: La Belle Aurore, a hand like an old letter's. */
+const titleFace = (size: number) => `400 ${size}px "La Belle Aurore"`
+
+/** The size at which `text` in `css` is `width` wide, at most `max`. */
+function fitSize(css: (size: number) => string, text: string, width: number, max: number) {
+  const ctx = document.createElement('canvas').getContext('2d')!
+  ctx.font = css(100)
+  return Math.min(max, (100 * width) / ctx.measureText(text).width)
+}
+
 /**
- * Visual 1, Introduction to the Netherlands. Quiet after the chapter card: the title and a blue
- * etching share the top line, the figures and the text sit low, and the rest is paper. The right
- * page compares density with the rest of the EU and maps it by municipality.
+ * Visual 1, "Making Room": who lives in the Netherlands, how crowded it is and how its land is used.
+ * The left page: the title with four key figures beside it, Bruegel's Hunters in the Snow as one
+ * band across the page (a glass under the pointer looks closer), the story below it in three
+ * columns, and the land-use strip at the foot. The right page compares density with the rest of
+ * the EU and maps it by municipality. Bricolage Grotesque for the title and figures.
  */
 function introSpread() {
-  const alt = 'Introduction to the Netherlands. An etching of skaters and a windmill in blue, four key figures, two columns of text; density compared with EU countries and a map of density by municipality.'
-  const L = page(3, alt, 'Introduction to the Netherlands.', false)
+  const alt = 'Making Room. Pieter Bruegel the Elder’s Hunters in the Snow across the page, four key figures, text on the Netherlands and a strip of how its land is used; density compared with EU countries and a map of density by municipality.'
+  const L = page(3, alt, 'Making Room.', false)
   const W = PAGE_W - 2 * M
 
-  // the chapter's name, as on its card, then the title; the etching holds the right margin
+  // the title and its standfirst; they stay over the opened map, the rest is the story
   L.add(new ChapterLabel({ x: M, y: 112, w: 600, h: 30 }))
-  const ty = txt(L, M - 3, 146, 700, 'Introduction to\nthe Netherlands', fell(84), 82, C.ink, { tracking: -0.5 })
-  // everything from here to the tulips is the story, which clears when the map opens
-  const story = L.elements.length
-  const ew = 690
-  const eh = Math.round((ew - 20) * (448 / 941)) + 20
-  L.add(new BlueEtching({ x: PAGE_W - M - ew, y: 118, w: ew, h: eh }, 'velde-winter'))
-  txt(L, PAGE_W - M - ew, 118 + eh + 10, ew, 'Esaias van de Velde, winter landscape with skaters and a mill, etching', serif(400, 12.5, true), 16, C.ink3)
+  // set to a fixed width; it sits a little low, so its tall capitals clear the label above
+  const size = fitSize(titleFace, 'Making Room', 640, 140)
+  const ty = txt(L, M - 6, 146 + 0.1 * size, 900, 'Making Room', titleFace(size), size * 1.32, C.ink)
+  const head = L.elements.slice(-2)
+  txt(L, M, ty + 20, 700, 'Eighteen million people share 34,000 square kilometres of land, much of it made by hand. Every one of them needs a home.', serif(400, 23), 30, C.ink2)
 
-  // text under the etching, figures beside it
-  const top = 556
-  const colW = 330
-  const gap = 32
-  const paras = [
-    'The Netherlands is small, flat and full. About 18 million people share some 34,000 square kilometres of land: 530 to every square kilometre, nearly five times the EU average. Of the EU’s countries, only the island state of Malta is more crowded.',
-    'A quarter of that land lies below sea level, and more than half could flood without the dunes, dikes and pumps that hold the water back.',
-    'Much of it was made. For centuries, windmills pumped lakes dry to turn them into polders. In 1932 the Afsluitdijk closed off the Zuiderzee, an arm of the North Sea, and turned it into a freshwater lake; parts of it were then drained. Flevoland, the newest province, lies on its former floor.',
-    'Most people live in the Randstad, the ring of cities formed by Amsterdam, Rotterdam, The Hague and Utrecht. The Hague, the densest municipality, fits about 6,900 people into each square kilometre.',
-    'The Dutch live in small households: 2.1 people on average, and four in ten households are one person living alone. Each of them needs a home of its own.',
-    'In 1921 the country had about 1.4 million homes; today it has more than 8 million. Yet CBS counts more households, 8.43 million, than homes, 8.27 million, and expects nearly a million more households by 2050.',
-  ]
-  // balance the two columns: set the text once in one long column, then split it at half height
-  const style = { font: serif(400, 16), lineHeight: 23, color: C.ink, paraGap: 9 }
-  const probe = new RichText(M, top, colW, paras, { ...style, columns: { count: 1, gap, height: 1e5 } })
-  const half = Math.ceil((probe.lines[probe.lines.length - 1].y + style.lineHeight) / 2 / style.lineHeight) * style.lineHeight + style.paraGap
-  const rt = new RichText(M, top, colW, paras, { ...style, columns: { count: 2, gap, height: half } })
-  L.add(rt)
-  if (rt.overflow) console.warn('introSpread: the text runs past its columns')
-
-  const figs: [string, string][] = [
-    ['18.0 mil', 'people'],
-    ['8.43 mil', 'households'],
-    ['8.27 mil', 'homes'],
-    ['26%', 'of the land lies\nbelow sea level'],
-  ]
-  const fx = M + 2 * colW + gap + 110
-  const fw = (PAGE_W - M - fx - 40) / 2
-  figs.forEach(([n, cap], i) => {
-    const x = fx + (i % 2) * (fw + 40)
-    const y = top - 4 + Math.floor(i / 2) * 148
-    const yy = txt(L, x, y, fw, n, sans(700, 58), 58, C.ink, { tracking: -1.8 })
-    txt(L, x, yy + 6, fw, cap, serif(400, 22), 27, C.ink)
+  // the four figures, two by two, beside the title
+  const fx = 868
+  const fgap = 36
+  const fw = (PAGE_W - M - fx - fgap) / 2
+  INTRO_FIGS.forEach(([n, cap], i) => {
+    const x = fx + (i % 2) * (fw + fgap)
+    const y = 116 + Math.floor(i / 2) * 156
+    L.add(new Block({ x, y, w: fw, h: 2 }, C.ink))
+    const yy = txt(L, x - 3, y + 12, fw + 6, n, bricolage(700, 92), 90, BLUE_INK, { tracking: -4 })
+    txt(L, x, yy + 2, fw, cap, sans(500, 16), 20, C.ink)
   })
 
-  // the land, all of it, in one strip, above the tulips
-  const ly = txt(L, M, Math.max(top + half, top + 340) + 64, W, 'Where the land goes', sans(700, 18), 23, C.ink)
-  txt(L, M, ly + 3, W, 'Use of all Dutch land, 2022. Homes include their gardens and the streets that reach them.', sans(400, 14), 19, C.ink2)
-  L.add(new LandStrip({ x: M, y: ly + 36, w: W, h: 80 }))
+  // the painting, whole, edge to edge: the hunters coming home over the valley and its ice
+  const py = 452
+  const ph = 500
+  const rows = (ph * 6819) / (PAGE_W * 4853)
+  L.add(new Hunters({ x: 0, y: py, w: PAGE_W, h: ph }, { x: 0, y: 0.19, w: 1, h: rows }, { loupe: { r: 120, zoom: 2.6 } }))
+  txt(L, M, py + ph + 10, W, `${HUNTERS_CREDIT}. Point at the painting to look closer.`, serif(400, 13, true), 17, C.ink3, { align: 'right' })
 
-  // a tulip opening, along the foot of the page
-  L.add(new TulipRow({ x: M + 40, y: PAGE_H - M - 146, w: W - 80, h: 146 }))
-  fadeWithMap(L.elements.slice(story), 'closed')
+  // the story, three balanced columns
+  const top = py + ph + 50
+  const colW = (W - 2 * 36) / 3
+  const style = { font: serif(400, 16), lineHeight: 23, color: C.ink, paraGap: 9 }
+  const probe = new RichText(M, top, colW, INTRO_PARAS, { ...style, columns: { count: 1, gap: 36, height: 1e5 } })
+  const total = probe.lines[probe.lines.length - 1].y + style.lineHeight
+  // the shortest even height that holds it all
+  let height = Math.ceil(total / 3 / style.lineHeight) * style.lineHeight
+  let rt = new RichText(M, top, colW, INTRO_PARAS, { ...style, columns: { count: 3, gap: 36, height } })
+  while (rt.overflow && height < total) {
+    height += style.lineHeight
+    rt = new RichText(M, top, colW, INTRO_PARAS, { ...style, columns: { count: 3, gap: 36, height } })
+  }
+  L.add(rt)
+  for (let i = 1; i < 3; i++) L.add(new Block({ x: M + i * (colW + 36) - 18.3, y: top + 4, w: 0.6, h: height - 20 }, C.rule))
+  if (rt.overflow) console.warn('introSpread: the text runs past its columns')
 
+  // the land, all of it, in one strip of its own at the foot
+  const ly0 = PAGE_H - M - 170
+  if (top + height > ly0 - 24) console.warn('introSpread: the text reaches the land strip')
+  L.add(new Block({ x: M, y: ly0 - 22, w: W, h: 2 }, C.ink))
+  const ly = txt(L, M, ly0, W, 'Where the land goes', sans(700, 20), 25, C.ink)
+  txt(L, M, ly + 4, W, 'Use of all Dutch land, 2022. Homes include their gardens and the streets that reach them.', sans(400, 15), 20, C.ink2)
+  L.add(new LandStrip({ x: M, y: ly + 40, w: W, h: 106 }, true))
+  const story = L.elements.filter((e) => !head.includes(e))
+  fadeWithMap(story, 'closed')
   // the right page: the EU chart on top, then the small map with its key and note
   const R = page(4, alt, 'Nearly five times the EU average. Density by municipality.', false)
   let ry = txt(R, M, 112, W, 'Nearly five times the EU average', sans(700, 20), 25, C.ink)
@@ -358,7 +385,7 @@ function introSpread() {
   txt(R, kx, ky + 18, Math.min(kw, 420), 'Click the map to explore every municipality.', sans(600, 15), 20, BLUE_INK)
   fadeWithMap(R.elements.slice(closedOnly), 'closed')
   R.add(ex.panel)
-  txt(R, M, PAGE_H - M - 14, W, 'Sources: Eurostat (tps00003); CBS (86165; area divisions 2025, via PDOK); PBL.', sans(400, 11), 14, C.ink3)
+  txt(R, M, PAGE_H - M - 14, W, 'Sources: Eurostat (tps00003); CBS (86165; 86211, land use 2022; area divisions 2025, via PDOK); PBL. Painting: Kunsthistorisches Museum, Vienna, via Wikimedia Commons.', sans(400, 11), 14, C.ink3)
   R.add(ex.right)
 
   // the left page, opened: the way back under the title, the key in the corner, the map on top
@@ -366,10 +393,8 @@ function introSpread() {
   fadeWithMap([key], 'open')
   // bottom to top: the story, the map, then what reads over it (the title, which fades as the map
   // zooms in; the key; the way back, always there)
-  const head = L.elements.slice(0, story)
-  const body = L.elements.slice(story)
   L.elements.length = 0
-  L.add(...body, ex.left, ...head, key, ex.back)
+  L.add(...story, ex.left, ...head, key, ex.back)
   fadeWithZoom(head)
   return [L, R]
 }
