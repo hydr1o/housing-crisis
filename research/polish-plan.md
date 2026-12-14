@@ -39,8 +39,8 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - [x] 9c. Two design options for the right page (A/B toggle), refined, for the user to pick.
 
 ## 10. Room for 384,000 (pp 26-27)
-- [ ] 10a. Label "chapter three A way out" as on Forecasts, instead of "MODEL · WHERE TO BUILD".
-- [ ] 10b. Restyle to match the other visuals (less generic UI).
+- [x] 10a. Label "chapter three A way out" as on Forecasts, instead of "MODEL · WHERE TO BUILD".
+- [x] 10b. Restyle to match the other visuals (less generic UI).
 
 ## 11. Back cover (p.28)
 - [ ] 11a. Title matches the front cover (Six Caps), one line; top rule removed.
@@ -68,4 +68,6 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - 9a. Left chart: slim columns in ink laid over the sky (80/46/20% for counted, so far, from starts), no dashed outline, finer grid and dotted target, small cream rings for the EIB line, title in Playfair Display.
 - 9b. Right page: the fan on a warmer ground for the counted years, hairline grid, bigger axis type (14–15), points on each count with today's 384,000 named, the central path labelled "most likely", a ringed 2034 marker, bigger legend. Sliders: 880 wide, 12-px rounded tracks showing the whole cyan-to-pink sky from the start, 20-px titles, bigger knobs and marks. Scenarios at 17 px. Key figures far bigger, with a stronger rule.
 - 9c. Two looks behind the Tweaks panel (bottom right, dev only): A, Playfair Display 900 numerals in ink; B, Antonio numerals, the year in pink and 322,000 in blue. Waiting for the pick; the other look and the panel come out once chosen.
+- 10a. "chapter three A way out" in Antonio and gold IM Fell italic, as on Forecasts.
+- 10b. DM Sans and DM Mono gone: the title and big figure in Playfair Display, the deck and method in Newsreader, the working type in Libre Franklin. The boxed segmented control is now underlined words on a rule; the map tags lost their frames (a rule down the left, red when pointed at) and take serif names.
 

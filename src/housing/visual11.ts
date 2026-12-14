@@ -853,18 +853,24 @@ const dam = new Woningdam()
 
 // --- type and the neutral palette of the panel, tags and bar -----------------------------------------
 
-const SANS = (size: number, weight = 400) => `${weight} ${size}px "DM Sans"`
-const MONO = (size: number, weight = 400) => `${weight} ${size}px "DM Mono"`
+// the magazine's own faces: Libre Franklin for the working type, Newsreader for reading, Playfair
+// Display for the title and the big figure, as on Forecasts across the chapter
+const SANS = (size: number, weight = 400) => `${weight} ${size}px "Libre Franklin"`
+/** small heads and figures: the working sans a step heavier and smaller (once a mono) */
+const MONO = (size: number, weight = 400) => `${Math.min(700, weight + 100)} ${(size * 0.9).toFixed(1)}px "Libre Franklin"`
+const SERIF = (size: number, weight = 400, italic = false) => `${italic ? 'italic ' : ''}${weight} ${size}px "Newsreader"`
+const DISPLAY = (size: number, weight = 700) => `${weight} ${size}px "Playfair Display"`
+const GOLD = '#CB9006'
 const GRAPHITE = '#2a2723'
 const SOFT = '#8a8378'
 const LINE = '#d9d3c8'
 const PAPER = '#F5F3EE'
 const HEALTHY_GREEN = '#3f6b3a'
 
-void Promise.all(['400 20px "DM Sans"', '600 20px "DM Sans"', '400 20px "DM Mono"', '500 20px "DM Mono"'].map((f) => document.fonts.load(f))).then(() => ctl.touch())
+void Promise.all(['400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '400 20px "Newsreader"', '600 20px "Newsreader"', '700 20px "Playfair Display"', '900 20px "Playfair Display"', '600 20px "Antonio"', 'italic 400 20px "IM Fell English"'].map((f) => document.fonts.load(f))).then(() => ctl.touch())
 
 /** Letter-spaced caps, for small heads. */
-function caps(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, spacing = 0.14) {
+function caps(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, spacing = 0.1) {
   const size = parseFloat(ctx.font.split('px')[0].split(' ').pop() ?? '16')
   ctx.letterSpacing = `${(size * spacing).toFixed(1)}px`
   ctx.fillText(s.toUpperCase(), x, y)
@@ -1013,15 +1019,15 @@ function drawTag(ctx: CanvasRenderingContext2D, t: Tag, hot: boolean) {
     ctx.lineWidth = 2
     ctx.stroke()
   }
-  ctx.fillStyle = 'rgba(245, 243, 238, 0.94)'
+  // a paper label, no frame: a rule down its left side, red for the imagined city or when pointed at
+  ctx.fillStyle = 'rgba(247, 245, 240, 0.93)'
   ctx.fillRect(box.x, box.y, box.w, box.h)
-  ctx.strokeStyle = hot ? GRAPHITE : t.red ? RED : t.strong ? 'rgba(42, 39, 35, 0.55)' : LINE
-  ctx.lineWidth = hot || t.red ? 2 : 1
-  ctx.strokeRect(box.x, box.y, box.w, box.h)
+  ctx.fillStyle = hot || t.red ? RED : t.strong ? GRAPHITE : LINE
+  ctx.fillRect(box.x, box.y, hot || t.red ? 3 : 2, box.h)
   const x = box.x + 15
   let y = box.y + (t.red ? 36 : 30)
   ctx.fillStyle = t.strong ? GRAPHITE : SOFT
-  ctx.font = SANS(t.red ? 30 : 24, 600)
+  ctx.font = SERIF(t.red ? 31 : 25, 600)
   ctx.fillText(t.name, x, y)
   if (t.edge) {
     ctx.textAlign = 'right'
@@ -1046,7 +1052,7 @@ function scaleBar(ctx: CanvasRenderingContext2D, m: number) {
   const w = len / m
   const x = MAP.x0 + INSET
   const y = MAP.y1 - INSET
-  ctx.fillStyle = 'rgba(245, 243, 238, 0.9)'
+  ctx.fillStyle = 'rgba(247, 245, 240, 0.9)'
   ctx.fillRect(x - 10, y - 46, w + 120, 56)
   ctx.fillStyle = GRAPHITE
   for (let i = 0; i < 4; i++) {
@@ -1420,41 +1426,41 @@ class Head extends El {
   protected draw(ctx: CanvasRenderingContext2D) {
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
-    ctx.fillStyle = SOFT
-    ctx.font = MONO(18, 500)
-    caps(ctx, 'Model · where to build', 0, 26)
+    // the chapter, as on Forecasts: "chapter three" in Antonio, "A way out" in gold IM Fell italic
     ctx.fillStyle = GRAPHITE
-    ctx.font = SANS(80, 600)
-    ctx.letterSpacing = '-2px'
+    ctx.font = '600 26px "Antonio"'
+    ctx.fillText('chapter three', 0, 28)
+    const cw0 = ctx.measureText('chapter three ').width
+    ctx.fillStyle = GOLD
+    ctx.font = 'italic 400 28px "IM Fell English"'
+    ctx.fillText('A way out', cw0 + 4, 28)
+    ctx.fillStyle = GRAPHITE
+    ctx.font = DISPLAY(88)
+    ctx.letterSpacing = '-1px'
     ctx.fillText('Room for 384,000', -3, 128)
     ctx.letterSpacing = '0px'
-    ctx.font = SANS(27)
-    ctx.fillStyle = SOFT
-    ctx.fillText('Where the missing homes could go, and what it would take', 0, 182)
-    // the mode switch: three cells, the one in view filled
+    ctx.font = SERIF(27)
+    ctx.fillStyle = GRAPHITE
+    ctx.fillText('Where the missing homes could go, and what it would take.', 0, 180)
+    // the three answers, as words on a rule: the one in view in ink, underlined in red
     const { y, h } = Head.SEG
     const cw = this.w / 3
+    ctx.fillStyle = LINE
+    ctx.fillRect(0, y + h - 1, this.w, 1)
     MODES.forEach((m, i) => {
       const x = i * cw
       const on = ctl.mode === m.id
       const hot = this.over === m.id && !on
-      ctx.fillStyle = on ? GRAPHITE : hot ? 'rgba(42, 39, 35, 0.07)' : 'rgba(0,0,0,0)'
-      ctx.fillRect(x, y, cw, h)
-      ctx.fillStyle = on ? PAPER : GRAPHITE
-      ctx.font = SANS(21, 600)
-      ctx.textAlign = 'center'
-      caps(ctx, m.word, x + cw / 2, y + h / 2 + 8, 0.1)
+      ctx.font = SANS(22, on ? 700 : 500)
+      ctx.fillStyle = on || hot ? GRAPHITE : SOFT
+      const word = m.word.charAt(0) + m.word.slice(1).toLowerCase()
+      ctx.fillText(word, x, y + h - 18)
+      const tw = ctx.measureText(word).width
+      if (on || hot) {
+        ctx.fillStyle = on ? RED : GRAPHITE
+        ctx.fillRect(x, y + h - 4, tw, on ? 3 : 1)
+      }
     })
-    ctx.textAlign = 'left'
-    ctx.strokeStyle = GRAPHITE
-    ctx.lineWidth = 1.5
-    ctx.strokeRect(0, y, this.w, h)
-    for (let i = 1; i < 3; i++) {
-      ctx.beginPath()
-      ctx.moveTo(i * cw, y)
-      ctx.lineTo(i * cw, y + h)
-      ctx.stroke()
-    }
     // the method, for the mode
     const text: Record<Mode, string> = {
       woningdam:
@@ -1465,11 +1471,11 @@ class Head extends El {
         'The homes go to smaller cities with room to grow: Leeuwarden, Groningen, Assen, Emmen, Zwolle and the Zeeland towns. This view is still being built.',
     }
     ctx.fillStyle = GRAPHITE
-    ctx.font = SANS(23)
+    ctx.font = SERIF(22)
     let ty = 384
     for (const line of wrapText(ctx, text[ctl.mode], this.w)) {
       ctx.fillText(line, 0, ty)
-      ty += 34
+      ty += 32
     }
   }
 }
@@ -1506,14 +1512,15 @@ class Readout extends El {
     caps(ctx, 'Homes short, share of all homes', 0, 40)
     const pct = ctl.pct()
     const ok = pct <= HEALTHY + 0.001
-    ctx.font = SANS(160, 500)
-    ctx.letterSpacing = '-5px'
+    // Playfair's figures are old-style: the baseline sits high enough for a 4's tail to clear the table
+    ctx.font = DISPLAY(140, 900)
+    ctx.letterSpacing = '-3px'
     ctx.fillStyle = ok ? HEALTHY_GREEN : GRAPHITE
-    ctx.fillText(pct.toFixed(1), -8, 186)
+    ctx.fillText(pct.toFixed(1), -6, 168)
     const nw = ctx.measureText(pct.toFixed(1)).width
     ctx.letterSpacing = '0px'
-    ctx.font = SANS(60, 500)
-    ctx.fillText('%', nw + 2, 186)
+    ctx.font = DISPLAY(60, 700)
+    ctx.fillText('%', nw + 2, 168)
     // a mini scale: 4.6 to 0, healthy marked
     const sx = 400, sw = W - sx
     const k = 1 - pct / PCT
@@ -1533,6 +1540,8 @@ class Readout extends El {
     ctx.fillText('0', sx + sw, 190)
     ctx.textAlign = 'left'
     ctx.font = SANS(19)
+    ctx.font = SERIF(21, 400, true)
+    ctx.fillStyle = GRAPHITE
     ctx.fillText(ok ? 'A healthy market: enough homes to move.' : `${fmt(round(SHORT * (pct / PCT), 1000))} homes still missing`, sx, 120)
 
     // the table
