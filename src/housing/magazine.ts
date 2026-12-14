@@ -41,7 +41,7 @@ import { ANT, B, FilmLayer, FRANK, MunicipalStrip, NEWS, PriceIndexChart, Provin
 import { Field, Intertitle, POLYGOON, SaleTag, SIGN, SoldStrip, Word } from './buying-looks'
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
-import { CoverFilm, CoverTitle, TITLE_STYLE } from './cover'
+import { ChapterLink, CHAPTERS, CoverFilm, CoverTitle, TITLE_STYLE } from './cover'
 import { affordability, completions } from './data'
 
 /**
@@ -234,24 +234,16 @@ function cover() {
   const MONO = (size: number) => `500 ${size}px "DM Mono"`
   const SANS = (weight: number, size: number) => `${weight} ${size}px "DM Sans"`
   txt(p, M, 58, 500, 'THE HOUSING ISSUE', MONO(14), 18, C.ink, { tracking: 2.8 })
-  txt(p, PAGE_W - M - 600, 58, 600, 'EVERY MAP IN THIS ISSUE, ON ONE COUNTRY', MONO(14), 18, C.ink, { tracking: 2.8, align: 'right' })
+  // who made it, first names A to Z, where the cover used to say what the film shows
+  txt(p, PAGE_W - M - 600, 58, 600, 'BOGDAN, DIOGO, MÁTÉ, MORRISON AND NAZAR', MONO(14), 18, C.ink, { tracking: 2.8, align: 'right' })
   p.add(new CoverTitle({ x: M - 4, y: 112, w: 580, h: 640 }, TITLE_STYLE))
 
-  const foot = 1250
-  txt(p, M, foot, 360, 'Why the Netherlands built too few homes for too many people, and what it cost a generation.', SANS(400, 19), 26, C.ink)
+  const foot = 1236
+  txt(p, M, foot + 30, 360, 'The Netherlands did not build enough homes for all its people. How that happened, and what it cost a whole generation.', SANS(400, 19), 26, C.ink)
+  // the contents: each chapter as its own pages set it; a click turns to its cover
   const cx = M + 440
-  txt(p, cx, foot + 2, 400, 'ON THE COVER', MONO(11.5), 16, C.ink2, { tracking: 2.2 })
-  let yy = foot + 28
-  for (const [n, s] of [
-    ['05', 'Where the people are'],
-    ['09', 'Protected nature, and where nitrogen bites'],
-    ['11', 'Where the grid is full'],
-    ['20', 'The wave'],
-    ['26', 'Where would 384,000 homes go?'],
-  ]) {
-    txt(p, cx, yy + 1, 30, n, MONO(12), 20, C.ink2)
-    yy = txt(p, cx + 34, yy, 380, s, SANS(500, 14.5), 20, C.ink) + 3
-  }
+  txt(p, cx, foot + 2, 400, 'IN THIS ISSUE', MONO(11.5), 16, C.ink2, { tracking: 2.2 })
+  CHAPTERS.forEach((c, i) => p.add(new ChapterLink({ x: cx, y: foot + 26 + i * 50, w: 400, h: 50 }, c, i === CHAPTERS.length - 1)))
   return p
 }
 
@@ -1509,7 +1501,7 @@ function finalCover() {
   p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, sky), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, sky))
   txt(p, M, 150, PAGE_W - 2 * M, 'Ran Out of Room', serif(500, 96), 100, sky, { tracking: -2, align: 'center' })
   txt(p, M, 262, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 22), 26, sky, { tracking: 1, align: 'center' })
-  txt(p, M, PAGE_H - 44, PAGE_W - 2 * M, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 15, true), 20, C.ink, { align: 'right' })
+  txt(p, M, PAGE_H - 44, PAGE_W - 2 * M, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 15, true), 20, '#ffffff', { align: 'right' })
   return p
 }
 

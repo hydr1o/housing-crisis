@@ -62,6 +62,8 @@ export class FilmLoop extends El {
   private seen = -1e9
   private lastTime = -1
   private left = 0
+  /** when the last play ended and the film came to rest (null while it plays or has yet to) */
+  restedAt: number | null = null
 
   constructor(box: { x: number; y: number; w: number; h: number }, src: string, private plays = 2) {
     super(box)
@@ -94,7 +96,12 @@ export class FilmLoop extends El {
     })
     v.addEventListener('ended', () => {
       if (this.left > 0) this.again()
+      else this.restedAt = performance.now()
     })
+    // a film that never loads must not keep what waits on it hidden
+    setTimeout(() => {
+      if (!this.ready) this.restedAt ??= performance.now()
+    }, 6000)
     v.addEventListener('seeked', () => {
       this.fresh = true
     })
@@ -133,6 +140,7 @@ export class FilmLoop extends El {
   /** Plays it `plays` times from the start. */
   private start() {
     this.left = this.plays
+    this.restedAt = REDUCED ? -1e9 : null
     if (!this.ready) return
     this.again()
   }
@@ -153,6 +161,7 @@ export class FilmLoop extends El {
 
   /** Shows the last frame, still. */
   private hold() {
+    this.restedAt ??= -1e9
     const v = this.video
     v.pause()
     v.currentTime = Math.max(0, v.duration - 0.02)

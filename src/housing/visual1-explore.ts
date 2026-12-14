@@ -879,6 +879,9 @@ class MapHalf extends El {
 
 // --- the EU bar chart --------------------------------------------------------------------------
 
+/** The capped scale's top: about 40% above the second-densest country (the Netherlands). */
+const capOf = (eu: { density: number }[]) => (eu[1]?.density ?? eu[0].density) * 1.4
+
 /** EU countries by density, densest first. Hover highlights one and mutes the rest, with a
  * tooltip; the Netherlands is the one shown otherwise. With the map open, the municipality last
  * pointed at slides into the row where its density would rank. */
@@ -962,7 +965,11 @@ class Bars extends El {
     })
     this.slotX = step(this.slotX, slot * pitch)
     this.slotW = step(this.slotW, on ? 1 : 0)
-    const most = Math.max(d.eu[0].density, on && state.muni ? state.muni.density : 0)
+    // Malta (1,817) would dwarf the rest and hide that the Netherlands is nearly five times the EU
+    // average: the scale stops a little above the second country and Malta's bar is broken. A
+    // municipality denser than Malta lifts the cap: every bar at its true height.
+    const muni = on && state.muni ? state.muni.density : 0
+    const most = muni > d.eu[0].density ? muni : capOf(d.eu)
     this.scaleMax = this.scaleMax ? step(this.scaleMax, most) : most
     return moving
   }
@@ -973,9 +980,10 @@ class Bars extends El {
     if (!this.xs.length) this.animate()
     const top = 30
     const base = this.h - 92
-    // one scale for every bar, no breaks: it grows to take in a municipality denser than Malta,
-    // and every country shrinks with it
-    const y = (v: number) => base - (v / this.scaleMax) * (base - top)
+    // one scale for every bar; a bar above it (Malta, or a municipality) is cut at the top with a
+    // break and its value. It grows to take in a municipality denser than Malta, uncapped.
+    const y = (v: number) => base - (Math.min(v, this.scaleMax) / this.scaleMax) * (base - top)
+    const broken: { x: number; w: number; v: number; color: string }[] = []
     const pitch = this.pitch()
     const bw = pitch * 0.56
     const active = this.active()
@@ -988,6 +996,8 @@ class Bars extends El {
       ctx.globalAlpha = 0.35 + 0.65 * Math.min(1, e / 0.75)
       ctx.fillStyle = isActive ? BLUE : i === nl ? NL_SOFT : PALE
       ctx.fillRect(x, y(c.density), bw, base - y(c.density))
+      if (c.density > this.scaleMax * 1.01) broken.push({ x, w: bw, v: c.density, color: isActive ? BLUE : C.ink2 })
+      else if (isActive && this.hover === null) label(ctx, fmt(Math.round(c.density)), x + bw / 2, y(c.density) - 7, sans(700, 12.5), BLUE, 'center', 3)
       ctx.globalAlpha = 1
       // the name, tilted
       ctx.save()
@@ -1005,12 +1015,29 @@ class Bars extends El {
       ctx.globalAlpha = this.slotW
       ctx.fillStyle = RED
       ctx.fillRect(x, y(m.density), bw * this.slotW, base - y(m.density))
+      if (m.density > this.scaleMax * 1.01) broken.push({ x, w: bw * this.slotW, v: m.density, color: RED })
       ctx.save()
       ctx.translate(x + bw / 2 + 3, base + 12)
       ctx.rotate(-Math.PI / 4)
       label(ctx, display(m.name), 0, 0, sans(700, 12.5), RED, 'right')
       ctx.restore()
       ctx.globalAlpha = 1
+    }
+
+    // the broken bars: two paper-coloured cuts near the top, and the true value over the bar
+    for (const b of broken) {
+      const cy = top + 16
+      ctx.save()
+      ctx.strokeStyle = C.paper
+      ctx.lineWidth = 2.6
+      for (const dy of [-3.5, 3.5]) {
+        ctx.beginPath()
+        ctx.moveTo(b.x - 3, cy + dy + 4)
+        ctx.lineTo(b.x + b.w + 3, cy + dy - 4)
+        ctx.stroke()
+      }
+      ctx.restore()
+      label(ctx, fmt(Math.round(b.v)), b.x + b.w / 2, top - 8, sans(700, 12.5), b.color, 'center', 3)
     }
 
     // the EU average

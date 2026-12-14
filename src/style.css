@@ -124,7 +124,7 @@ html, body {
 .top, .hint, .controls, .gaze-control { transition: opacity 0.6s ease; }
 .intro .top, .intro .hint, .intro .controls, .intro .gaze-control { opacity: 0; pointer-events: none; }
 
-/* the 1974 newspaper: the way back and the magazine's note, beside the sheet */
+/* the Building Years supplement: the way back, beside the sheets */
 .paper-ui {
   position: absolute;
   z-index: 3;
@@ -148,9 +148,4 @@ html, body {
 }
 .paper-back:hover, .paper-back:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; }
 .paper-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-.paper-hand { font: 500 24px/1.15 "Caveat", cursive; color: #1c4fa8; margin: 22px 0 14px; }
-.paper-next { margin: 0; font-size: 14px; color: var(--ink); }
-.paper-next b, .paper-next span, .paper-next small { display: block; }
-.paper-next span { font-weight: 500; font-size: 15px; margin: 4px 0; white-space: pre-line; }
-.paper-next small { color: var(--muted); font-size: 12px; }
 .paper-ui.on ~ .controls .nav, body:has(.paper-ui.on) #prev, body:has(.paper-ui.on) #next { visibility: hidden; }

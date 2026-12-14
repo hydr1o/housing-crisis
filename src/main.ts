@@ -8,7 +8,8 @@ import { focus } from './housing/canvas/focus'
 import { buildHousingIssue } from './housing/magazine'
 import { createIntro } from './intro'
 import { createPaperSwap } from './paperSwap'
-import { NEWS_W } from './housing/visual2'
+import { onGoToPage } from './housing/nav'
+import { NEWS_W } from './housing/newspaper-pages'
 import { PAGE_H, PAGE_W, PageCanvas } from './page/PageCanvas'
 import './style.css'
 
@@ -147,7 +148,9 @@ async function start() {
   // zoomed in, the shadow map follows the view and the paper shows finer grain
   const focusShadow = shadowFocus(sun, camera)
   // the 1974 newspaper, which takes the magazine's place when visual 2's "Why?" is asked
-  const paper = createPaperSwap({ scene, magazine, magazineShadow: floatShadow, anisotropy, onSwap: () => fitAll() })
+  const paper = createPaperSwap({ scene, renderer, camera, sunPosition, magazine, magazineShadow: floatShadow, anisotropy, onSwap: () => fitAll() })
+  // a page's own links (the cover's chapter list) turn the magazine
+  onGoToPage((n) => paper.active || magazine.goTo(n))
 
   // --- camera framing and zoom --------------------------------------------------------------
   // At zoom 1 the pages fill the window. Zoom and pan ease toward their targets every frame,
@@ -264,7 +267,7 @@ async function start() {
     // the newspaper, sharper as the zoom settles in
     if (paper.active && (settled > 0.3 || goal.z > view.z)) {
       const px = fit * Math.max(view.z, goal.z) * renderer.getPixelRatio() * paper.width * 1.05
-      paper.sharpen([1, 1.5, 2, 2.5].find((v) => v * NEWS_W >= px) ?? 2.5)
+      paper.sharpen([1, 1.5, 2].find((v) => v * NEWS_W >= px) ?? 2)
     }
     // draw pending re-renders a slice at a time, open pages first; at most one finished page
     // swaps in per frame, so two big texture uploads never land in the same frame
@@ -596,7 +599,7 @@ async function start() {
       }
     }
     intro.update(dt)
-    paper.update(dt)
+    paper.update(dt, now)
     frame(dt)
     sharpen(dt)
     magazine.tick(now)

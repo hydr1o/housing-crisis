@@ -1274,213 +1274,6 @@ function wrapLines(ctx: CanvasRenderingContext2D, s: string, font: string, w: nu
   return out
 }
 
-// --- the 1974 clipping ---------------------------------------------------------------------------------
-
-const FELL = (size: number, italic = false) => `${italic ? 'italic ' : ''}400 ${size}px "IM Fell English"`
-const ANTONIO = (size: number) => `600 ${size}px "Antonio"`
-const NEWS = '#1d1d1b'
-const NEWSPRINT = '#e7e4dc'
-
-/** The broadsheet's size: a little taller than wide, as a newspaper page is. */
-export const NEWS_W = 1472
-export const NEWS_H = 1840
-
-/** The photographs, with captions that say only what each picture shows. */
-const PHOTOS = {
-  aerial: { src: import.meta.env.BASE_URL + 'images/newspaper/construction4.jpg', caption: 'From the air: a new district on open land, street by street.' },
-  lelystad: { src: import.meta.env.BASE_URL + 'images/newspaper/construction6.jpg', caption: 'Lelystad: on bare sand, a sign and a spade.' },
-  woonwijk: { src: import.meta.env.BASE_URL + 'images/newspaper/construction3.jpg', caption: 'A sign for the new “Woonwijk” goes up by a row of new houses.' },
-  works: { src: import.meta.env.BASE_URL + 'images/newspaper/construction1.jpg', caption: 'Cranes over a deep cutting in the city.' },
-  frame: { src: import.meta.env.BASE_URL + 'images/newspaper/construction2.jpg', caption: 'A concrete frame rises, floor by floor.' },
-  flats: { src: import.meta.env.BASE_URL + 'images/newspaper/construction5.jpg', caption: 'New flats along a city street.' },
-}
-type PhotoKey = keyof typeof PHOTOS
-
-/**
- * A newspaper page from January 1974, which takes the magazine's place when "Why?" is asked:
- * grey newsprint, black ink, archive photographs. It is a reconstruction, and says so in its
- * footer (the magazine says so too, beside it): the paper and its masthead are invented; every
- * number in it is CBS's (82235).
- */
-class Clipping extends WithData {
-  private grain: { k: number; canvas: HTMLCanvasElement } | null = null
-  constructor(box: Box, private photos: Record<PhotoKey, HTMLImageElement>) {
-    super(box)
-  }
-
-  /** Newsprint: the sheet with fibres and specks, drawn once per scale. */
-  private sheet(k: number) {
-    if (this.grain?.k === k) return this.grain.canvas
-    const c = document.createElement('canvas')
-    c.width = Math.ceil(this.w * k)
-    c.height = Math.ceil(this.h * k)
-    const g = c.getContext('2d')!
-    g.scale(k, k)
-    g.fillStyle = NEWSPRINT
-    g.fillRect(0, 0, this.w, this.h)
-    const rnd = d3.randomLcg(7)
-    for (let i = 0; i < 5200; i++) {
-      g.fillStyle = `rgba(60, 55, 45, ${0.03 + rnd() * 0.05})`
-      g.fillRect(rnd() * this.w, rnd() * this.h, 0.6 + rnd() * 1.6, 0.6 + rnd() * 0.8)
-    }
-    this.grain = { k, canvas: c }
-    return c
-  }
-
-  protected paint(ctx: CanvasRenderingContext2D, d: Data) {
-    const t = ctx.getTransform()
-    const k = Math.min(2.5, Math.hypot(t.a, t.b))
-    ctx.drawImage(this.sheet(k), 0, 0, this.w, this.h)
-    const homes = (y: number) => fmt(d.years.find((b) => b.year === y)?.homes ?? 0)
-    const P = 56
-    const W = this.w - 2 * P
-    const gut = 28
-
-    // the masthead
-    label(ctx, 'The Building Year', this.w / 2, 120, FELL(104), NEWS, 'center')
-    ctx.fillStyle = NEWS
-    ctx.fillRect(P, 146, W, 3)
-    ctx.fillRect(P, 152, W, 1)
-    label(ctx, 'AMSTERDAM', P, 174, sans(600, 13), NEWS)
-    label(ctx, 'SATURDAY 12 JANUARY 1974', this.w / 2, 174, sans(600, 13), NEWS, 'center')
-    label(ctx, 'HOUSING · BUILDING · TOWNS', this.w - P, 174, sans(600, 13), NEWS, 'right')
-    ctx.fillRect(P, 186, W, 1)
-
-    // the headline and the deck
-    label(ctx, `${homes(1973)} NEW HOMES IN ONE YEAR`, P, 288, ANTONIO(92), NEWS)
-    label(ctx, 'A record. Never has the country built so fast, and still the waiting lists have not gone.', P, 336, FELL(31, true), NEWS)
-
-    // the lead photo, and the story beside it, then on down the first column
-    const lead = { x: P, y: 370, w: 840, h: 500 }
-    this.photo(ctx, 'aerial', lead.x, lead.y, lead.w, lead.h)
-    const col = (W - 2 * gut) / 3
-    const cx = [P, P + col + gut, P + 2 * (col + gut)]
-    const rowB = lead.y + lead.h + 64
-    const rowC = 1418
-    const body = [
-      `AMSTERDAM. The Netherlands finished ${homes(1973)} new homes last year, more than in any year before. In 1945, at the end of the war, it completed ${homes(1945)}. Ten years ago, in 1963, it finished ${homes(1963)}.`,
-      'Since the war ministers have called the housing shortage public enemy number one, and building it away has been national policy. Much of last year’s building was done with state support: housing-act homes, let by housing associations and municipalities, and premium homes for buyers.',
-      'Demand keeps growing. The children of the baby boom that followed the war are in their twenties now and setting up homes of their own, and households keep getting smaller.',
-      'New towns take the overflow of the crowded cities. Zoetermeer, a village near The Hague, is turning into a town. Lelystad is rising on the new polder, and on Southern Flevoland, dry land since 1968, plans are being drawn for a new city.',
-      'Builders are less cheerful about the year ahead. The oil crisis has made for a hard winter of car-free Sundays and rising prices, and money for building is getting dearer.',
-    ]
-    // the story runs beside the lead photo, then on at the head of the first column
-    const frames = [
-      { x: lead.x + lead.w + gut, y: lead.y + 20, w: W - lead.w - gut, bottom: lead.y + lead.h + 10 },
-      { x: cx[0], y: rowB, w: col, bottom: rowC - 60 },
-    ]
-    const font = serif(400, 19)
-    const lh = 27
-    let f = 0
-    let y = frames[0].y
-    for (const para of body) {
-      let rest = para
-      while (rest && f < frames.length) {
-        if (y > frames[f].bottom) {
-          f++
-          if (f >= frames.length) break
-          y = frames[f].y
-        }
-        const fr = frames[f]
-        const line = wrapLines(ctx, rest, font, fr.w)[0]
-        label(ctx, line, fr.x, y, font, NEWS)
-        rest = rest.slice(line.length).trimStart()
-        y += lh
-      }
-      y += 10
-    }
-    if (f >= frames.length) console.warn('broadsheet: the story runs out of room')
-
-    // column rules
-    ctx.fillStyle = NEWS
-    for (const x of [cx[1] - gut / 2, cx[2] - gut / 2]) ctx.fillRect(x - 0.4, rowB - 24, 0.8, rowC - 40 - (rowB - 24))
-    ctx.fillRect(lead.x + lead.w + gut / 2 - 0.4, lead.y, 0.8, lead.h + 30)
-
-    // the first column: the figures, under the end of the story
-    let fy = (f === 0 ? rowB : y) + 30
-    label(ctx, 'HOMES FINISHED', cx[0], fy, ANTONIO(30), NEWS)
-    ctx.fillStyle = NEWS
-    ctx.fillRect(cx[0], fy + 10, col, 2)
-    fy += 40
-    for (const yr of [1945, 1950, 1955, 1963, 1968, 1972, 1973]) {
-      label(ctx, String(yr), cx[0], fy, serif(yr === 1973 ? 600 : 400, 19), NEWS)
-      label(ctx, homes(yr), cx[0] + col, fy, serif(yr === 1973 ? 600 : 400, 19), NEWS, 'right')
-      ctx.fillStyle = 'rgba(29, 29, 27, 0.35)'
-      ctx.fillRect(cx[0], fy + 9, col, 0.6)
-      fy += 28
-    }
-    label(ctx, 'Central Bureau of Statistics', cx[0], fy + 8, FELL(15, true), NEWS)
-
-    // the middle column: Lelystad, tall; the right: the sign going up, and the shortage set large
-    this.photo(ctx, 'lelystad', cx[1], rowB - 8, col, 400)
-    this.photo(ctx, 'woonwijk', cx[2], rowB - 8, col, 272)
-    const qy = rowB - 8 + 272 + 74
-    ctx.fillStyle = NEWS
-    ctx.fillRect(cx[2], qy, col, 2)
-    wrapLines(ctx, 'Public enemy number one: the housing shortage', FELL(38, true), col).forEach((s, i) => label(ctx, s, cx[2], qy + 46 + i * 42, FELL(38, true), NEWS))
-
-    // along the foot, three more pictures of the building
-    ctx.fillStyle = NEWS
-    ctx.fillRect(P, rowC - 30, W, 2)
-    label(ctx, 'THE COUNTRY AT WORK', P, rowC + 2, ANTONIO(26), NEWS)
-    const ph = 292
-    this.photo(ctx, 'works', cx[0], rowC + 22, col, ph)
-    this.photo(ctx, 'frame', cx[1], rowC + 22, col, ph)
-    this.photo(ctx, 'flats', cx[2], rowC + 22, col, ph)
-
-    // the footer: what this is
-    ctx.fillStyle = NEWS
-    ctx.fillRect(P, this.h - 44, W, 1)
-    label(ctx, 'A reconstruction made for The Housing Issue, 2026: not a real newspaper. The figures are CBS’s (82235).', P, this.h - 22, sans(500, 12.5), NEWS)
-  }
-
-  /** A photograph, cropped to fill its frame, with its caption under it. */
-  private photo(ctx: CanvasRenderingContext2D, key: PhotoKey, x: number, y: number, w: number, h: number) {
-    const img = this.photos[key]
-    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight)
-    const sw = w / s
-    const sh = h / s
-    ctx.save()
-    // newsprint takes ink darker and flatter than a print
-    ctx.filter = 'grayscale(1) contrast(1.08) brightness(0.96)'
-    ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h)
-    ctx.restore()
-    ctx.fillStyle = 'rgba(231, 228, 220, 0.12)'
-    ctx.fillRect(x, y, w, h)
-    ctx.strokeStyle = NEWS
-    ctx.lineWidth = 1
-    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
-    wrapLines(ctx, PHOTOS[key].caption, FELL(16, true), w).forEach((s, i) => label(ctx, s, x, y + h + 20 + i * 19, FELL(16, true), NEWS))
-  }
-}
-
-/**
- * The broadsheet, ready to draw: its photographs and the data are loaded first. Returns a drawer
- * for a canvas at a given scale, and the figures the magazine's note beside it quotes.
- */
-export async function broadsheet() {
-  const img = (src: string) =>
-    new Promise<HTMLImageElement>((resolve, reject) => {
-      const i = new Image()
-      i.onload = () => resolve(i)
-      i.onerror = reject
-      i.src = src
-    })
-  const keys = Object.keys(PHOTOS) as PhotoKey[]
-  const [d, ...images] = await Promise.all([load(), ...keys.map((k) => img(PHOTOS[k].src))])
-  const photos = Object.fromEntries(keys.map((k, i) => [k, images[i]])) as Record<PhotoKey, HTMLImageElement>
-  const el = new Clipping({ x: 0, y: 0, w: NEWS_W, h: NEWS_H }, photos)
-  const homes = (y: number) => fmt(d.years.find((b) => b.year === y)?.homes ?? 0)
-  return {
-    draw(ctx: CanvasRenderingContext2D, scale: number) {
-      ctx.setTransform(scale, 0, 0, scale, 0, 0)
-      ctx.clearRect(0, 0, NEWS_W, NEWS_H)
-      el.render(ctx)
-    },
-    after: `1974: ${homes(1974)}\n1980: ${homes(1980)}\n1990: ${homes(1990)}`,
-  }
-}
-
 // --- the spread -------------------------------------------------------------------------------------
 
 const ALT =
@@ -1502,6 +1295,9 @@ export function constructionSpread(): [PageCanvas, PageCanvas] {
   // the chapter's label, as on visual 1, then the title on one line, close under it: Syne at
   // the full measure is about 53 px, its capitals about 34 tall
   L.add(new ChapterLabel({ x: M, y: 112, w: 600, h: 30 }))
+  // Jack's film along the foot; the blue questions wait until he has his notebook out and it stops
+  const film = new FilmLoop({ x: 0, y: PAGE_H - Math.round((PAGE_W * 696) / 1664), w: PAGE_W, h: Math.round((PAGE_W * 696) / 1664) }, import.meta.env.BASE_URL + 'video/jack-wall.mp4', 1)
+  const afterJack = () => film.restedAt
   const titleTop = 152
   L.add(new Title({ x: M, y: titleTop, w: W, h: 40 }, 'Construction of the Netherlands'))
 
@@ -1542,7 +1338,7 @@ export function constructionSpread(): [PageCanvas, PageCanvas] {
   // "Influence?" beside the materials strip's name
   const mctx = document.createElement('canvas').getContext('2d')!
   mctx.font = sans(700, 14)
-  L.add(new Door(hx + mctx.measureText('Material prices').width + 12, strips.y + 17, 'Influence?', () => openPipe('cost'), { id: 'v2-influence', size: 25, delay: 0.5 }))
+  L.add(new Door(hx + mctx.measureText('Material prices').width + 12, strips.y + 17, 'Influence?', () => openPipe('cost'), { id: 'v2-influence', size: 25, delay: 0.45, appearAt: afterJack }))
 
   // the pipeline gap, set large, with its door
   const gy = strips.y + 316 + 4
@@ -1552,9 +1348,9 @@ export function constructionSpread(): [PageCanvas, PageCanvas] {
   const bigW = mctx.measureText(big).width
   txt(L, hx, gy, bigW + 10, big, sans(800, 54), 56)
   txt(L, hx + bigW + 20, gy + 6, hw - bigW - 20, 'more homes permitted than finished since 2015 (CBS 86098)', sans(500, 15), 19, C.ink2)
-  L.add(new Door(hx + bigW + 20, gy + 72, 'Where are they?', () => openPipe('gap'), { id: 'v2-gap', size: 27, delay: 1 }))
+  L.add(new Door(hx + bigW + 20, gy + 72, 'Where are they?', () => openPipe('gap'), { id: 'v2-gap', size: 27, delay: 0.9, appearAt: afterJack }))
 
-  L.add(new FilmLoop({ x: 0, y: filmTop, w: PAGE_W, h: fh }, import.meta.env.BASE_URL + 'video/jack-wall.mp4', 1))
+  L.add(film)
   // the snowy peak at the top of the film, at (650, 224) in the clip's 1664 × 696 picture
   const k = PAGE_W / 1664
   L.add(new MountainNote(675 * k, filmTop + 238 * k))
@@ -1566,7 +1362,7 @@ export function constructionSpread(): [PageCanvas, PageCanvas] {
   ry = txt(R, M, ry + 4, W, 'New homes completed in the Netherlands each year, 1926–2025. Point at a year, or at an era below the axis.', sans(400, 15), 20, C.ink2)
   const chart = new CenturyBars({ x: M, y: ry + 20, w: W, h: 600 })
   R.add(chart)
-  const why = new Door(M + 900, chart.y + 106, 'Why?', () => openNewspaper(), { id: 'v2-why', size: 32, delay: 0 })
+  const why = new Door(M + 900, chart.y + 106, 'Why?', () => openNewspaper(), { id: 'v2-why', size: 32, delay: 0, appearAt: afterJack })
   chart.onPlace = (x, b) => why.place(x, b)
   R.add(why)
 

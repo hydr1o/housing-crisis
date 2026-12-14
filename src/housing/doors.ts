@@ -94,7 +94,15 @@ export interface DoorOptions {
   delay?: number
   /** when false the door is hidden and takes no pointer (e.g. while its view is closed) */
   enabled?: () => boolean
+  /**
+   * When the door may appear (ms, performance.now()), or null while it must wait: it then writes
+   * itself in, left to right as a pen would, and only then takes the pointer.
+   */
+  appearAt?: () => number | null
 }
+
+/** how long a door takes to write itself in, ms */
+const WRITE = 900
 
 /**
  * A handwritten question that opens something. `x` is the left edge, `baseline` the text's
@@ -123,7 +131,26 @@ export class Door extends El {
       },
       click: () => this.onOpen(),
     }
-    this.ambient = (t) => this.hint(t)
+    this.ambient = (t) => {
+      const w = this.written()
+      if (w !== this.lastWritten) {
+        this.lastWritten = w
+        this.invalidate()
+        return true
+      }
+      return w >= 1 && this.hint(t)
+    }
+  }
+
+  private lastWritten = -1
+  /** how far the door has written itself in, 0 to 1 */
+  written(now = performance.now()) {
+    const at = this.opts.appearAt
+    if (!at) return 1
+    const a = at()
+    if (a === null) return 0
+    const t = clamp01((now - a - (this.opts.delay ?? 0) * 1000) / WRITE)
+    return t * t * (3 - 2 * t)
   }
 
   /** Places the door again (when a chart's scale arrives). */
@@ -142,7 +169,7 @@ export class Door extends El {
 
   hit(px: number, py: number) {
     if (this.opts.enabled && !this.opts.enabled()) return false
-    if (this.v('opacity') < 0.5) return false
+    if (this.v('opacity') < 0.5 || this.written() < 0.8) return false
     return super.hit(px, py)
   }
 
@@ -168,12 +195,28 @@ export class Door extends El {
   protected draw(ctx: CanvasRenderingContext2D) {
     if (!handReady()) return
     if (this.opts.enabled && !this.opts.enabled()) return
+    const k = this.written()
+    if (k <= 0) return
     const base = this.size * 0.82
     ctx.shadowColor = 'transparent'
     ctx.font = hand(this.size)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
     ctx.fillStyle = this.color
+    if (k < 1) {
+      // written in: a soft-edged wipe left to right, the ink settling from a little lighter
+      const edge = this.size * 1.2
+      const x = -edge + (this.w + 2 * edge) * k
+      const g = ctx.createLinearGradient(x - edge, 0, x, 0)
+      g.addColorStop(0, this.color)
+      g.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.save()
+      ctx.globalAlpha *= 0.4 + 0.6 * k
+      ctx.fillStyle = g
+      ctx.fillText(this.text, 4, base)
+      ctx.restore()
+      return
+    }
     ctx.fillText(this.text, 4, base)
     penLine(ctx, 3, this.w - 2, base + this.size * 0.16, Math.min(1, this.v('ul')), this.color, Math.max(1.6, this.size * 0.075))
   }

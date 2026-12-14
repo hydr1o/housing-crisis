@@ -1,0 +1,59 @@
+# Polish pass — plan and log
+
+Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is ticked when it is done and checked in a screenshot. Notes under an item record what was changed and where.
+
+## 1. Cover and controls (p.1)
+- [x] 1a. Top right: replace "EVERY MAP IN THIS ISSUE, ON ONE COUNTRY" with the names, A–Z: "DIOGO, BOGDAN, MÁTÉ, MORRISON AND NAZAR" (alphabetical: Bogdan, Diogo, Máté, Morrison, Nazar).
+- [x] 1b. "On the cover" becomes the three chapters, each in its own chapter-cover face and colour (one: Background, blue; two: Demand, red; three: A way out). A click on a chapter turns to its cover.
+- [x] 1c. Rewrite the standfirst in simpler words (humanizer pass).
+
+## 2. Visual 1, Making Room (pp 4-5)
+- [x] 2a. EU density bars: cap Malta (break mark + its real value) so the NL vs EU-average gap reads. When the map is opened and a province is picked whose density beats Malta, no bar is capped: real scale.
+
+## 3. Visual 2, Construction (pp 6-7)
+- [x] 3a. The blue handwritten labels appear only after Jack takes out his notebook and the film stops, with a soft staggered reveal.
+- [x] 3b. The "Why?" newspaper: a two-page spread of thin newsprint, rendered with the magazine's own paper shaders, which opens gently on load. Texture, grain, believable newspaper type.
+- [x] 3c. Content: a documentary account (why so many homes were built in the 1960s–70s) instead of a fictional article, so no "not a real newspaper" disclaimer is needed. Side panel on white, no clutter ("What came next" panel removed or redesigned).
+
+## 4. Visual 3, Nitrogen (pp 8-9)
+- [ ] 4a. Detailed map: drop the "257,000 times today's limit" comparison. 0.005 mol is the per-project threshold, not an area limit.
+- [ ] 4b. Permits: separate the building permit from the extra nature assessment (Wnb/ecology), rewrite "homes have a permit, not started" and "homes waiting nearby" so it says what they wait for and why.
+- [ ] 4c. Province borders: use the wave map's detailed geometry on every map that draws provinces.
+- [ ] 4d. Overload colour: red instead of black, so habitats read green on red.
+
+## 5. Visual 5, The Shortage (pp 13-14)
+- [ ] 5a. KPI pair: 384,000 and 4.6% (the shortage as a share of the stock) instead of 26.5%.
+
+## 6. Rent (pp 18-19)
+- [ ] 6a. No flash of the finished picture on turning to the page: start empty, then animate.
+
+## 7. The wave (pp 20-21)
+- [ ] 7a. No grey flash: hold the opening animation until the data is loaded.
+
+## 8. Chapter 3 cover (pp 22-23)
+- [ ] 8a. Optimise (lags).
+
+## 9. Forecasts (pp 24-25)
+- [ ] 9a. Left chart: subtle, thinner bars, no heavy outlines, fits the photographic background.
+- [ ] 9b. Right page: heavier, bigger numerals in the Forecasts style, better fan chart, bigger sliders with bigger titles, the pink range shown from the start on both sides.
+- [ ] 9c. Two design options for the right page (A/B toggle), refined, for the user to pick.
+
+## 10. Room for 384,000 (pp 26-27)
+- [ ] 10a. Label "chapter three A way out" as on Forecasts, instead of "MODEL · WHERE TO BUILD".
+- [ ] 10b. Restyle to match the other visuals (less generic UI).
+
+## 11. Back cover (p.28)
+- [ ] 11a. Title matches the front cover (Six Caps), one line; top rule removed.
+- [ ] 11b. "THE HOUSING ISSUE" in the front cover's face (DM Mono).
+- [ ] 11c. Names centred, the main emphasis, A–Z by surname: Morrison Sodiko? → order: Luchita, Peres, Pires, Sodiko, Tropanets, Weiger. Lit by the film's changing light.
+- [ ] 11d. The rule above the film: thinner, with side margins.
+- [ ] 11e. Everything inside a white frame.
+- [x] 11f. Lars von Trier credit in white (asked mid-task).
+
+## Log
+- 14 Dec: branch `polish`, headless screenshot helper (playwright-core + Chrome; Chrome extension not connected).
+- 11f done: back-cover film credit in white.
+- 1 done: names top right (first names A–Z, as given: one "Diogo"); "In this issue" lists the three chapters in their own faces (ChapterLink in cover.ts), a click turns there (new src/housing/nav.ts, wired in main.ts). Standfirst: "The Netherlands did not build enough homes for all its people. How that happened, and what it cost a whole generation."
+- 2 done: EU bars capped at 1.4× the Netherlands; Malta broken with two cuts and "1,817"; NL labelled "530". A municipality denser than Malta lifts the cap and every bar shows true height (visual1-explore.ts, Bars).
+- 3a done: FilmLoop.restedAt; Door gets `appearAt` and writes itself in (soft left-to-right wipe) after Jack stops with his notebook; all three visual 2 doors wait for it.
+- 3b/3c done: "The Building Years", a four-page newsprint supplement (src/housing/newspaper-pages.ts) on its own LeafThroughObject (paperSwap.ts) with thin-paper settings and the magazine's paper shading (refinePaper); lands closed, opens by itself on its spread; drag or arrows turn it. Documentary text in the past tense, CBS counts, halftone Anefo photos, justified auto-fitted columns. Side panel is only "Back to the magazine". Old Clipping/broadsheet removed from visual2.ts.
