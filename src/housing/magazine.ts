@@ -221,7 +221,7 @@ function spark(kind: 'price' | 'income' | 'built', key: string): Paint {
 function cover() {
   const p = page(
     0,
-    'Cover: The Country That Ran Out of Room. A short, grainy film runs through every map in the issue on one outline of the Netherlands: density, protected nature and nitrogen, the full power grid, current running between the towns at night, people moving between municipalities, the wave of house prices, and the white-card model with Amsterdam’s planned homes in red; it ends on density by municipality.',
+    'Cover: The Country That Ran Out of Room. A short, grainy film runs through every map in the issue on one outline of the Netherlands: density, protected nature and nitrogen, the full power grid, current crackling between the towns at night, people moving between municipalities, the wave of house prices, and the white-card model with the planned homes of Amsterdam, Rotterdam, The Hague and Utrecht in red; it ends on density by municipality.',
     'The Housing Issue. The Country That Ran Out of Room.',
     false,
   )

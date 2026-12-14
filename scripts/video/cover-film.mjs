@@ -9,6 +9,9 @@
 // round. It is added, not overlaid (an overlay vanishes on the paper's white and the night's black),
 // and encoded with x264's grain tuning, so the grain survives the encoder.
 //
+// Heavy on memory (a large canvas per map, a blur per frame, grain that barely compresses): run it
+// on its own. PRESET=slow encodes a little smaller at much more memory.
+//
 //   npx vite --port 5178 &                    # the dev server serves the render page
 //   PLAYWRIGHT=/path/to/playwright-core/index.mjs node scripts/video/cover-film.mjs [--frames N] [--stills 1,5.4,12]
 import { spawn, spawnSync } from 'node:child_process'
@@ -67,7 +70,7 @@ run([
     '[1:v]fps=24,format=gray,hflip,vflip,crop=1472:392:448:0[bot];' +
     '[top][bot]vstack=inputs=2:shortest=1,split=4[a][b][c][d];[b]hflip[b2];[c]vflip[c2];[d]hflip,vflip[d2];' +
     `[a][b2][c2][d2]concat=n=4:v=1,eq=contrast=${GRAIN_GAIN}`,
-  '-c:v', 'libx264', '-crf', '6', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', plate,
+  '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-threads', '4', '-pix_fmt', 'yuv420p', plate,
 ])
 
 const n = Math.min(FRAMES, limit)
@@ -79,7 +82,7 @@ const ff = spawn('ffmpeg', [
   '-filter_complex',
   `[0:v]format=gbrp[film];[1:v]format=gbrp[g];[film][g]blend=all_mode=grainmerge:shortest=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]`,
   '-map', '[v]', '-frames:v', String(n),
-  '-c:v', 'libx264', '-preset', 'slow', '-tune', 'grain', '-crf', String(process.env.CRF ?? 32), '-pix_fmt', 'yuv420p',
+  '-c:v', 'libx264', '-preset', process.env.PRESET ?? 'medium', '-threads', '4', '-tune', 'grain', '-crf', String(process.env.CRF ?? 32), '-pix_fmt', 'yuv420p',
   // converted with, and tagged as, the matrix browsers read HD video with: no colour cast on the paper
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
   '-movflags', '+faststart', OUT,

@@ -9,10 +9,10 @@
  *   3–6. the four layers of the nitrogen deep dive: overload per area (dissolve), nitrogen per km²
  *      (diagonal wipe), homes waiting nearby (iris from the Veluwe), the provinces' plans (cut)
  *   7. the grid block's dots (stippled in), whose red clears by the year each fix is expected
- *   8. night falls: current runs between the towns as blue light (an impression, not data)
+ *   8. night falls: current crackles between the towns as blue light (an impression, not data)
  *   9. moves between municipalities as glowing arcs (moves.html's routes, drawn for the look)
  *  10. the wave, rolling out from Amsterdam, 2013 to 2025
- *  11. visual 11's white-card model, province by province, Amsterdam's pipeline lit in red
+ *  11. visual 11's white-card model, province by province, the four big cities' pipelines lit red
  *  12. a flip back through all of them, landing on the blue map, where the film rests
  *
  * Colours and data are each visual's own (see the files named at each painter); every map takes
@@ -125,9 +125,9 @@ function layGlow(ctx: CanvasRenderingContext2D, cam: Cam, a = 1, bloom = 1) {
   ctx.clip(wave.all)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalCompositeOperation = 'lighter'
+  // two passes, not three: one wide bloom, then the light (each blur is a whole-frame filter)
   for (const [blur, k] of [
-    [14, 0.75 * bloom],
-    [4, 0.8 * bloom],
+    [9, 1.2 * bloom],
     [0, 1],
   ] as const) {
     ctx.filter = blur ? `blur(${blur}px)` : 'none'
@@ -209,7 +209,7 @@ const plates = new Map<string, HTMLCanvasElement>()
 /** Loads every map's data and paints the static ones. */
 export async function load() {
   const get = (p: string) => fetch(BASE + p).then((r) => r.json())
-  const [map, n2k, v3map, v4grid, wmap, nlTiles, amsTiles, pipeline, moves] = await Promise.all([
+  const [map, n2k, v3map, v4grid, wmap, nlTiles, amsTiles, moves, ...pipelines] = await Promise.all([
     get('data/nl-map-2025.json'),
     get('data/natura2000.json'),
     get('data/v3-map.json'),
@@ -217,8 +217,8 @@ export async function load() {
     get('data/wave-map.json'),
     get('v11/nl/tiles.json'),
     get('v11/amsterdam/tiles.json'),
-    get('v11/amsterdam/pipeline.json'),
     get('moves/moves-2025.json'),
+    ...CITIES.map((c) => get(`v11/${c.id}/pipeline.json`)),
   ])
 
   // visual 1's map: CBS 2025 municipalities and the coast
@@ -260,7 +260,7 @@ export async function load() {
   waveColour = waveColours()
 
   tiles = { nl: nlTiles, ams: amsTiles }
-  marks = amsterdamMarks(pipeline)
+  marks = cityMarks(pipelines)
 
   const centre = new Map(wm.map((m) => [m.id, [bx(m.cx), by(m.cy)] as [number, number]]))
   const people = new Map<string, number>(map.municipalities.map((m: { id: string; people: string }) => [m.id, Number(m.people)]))
@@ -278,8 +278,9 @@ export async function load() {
   }
 }
 
-/** A static map painted once at twice the frame's resolution, in base pixels. */
-const PL = 2
+/** A static map painted once at 1.5 times the frame's resolution, in base pixels (the camera never
+ * comes much closer than 1.2, and five plates at 2x weigh on the renderer's memory). */
+const PL = 1.5
 function plate(paint: (c: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE * PL
@@ -630,32 +631,42 @@ function drawPower(ctx: CanvasRenderingContext2D, cam: Cam, s: number, a = 1) {
     g.lineWidth = trunk ? 0.9 : 0.55
     g.stroke(p)
   }
-  // the current: sparks with tails, running along each wire at its own pace
+  // the current: sparks with tails, each at its own pace, crackling sideways as it runs; a wire
+  // surges and drops out in fits, a few times a second
+  const fr = Math.floor(s * 24)
   const J = 9
   const tails = Array.from({ length: J }, () => new Path2D())
   const heads = new Path2D()
   for (const w of wires) {
     const on = s - w.born - 0.2
     if (on <= 0) continue
-    const count = w.trunk ? 6 : 2 + Math.floor(noise(w.n, 25) * 3)
-    const tail = w.trunk ? 46 : 28
-    const cycle = w.len + tail + 20 + 60 * noise(w.n, 26)
+    const surge = noise(w.n, 50 + Math.floor(s * 7))
+    const level = surge > 0.9 ? 1.6 : 0.25 + 0.85 * surge
+    const count = w.trunk ? 7 : 2 + Math.floor(noise(w.n, 25) * 4)
     for (let q = 0; q < count; q++) {
-      const d = (on * w.speed + (q / count + noise(w.n, 27 + q)) * cycle) % cycle
+      if (noise(w.n * 7 + q, 60 + Math.floor(s * 9)) > level) continue
+      const pace = w.speed * (0.55 + 1.0 * noise(w.n, 70 + q))
+      const tail = (w.trunk ? 46 : 28) * (0.6 + 0.9 * noise(w.n, 80 + q)) * (surge > 0.9 ? 1.5 : 1)
+      const cycle = w.len + tail + 20 + 60 * noise(w.n, 26 + q)
+      const d = (on * pace + (q / count + noise(w.n, 27 + q)) * cycle) % cycle
       if (d - tail > w.len) continue
+      // the tail's points, each thrown off the wire a little, more at the head, new every frame
+      const pts: [number, number][] = []
+      for (let j = 0; j <= J; j++) {
+        const dd = Math.max(0, Math.min(w.len, d - (tail * j) / J))
+        const [x, y] = pointOn(w, dd)
+        const amp = (2.6 * (1 - j / J) + 0.5) * (surge > 0.9 ? 1.8 : 1)
+        pts.push([x + (noise(w.n * 13 + q * 3 + j, fr) - 0.5) * amp, y + (noise(w.n * 17 + q * 5 + j, fr + 0.5) - 0.5) * amp])
+      }
       for (let j = 0; j < J; j++) {
-        const d0 = Math.max(0, Math.min(w.len, d - (tail * (j + 1)) / J))
-        const d1 = Math.max(0, Math.min(w.len, d - (tail * j) / J))
-        if (d1 <= d0) continue
-        const [x0, y0] = pointOn(w, d0)
-        const [x1, y1] = pointOn(w, d1)
-        tails[j].moveTo(x0, y0)
-        tails[j].lineTo(x1, y1)
+        if (d - (tail * j) / J <= 0 || d - (tail * (j + 1)) / J >= w.len) continue
+        tails[j].moveTo(pts[j + 1][0], pts[j + 1][1])
+        tails[j].lineTo(pts[j][0], pts[j][1])
       }
       if (d <= w.len) {
-        const [hx, hy] = pointOn(w, d)
-        heads.moveTo(hx + 1.5, hy)
-        heads.arc(hx, hy, 1.5, 0, Math.PI * 2)
+        const r = 1.1 + 1.2 * noise(w.n + q, fr * 3)
+        heads.moveTo(pts[0][0] + r, pts[0][1])
+        heads.arc(pts[0][0], pts[0][1], r, 0, Math.PI * 2)
       }
     }
   }
@@ -667,19 +678,56 @@ function drawPower(ctx: CanvasRenderingContext2D, cam: Cam, s: number, a = 1) {
   })
   g.fillStyle = 'rgba(225, 240, 255, 1)'
   g.fill(heads)
-  // the big towns: a steady glow, breathing a little
+
+  // arcing: for a frame, a jagged bolt jumps along a few wires at random
+  const bolts = new Path2D()
+  for (let b = 0; b < 7; b++) {
+    if (noise(fr, 90 + b) > 0.55) continue
+    const w = wires[Math.floor(noise(fr, 100 + b) * wires.length)]
+    if (s - w.born < 0.4) continue
+    const steps = 10
+    for (let i = 0; i <= steps; i++) {
+      const [x, y] = pointOn(w, (w.len * i) / steps)
+      const ends = i === 0 || i === steps
+      const x2 = x + (ends ? 0 : (noise(fr * 11 + b, i) - 0.5) * 7)
+      const y2 = y + (ends ? 0 : (noise(fr * 13 + b, i + 0.5) - 0.5) * 9)
+      if (i) bolts.lineTo(x2, y2)
+      else bolts.moveTo(x2, y2)
+    }
+  }
+  g.strokeStyle = 'rgba(190, 225, 255, 0.85)'
+  g.lineWidth = 1.1
+  g.stroke(bolts)
+
+  // the big towns: a glow that stutters, throwing sparks off
+  const sparks = new Path2D()
   for (const t of towns) {
-    const k = clamp01((s - 0.15) / 0.4) * (0.75 + 0.25 * Math.sin(s * 5 + t.seed * 1.7))
+    const k = clamp01((s - 0.15) / 0.4) * (0.55 + 0.45 * noise(t.seed, fr) + (noise(t.seed, fr + 0.3) > 0.93 ? 0.5 : 0))
     const r = t.r * (2.6 + 0.6 * k)
     const grad = g.createRadialGradient(t.x, t.y, 0, t.x, t.y, r * 3)
-    grad.addColorStop(0, `rgba(200, 228, 255, ${0.95 * k})`)
+    grad.addColorStop(0, `rgba(200, 228, 255, ${Math.min(1, 0.95 * k)})`)
     grad.addColorStop(0.25, `rgba(90, 160, 255, ${0.5 * k})`)
     grad.addColorStop(1, 'rgba(40, 90, 255, 0)')
     g.fillStyle = grad
     g.beginPath()
     g.arc(t.x, t.y, r * 3, 0, Math.PI * 2)
     g.fill()
+    if (s < 0.4) continue
+    for (let i = 0; i < 9; i++) {
+      const burst = Math.floor(s * 2 + noise(t.seed, i))
+      if (noise(t.seed * 3 + i, burst) > 0.7) continue
+      const life = (s * (0.9 + noise(t.seed, 110 + i)) + noise(t.seed, 120 + i)) % 1
+      const ang = noise(t.seed, 130 + i + burst) * Math.PI * 2
+      const dist = r * 0.8 + life * (14 + 26 * noise(t.seed, 140 + i))
+      const x = t.x + Math.cos(ang) * dist, y = t.y + Math.sin(ang) * dist + life * life * 6
+      const back = 3 + 4 * (1 - life)
+      sparks.moveTo(x - Math.cos(ang) * back, y - Math.sin(ang) * back)
+      sparks.lineTo(x, y)
+    }
   }
+  g.strokeStyle = 'rgba(170, 210, 255, 0.7)'
+  g.lineWidth = 0.9
+  g.stroke(sparks)
   layGlow(ctx, cam, a)
 }
 
@@ -855,20 +903,34 @@ function drawWave(ctx: CanvasRenderingContext2D, cam: Cam, roll = 1, year = wave
 
 // --- 11. the white-card model (visual11.ts) ------------------------------------------------------------
 
-/** Amsterdam's pipeline, as marks large enough to read with the whole country in view. */
+/** The four big cities in visual 11, with their BAG municipality codes; they light up in this order. */
+const CITIES = [
+  { id: 'amsterdam', bag: '0363' },
+  { id: 'rotterdam', bag: '0599' },
+  { id: 'den-haag', bag: '0518' },
+  { id: 'utrecht', bag: '0344' },
+]
+/**
+ * The big cities' pipelines (each city's own buildings, as visual 11 keeps them), as marks large
+ * enough to read with the whole country in view.
+ */
 const MARK_RED = '#f2190f'
-function amsterdamMarks(file: { origin: [number, number]; buildings: { id: string; homes: number; p: number[] }[] }) {
-  return file.buildings
-    .filter((b) => b.id.startsWith('0363') && b.homes > 0)
-    .map((b, n) => {
-      let x = 0, y = 0
-      const k = b.p.length / 2
-      for (let i = 0; i < b.p.length; i += 2) {
-        x += file.origin[0] + b.p[i] / 10
-        y += file.origin[1] + b.p[i + 1] / 10
-      }
-      return { x: x / k, y: y / k, r: 2 + Math.sqrt(b.homes) * 0.17, born: noise(n, 5) }
-    })
+type PipelineFile = { origin: [number, number]; buildings: { id: string; homes: number; p: number[] }[] }
+function cityMarks(files: PipelineFile[]) {
+  return files
+    .flatMap((file, ci) =>
+      file.buildings
+        .filter((b) => b.id.startsWith(CITIES[ci].bag) && b.homes > 0)
+        .map((b, n) => {
+          let x = 0, y = 0
+          const k = b.p.length / 2
+          for (let i = 0; i < b.p.length; i += 2) {
+            x += file.origin[0] + b.p[i] / 10
+            y += file.origin[1] + b.p[i + 1] / 10
+          }
+          return { x: x / k, y: y / k, r: 2 + Math.sqrt(b.homes) * 0.17, born: ci * 0.17 + noise(n + ci * 5000, 5) * 0.45 }
+        }),
+    )
     .sort((a, b) => b.r - a.r)
 }
 
@@ -917,7 +979,7 @@ const modelTiles = (cam: Cam) => [...tilesFor('nl', cam), ...tilesFor('amsterdam
 
 /**
  * The model, clipped to the municipalities (`clip` narrows it further, e.g. to the provinces
- * switched so far); `lit` 0–1: Amsterdam's pipeline coming up in red.
+ * switched so far); `lit` 0–1: the big cities' pipelines coming up in red, Amsterdam first.
  */
 function drawModel(ctx: CanvasRenderingContext2D, cam: Cam, lit: number, clip: Path2D = wave.all) {
   ctx.save()
@@ -982,10 +1044,10 @@ const waveYear = (t: number) => Y2013 + ease((t - T.wave - 0.55) / 1.45) * (wave
 
 /** Hard cuts: the camera gives a small push, and the print slips in the gate for a frame. */
 const CUTS = [T.provinces, T.grid, T.recap]
-/** Where the camera leans at the end: Amsterdam, lit red. */
-const AMS: [number, number] = [121800, 487200]
+/** Where the camera leans at the end: the Randstad, its four cities lit red. */
+const AMS: [number, number] = [104000, 464000]
 
-/** The camera at second t: a slow push in over the maps, a lean towards Amsterdam, the landing. */
+/** The camera at second t: a slow push in over the maps, a lean towards the Randstad, the landing. */
 function camera(t: number): Cam {
   if (t >= T.recap) return { ...REST, z: 1 + 0.012 * (1 - easeOut((t - T.recap) / (SECONDS - T.recap - 1 / FPS))) }
   const R: [number, number] = [121000, 470000]
@@ -1139,7 +1201,7 @@ export function frame(ctx: CanvasRenderingContext2D, f: number) {
     if (fade > 0) drawMoves(ctx, cam, s + (T.wave - T.moves), fade)
     drawWave(ctx, cam, clamp01(s / 0.75), waveYear(t))
   } else if (t < T.recap) {
-    // the model, province by province, west to east; then Amsterdam's pipeline lights up red
+    // the model, province by province, west to east; then the big cities' pipelines light up red
     const s = t - T.model
     drawWave(ctx, cam, 1, waveYear(t))
     const clip = new Path2D()
