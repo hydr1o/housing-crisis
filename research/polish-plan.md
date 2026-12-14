@@ -75,4 +75,5 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - 11c. Bogdan Luchita, Diogo Peres, Diogo Pires, Morrison Sodiko, Nazar Tropanets, Máté Weiger, centred, Playfair Display 700 at 50. The film's sky is sampled five times a second; each name is white lit by it (lightest at the top of the letters, the sky's tint at the foot) with a close shadow in its deep shade, so they turn blue and gold with the film.
 - 11d. The rule at the shot's top edge: 1 px instead of 1.5, 28 px short of each side.
 - 11e. The film sits inset 40 px in a white frame; the credit moved inside it.
-
+- 9c (decided). The user chose B, Antonio: locked in forecast.ts; look A and the Tweaks panel removed.
+- Published: the eye-tracking control and the bottom-right hint are hidden (the hint stays for screen readers).

@@ -26,8 +26,7 @@ import { chapterThree } from './chapter3'
 import { whereToBuild } from './visual11'
 import { BuildForecast } from './build'
 import { filmHeight, filmReveal, gate, RoofFilm } from './visual10'
-import { ForecastFan, HealthyBy, KeyFigures, LEVERS, LeverRow, MethodView, MoreToggle, moreLevel, Scenarios, setForecastLook } from './forecast'
-import { tweak } from './tweaks'
+import { ForecastFan, HealthyBy, KeyFigures, LEVERS, LeverRow, MethodView, MoreToggle, moreLevel, Scenarios } from './forecast'
 import { BLUE as BLUE_INK, bricolage, ChapterLabel, DensityKey, Hunters, HUNTERS_CREDIT, LandStrip } from './visual1'
 import { explorer, fadeWithMap, fadeWithZoom } from './visual1-explore'
 import { constructionSpread } from './visual2'
@@ -902,18 +901,7 @@ function forecastSpread() {
   // until the film has played, the page is the film alone
   gate(L.elements.filter((e) => e !== film), () => filmReveal.level())
 
-  // the right page: the model, its figures in one of two looks (a tweak, for the editor to choose)
-  setForecastLook(
-    tweak(
-      'forecast-look',
-      'Forecasts: the figures',
-      [
-        { value: 'A', label: 'A · Playfair, in ink' },
-        { value: 'B', label: 'B · Antonio, in the sky’s colours' },
-      ],
-      23,
-    ),
-  )
+  // the right page: the model
   const R = page(24, alt, 'Forecasts: the model.', false)
   type View = 'home' | 'method'
   const st = stage<View>('home')

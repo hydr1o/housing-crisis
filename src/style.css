@@ -149,3 +149,12 @@ html, body {
 .paper-back:hover, .paper-back:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; }
 .paper-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .paper-ui.on ~ .controls .nav, body:has(.paper-ui.on) #prev, body:has(.paper-ui.on) #next { visibility: hidden; }
+
+/* Hidden in the published issue: the eye-tracking control, and the hint in the bottom right (kept
+   for screen readers, which still hear its live updates). */
+.gaze-control { display: none !important; }
+.hint {
+  position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
+  clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important;
+}
+

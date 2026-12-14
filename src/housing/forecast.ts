@@ -35,43 +35,21 @@ const PAST = '#f1f0ed'
 export const LIGHT = (s: number) => sans(300, s)
 
 /**
- * The two looks for the page's figures, for the editor to choose between (a tweak):
- * A, Playfair: the numerals in the spread's title face, Playfair Display, black, in ink;
- * B, Antonio: tall condensed numerals in the chapter label's face, the year in the sky's pink and
- * the figures in its blue.
- * Both share the chart, the sliders and the sizes of the words.
+ * The page's figures: tall condensed numerals in the chapter label's face, Antonio, the year in the
+ * sky's pink and the shortage in 2030 in its blue (look B, chosen by the user over Playfair in ink).
  */
-export type ForecastLook = 'A' | 'B'
-const LOOKS = {
-  A: {
-    year: (s: number) => `900 ${s}px "Playfair Display"`,
-    yearSize: 188,
-    yearTrack: -3,
-    yearColor: () => C.ink,
-    fig: (s: number) => `900 ${s}px "Playfair Display"`,
-    figSize: 76,
-    figTrack: -1.5,
-    figColor: (_k: number) => C.ink,
-    value: (s: number) => `700 ${s}px "Playfair Display"`,
-  },
-  B: {
-    year: (s: number) => `600 ${s}px "Antonio"`,
-    yearSize: 204,
-    yearTrack: -2,
-    yearColor: () => PINK,
-    fig: (s: number) => `600 ${s}px "Antonio"`,
-    figSize: 104,
-    figTrack: -1,
-    figColor: (k: number) => (k === 0 ? BLUE : C.ink),
-    value: (s: number) => `600 ${s * 1.15}px "Antonio"`,
-  },
+const look = {
+  year: (s: number) => `600 ${s}px "Antonio"`,
+  yearSize: 204,
+  yearTrack: -2,
+  yearColor: () => PINK,
+  fig: (s: number) => `600 ${s}px "Antonio"`,
+  figSize: 104,
+  figTrack: -1,
+  figColor: (k: number) => (k === 0 ? BLUE : C.ink),
+  value: (s: number) => `600 ${s * 1.15}px "Antonio"`,
 }
-let look = LOOKS.A
-/** Chooses the look (before the page is drawn). */
-export function setForecastLook(l: ForecastLook) {
-  look = LOOKS[l]
-}
-const FACES = ['900 100px "Playfair Display"', '700 100px "Playfair Display"', '600 100px "Antonio"']
+const FACES = ['600 100px "Antonio"']
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-GB')
 const fmtK = (n: number) => fmt(Math.round(n / 1000) * 1000)
 
