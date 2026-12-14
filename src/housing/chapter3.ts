@@ -115,6 +115,8 @@ function video(): FrameVideo {
   }
   img.src = POSTER
 }
+// the film element from the start (its header only), so the reader's first press can free it (unlockFilms.ts)
+video()
 
 /** Seeks the film to its first clear shot: the whole tower, every visit starts there. */
 function toFirstShot(v: FrameVideo) {

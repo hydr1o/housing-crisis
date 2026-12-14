@@ -1,4 +1,5 @@
 import { LeafThroughObject } from 'leafthrough'
+import './housing/unlockFilms'
 import { createFloatShadow } from './page/floatShadow'
 import { refinePaper, setEnvironment, shadowFocus } from './page/paperDetail'
 import { studioEnvironment } from './page/studio'

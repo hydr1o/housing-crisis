@@ -155,6 +155,8 @@ export class RoofFilm extends El {
     private clock: { at(time: number): number },
   ) {
     super(box)
+    // the film element from the start (its header only), so the reader's first press can free it
+    this.load()
     void fetch(TRACK)
       .then((r) => r.json())
       .then((t: Track) => {
@@ -192,13 +194,17 @@ export class RoofFilm extends El {
   }
   private wasMoving = false
 
+  /** Made with the page, loading only its header, so a press can free it (unlockFilms.ts); in full once the spread is on view. */
   private load(): FrameVideo {
-    if (this.video) return this.video
+    if (this.video) {
+      this.video.preload = 'auto'
+      return this.video
+    }
     const v = document.createElement('video') as FrameVideo
     v.src = SRC
     v.muted = true
     v.playsInline = true
-    v.preload = 'auto'
+    v.preload = 'metadata'
     v.setAttribute('aria-hidden', 'true')
     // some browsers only decode a video that is in the document
     Object.assign(v.style, { position: 'fixed', left: '0', top: '0', width: '2px', height: '2px', opacity: '0', pointerEvents: 'none' })
