@@ -40,6 +40,7 @@ import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSe
 import { ANT, B, BuyingTitle, FilmLayer, FRANK, Ground, Ledger, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, YearsChart } from './visual6'
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
+import { CoverFilm } from './cover'
 import { affordability, completions } from './data'
 
 /**
@@ -213,8 +214,24 @@ function spark(kind: 'price' | 'income' | 'built', key: string): Paint {
 
 // --- pages --------------------------------------------------------------------------------
 
+/**
+ * The cover: a film of every map in the issue, edge to edge, all on one country (cover.ts); the
+ * title in the North Sea at top left, and what the film showed at bottom left, under Zeeland.
+ */
 function cover() {
-  const p = page(0, 'Cover: The Housing Issue. Ran Out of Room. A 3D map of Dutch provinces.', 'The Housing Issue. Ran Out of Room.', false)
+  const p = page(
+    0,
+    'Cover: The Country That Ran Out of Room. A short film runs through every map in the issue on one outline of the Netherlands: density, protected nature and nitrogen, the full power grid, the wave of house prices, and a dive into Amsterdam, where planned homes rise in red; it ends on density by municipality.',
+    'The Housing Issue. The Country That Ran Out of Room.',
+    false,
+  )
+  const base = import.meta.env.BASE_URL
+  const film = new CoverFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, base + 'video/cover-film.mp4', base + 'video/film-grain.mp4', base + 'images/cover-film-still.jpg')
+  p.add(film)
+  // the grain is laid on by the paper's shader, over the film and the title together
+  layFilmGrain(p.texture, film.grainVideo, 0.7)
+  film.grainInPaper = paperPatched
+
   const title = coverTitle
   title.left = M
   title.el = new Text(
@@ -223,33 +240,25 @@ function cover() {
   )
   p.add(title.el)
   p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, C.ink), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
-  let y = txt(p, M - 4, 150, 800, 'Ran Out\nof Room', serif(500, 128), 116, C.ink, { tracking: -3 })
-  y = txt(p, M, y + 22, span(2), 'Why the Netherlands built too few homes for too many people, and what it cost a generation.', serif(400, 21), 27, C.ink2)
-  let yy = y + 40
-  yy = kicker(p, M, yy, span(2), 'Inside this issue', C.ink)
-  p.add(new Rule(M, yy + 6, span(2), C.ink, 0.8))
+  let y = txt(p, M - 4, 154, 640, 'The Country\nThat Ran Out\nof Room', serif(500, 100), 92, C.ink, { tracking: -2.5 })
+  txt(p, M, y + 26, span(2), 'Why the Netherlands built too few homes for too many people, and what it cost a generation.', serif(400, 21), 27, C.ink2)
+
+  // what the film runs through, by page
+  let yy = 1236
+  yy = kicker(p, M, yy, 420, 'On the cover: every map in this issue', C.ink)
+  p.add(new Rule(M, yy + 6, 420, C.ink, 0.8))
   yy += 16
   for (const [n, s] of [
-    ['11', 'Prices left incomes behind'],
-    ['12', 'Building, but never enough'],
-    ['15', 'A crisis with a postcode'],
-    ['16', 'Who gets a home'],
-    ['18', 'Rent or buy?'],
+    ['5', 'Where the people are'],
+    ['9', 'Protected nature, and where nitrogen bites'],
+    ['11', 'Where the grid is full'],
+    ['20', 'The wave'],
+    ['26', 'Where would 384,000 homes go?'],
   ]) {
     txt(p, M, yy, 28, n, sans(700, 11), 18)
-    yy = txt(p, M + 28, yy, span(2) - 28, s, serif(400, 13), 18)
+    yy = txt(p, M + 28, yy, 392, s, serif(400, 13), 18)
     yy += 3
   }
-  // the whole country, crisp to its edges, inside the page margins
-  chart(
-    p,
-    200,
-    330,
-    PAGE_W - M - 200,
-    PAGE_H - 330 - M,
-    paintMap3D({ pitch: 50, turn: 16, height: 16, anchor: [0.55, 0.52], fill: 0.9 }, { labels: true, cityLabels: ['amsterdam', 'rotterdam', 'utrecht', 'groningen', 'eindhoven'], fade: { right: 0, bottom: 0 } }),
-    MAP_TAGS,
-  )
   return p
 }
 
