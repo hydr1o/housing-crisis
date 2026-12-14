@@ -42,6 +42,7 @@ import { Field, Intertitle, POLYGOON, SaleTag, SIGN, SoldStrip, Word } from './b
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
 import { ChapterLink, CHAPTERS, CoverFilm, CoverTitle, TITLE_STYLE } from './cover'
+import { backMusic } from './backMusic'
 import { affordability, completions } from './data'
 
 /**
@@ -1522,6 +1523,15 @@ class LitNames extends El {
   ) {
     super(box)
     void document.fonts.load(this.font(), 'Ag').then(() => this.invalidate())
+    // in on the piano's notes: none until the first, then one to a note, simply there
+    let was = ''
+    this.ambient = () => {
+      backMusic.see()
+      const key = this.names.map((_, i) => (backMusic.age(i) < 0 ? 0 : 1)).join('')
+      if (key === was) return false
+      was = key
+      return true
+    }
   }
   private font() {
     return `700 ${this.size}px "Playfair Display"`
@@ -1539,6 +1549,7 @@ class LitNames extends El {
     ctx.textBaseline = 'alphabetic'
     const cap = ctx.measureText('H').actualBoundingBoxAscent || this.size * 0.7
     this.names.forEach((n, i) => {
+      if (backMusic.age(i) < 0) return
       const base = cap + i * this.lead
       const grad = ctx.createLinearGradient(0, base - cap, 0, base + this.size * 0.22)
       grad.addColorStop(0, `rgb(${hi})`)

@@ -160,3 +160,56 @@ html, body {
 
 /* a sideways two-finger swipe turns pages: it must not also go back in the browser's history */
 html, body { overscroll-behavior: none; }
+
+/* the back cover's music: what is playing, and a button to stop or continue it */
+.music {
+  position: absolute;
+  z-index: 2;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(50vw - 170px));
+  padding: 5px 14px 5px 5px;
+  border: 1px solid rgba(29, 29, 31, 0.08);
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 1px 1px rgba(15, 20, 30, 0.04), 0 10px 30px rgba(15, 20, 30, 0.1);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.music.on { opacity: 1; transform: none; pointer-events: auto; }
+.music button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.16s;
+}
+.music button svg { width: 12px; height: 12px; fill: currentColor; }
+.music button:hover { background: var(--hover); }
+.music button:active { background: var(--pressed); }
+.music button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.music .piece { display: grid; gap: 3px; min-width: 0; }
+.music .title, .music .by {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.music .title { color: var(--ink); font: 600 12px/1.2 "Libre Franklin", system-ui, sans-serif; }
+.music .by { color: var(--muted); font: 500 11px/1.2 "Libre Franklin", system-ui, sans-serif; }
+@media (max-width: 760px) {
+  .music { left: 50%; bottom: 62px; max-width: calc(100vw - 32px); transform: translate(-50%, 6px); }
+  .music.on { transform: translateX(-50%); }
+}
