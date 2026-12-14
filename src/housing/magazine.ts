@@ -1335,30 +1335,84 @@ function rentSpread() {
 const fmt7 = (n: number) => Math.round(n).toLocaleString('en-GB')
 
 
-/** The final cover: Bruegel's whole Tower of Babel in the middle of the page, the title repeated. */
-class Painting extends El {
-  private img = new Image()
-  constructor(box: { x: number; y: number; w: number; h: number }, src: string) {
+/**
+ * The final cover: the timber frame going up in The House That Jack Built, seen from its floor
+ * as the light turns, men walking through it. The film fills the page: its own frame sits at the
+ * foot and its sky goes on up to the top (public/video/house-frame-sky.mp4, the sky above the
+ * frame rebuilt from each frame's own). The paper lays the moving grain over all of it, so the
+ * film and the sky above it are one surface. It loops while the page is in view.
+ */
+class SkyFilm extends El {
+  private film = makeVideo()
+  readonly grain = makeVideo()
+  private frame = 0
+  private drawn = -1
+  private seen = -1e9
+  constructor(box: { x: number; y: number; w: number; h: number }, src: string, grain: string) {
     super(box)
-    this.img.onload = () => this.invalidate()
-    this.img.src = src
+    const v = this.film
+    v.src = src
+    this.grain.src = grain
+    const bump = () => this.frame++
+    v.addEventListener('loadeddata', bump)
+    v.addEventListener('seeked', bump)
+    const onFrame = () => {
+      this.frame++
+      v.requestVideoFrameCallback?.(onFrame)
+    }
+    v.requestVideoFrameCallback?.(onFrame)
+    // off its page, ambient isn't called: pause after a moment of that
+    setInterval(() => {
+      if (!v.paused && performance.now() - this.seen > 400) {
+        v.pause()
+        this.grain.pause()
+      }
+    }, 300)
+    this.ambient = (now) => {
+      this.seen = now
+      if (!REDUCED_MOTION && v.paused) {
+        void v.play().catch(() => {})
+        void this.grain.play().catch(() => {})
+      }
+      if (!v.requestVideoFrameCallback && !v.paused) this.frame++
+      if (this.frame === this.drawn) return false
+      this.drawn = this.frame
+      return true
+    }
   }
   protected draw(ctx: CanvasRenderingContext2D) {
-    if (this.img.complete && this.img.naturalWidth) ctx.drawImage(this.img, 0, 0, this.w, this.h)
+    if (this.film.readyState < 2) return
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(this.film, 0, 0, this.w, this.h)
   }
 }
+function makeVideo() {
+  const v = document.createElement('video') as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }
+  v.muted = true
+  v.loop = true
+  v.playsInline = true
+  v.preload = 'auto'
+  v.setAttribute('aria-hidden', 'true')
+  // some browsers only decode a video that is in the document
+  Object.assign(v.style, { position: 'fixed', left: '0', top: '0', width: '2px', height: '2px', opacity: '0', pointerEvents: 'none' })
+  document.body.appendChild(v)
+  return v
+}
+const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function finalCover() {
-  const p = page(27, 'Back cover: Pieter Bruegel the Elder’s Tower of Babel in the middle of the page, under the title Ran Out of Room.', 'The Housing Issue. Ran Out of Room.', false)
-  const w = 1000
-  const h = Math.round((w * 1756) / 2400)
-  const x = (PAGE_W - w) / 2
-  const y = 330
-  p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, C.ink), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
-  txt(p, M, 150, PAGE_W - 2 * M, 'Ran Out of Room', serif(500, 96), 100, C.ink, { tracking: -2, align: 'center' })
-  p.add(new Painting({ x, y, w, h }, import.meta.env.BASE_URL + 'images/babel-cover.jpg'))
-  txt(p, x, y + h + 14, w, 'Pieter Bruegel the Elder, The Tower of Babel, 1563. Kunsthistorisches Museum, Vienna.', serif(400, 15), 20, C.ink2, { align: 'right' })
-  txt(p, M, PAGE_H - 130, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 28), 32, C.ink, { tracking: 1, align: 'center' })
+  const p = page(27, 'Back cover: a film of the timber frame of a house going up, seen from its floor, men walking through it as the light turns from blue to gold; its sky fills the page up to the title Ran Out of Room.', 'The Housing Issue. Ran Out of Room.', false)
+  const film = new SkyFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, import.meta.env.BASE_URL + 'video/house-frame-sky.mp4', import.meta.env.BASE_URL + 'video/film-grain.mp4')
+  p.add(film)
+  layFilmGrain(p.texture, film.grain, 0.6)
+  // a rule where the shot's own frame begins (row 1116 of the 1920 square), so its top reads as an edge, not a cut
+  const shotTop = (1116 * PAGE_H) / 1920
+  p.add(new Block({ x: 0, y: shotTop - 0.75, w: PAGE_W, h: 1.5 }, '#ffffff'))
+  const sky = '#ffffff'
+  p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, sky), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, sky))
+  txt(p, M, 150, PAGE_W - 2 * M, 'Ran Out of Room', serif(500, 96), 100, sky, { tracking: -2, align: 'center' })
+  txt(p, M, 262, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 22), 26, sky, { tracking: 1, align: 'center' })
+  txt(p, M, PAGE_H - 44, PAGE_W - 2 * M, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 15, true), 20, C.ink, { align: 'right' })
   return p
 }
 
