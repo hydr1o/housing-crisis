@@ -1513,8 +1513,8 @@ class LitNames extends El {
     box: { x: number; y: number; w: number; h: number },
     private names: string[],
     private film: SkyFilm,
-    private size = 50,
-    private lead = 66,
+    private size = 42,
+    private lead = 56,
   ) {
     super(box)
     void document.fonts.load(this.font(), 'Ag').then(() => this.invalidate())
@@ -1566,7 +1566,7 @@ function makeVideo() {
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function finalCover() {
-  const p = page(27, 'Back cover: inside a white frame, a film of the timber frame of a house going up, seen from its floor, men walking through it as the light turns from blue to gold; its sky fills the frame up to the title The Country That Ran Out of Room, The Housing Issue, and the names of its makers: Bogdan Luchita, Diogo Peres, Diogo Pires, Morrison Sodiko, Nazar Tropanets and Máté Weiger.', 'The Housing Issue. The Country That Ran Out of Room. By Bogdan Luchita, Diogo Peres, Diogo Pires, Morrison Sodiko, Nazar Tropanets and Máté Weiger.', false)
+  const p = page(27, 'Back cover: inside a white frame, a film of the timber frame of a house going up, seen from its floor, men walking through it as the light turns from blue to gold; its sky fills the frame up to the title The Country That Ran Out of Room, The Housing Issue, and the names of its makers: Bogdan Luchita, Diogo Pires, Morrison Sodiko, Nazar Tropanets and Máté Weiger.', 'The Housing Issue. The Country That Ran Out of Room. By Bogdan Luchita, Diogo Pires, Morrison Sodiko, Nazar Tropanets and Máté Weiger.', false)
   // everything inside a white frame, as a print: the film is inset by FRAME on every side
   const FRAME = 40
   const inner = PAGE_W - 2 * FRAME
@@ -1585,8 +1585,9 @@ function finalCover() {
   const MONO = (size: number) => `500 ${size}px "DM Mono"`
   txt(p, side, FRAME + 40, PAGE_W - 2 * side, 'THE HOUSING ISSUE', MONO(18), 22, sky, { tracking: 3.6, align: 'center' })
   // the makers, A to Z by surname, in the film's light
-  const names = ['Bogdan Luchita', 'Diogo Peres', 'Diogo Pires', 'Morrison Sodiko', 'Nazar Tropanets', 'Máté Weiger']
-  p.add(new LitNames({ x: side, y: 430, w: PAGE_W - 2 * side, h: 6 * 66 + 24 }, names, film))
+  const names = ['Bogdan Luchita', 'Diogo Pires', 'Morrison Sodiko', 'Nazar Tropanets', 'Máté Weiger']
+  // centred where the six-line column stood
+  p.add(new LitNames({ x: side, y: 484, w: PAGE_W - 2 * side, h: names.length * 56 + 24 }, names, film))
   txt(p, side, PAGE_H - FRAME - 34, PAGE_W - 2 * side, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 15, true), 20, '#ffffff', { align: 'right' })
   return p
 }
