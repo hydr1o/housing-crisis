@@ -41,6 +41,7 @@ import { ANT, B, FilmLayer, FRANK, MunicipalStrip, NEWS, PriceIndexChart, Provin
 import { Field, Intertitle, POLYGOON, SaleTag, SIGN, SoldStrip, Word } from './buying-looks'
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
+import { CoverFilm, CoverTitle, TITLE_STYLE } from './cover'
 import { affordability, completions } from './data'
 
 /**
@@ -214,43 +215,43 @@ function spark(kind: 'price' | 'income' | 'built', key: string): Paint {
 
 // --- pages --------------------------------------------------------------------------------
 
+/**
+ * The cover: a film of every map in the issue, edge to edge, all on one country (cover.ts); the
+ * title in the North Sea at top left, and what the film showed at bottom left, under Zeeland.
+ */
 function cover() {
-  const p = page(0, 'Cover: The Housing Issue. Ran Out of Room. A 3D map of Dutch provinces.', 'The Housing Issue. Ran Out of Room.', false)
-  const title = coverTitle
-  title.left = M
-  title.el = new Text(
-    { x: M, y: title.y, w: 700, h: title.lineHeight },
-    { text: title.text, font: title.font, lineHeight: title.lineHeight, color: C.ink, tracking: title.tracking },
+  const p = page(
+    0,
+    'Cover: The Country That Ran Out of Room. A short, grainy film runs through every map in the issue on one outline of the Netherlands: density, protected nature and nitrogen, the full power grid, current crackling between the towns at night, people moving between municipalities, the wave of house prices, and the white-card model with the planned homes of Amsterdam, Rotterdam, The Hague and Utrecht in red; it ends on density by municipality.',
+    'The Housing Issue. The Country That Ran Out of Room.',
+    false,
   )
-  p.add(title.el)
-  p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, C.ink), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
-  let y = txt(p, M - 4, 150, 800, 'Ran Out\nof Room', serif(500, 128), 116, C.ink, { tracking: -3 })
-  y = txt(p, M, y + 22, span(2), 'Why the Netherlands built too few homes for too many people, and what it cost a generation.', serif(400, 21), 27, C.ink2)
-  let yy = y + 40
-  yy = kicker(p, M, yy, span(2), 'Inside this issue', C.ink)
-  p.add(new Rule(M, yy + 6, span(2), C.ink, 0.8))
-  yy += 16
+  const base = import.meta.env.BASE_URL
+  p.add(new CoverFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, base + 'video/cover-film.mp4', base + 'images/cover-film-still.jpg'))
+
+  // the type: small mono at the corners, the title large in the North Sea, the rest along the foot
+  // under Zeeland; no rules
+  const MONO = (size: number) => `500 ${size}px "DM Mono"`
+  const SANS = (weight: number, size: number) => `${weight} ${size}px "DM Sans"`
+  txt(p, M, 58, 500, 'THE HOUSING ISSUE', MONO(14), 18, C.ink, { tracking: 2.8 })
+  txt(p, PAGE_W - M - 600, 58, 600, 'EVERY MAP IN THIS ISSUE, ON ONE COUNTRY', MONO(14), 18, C.ink, { tracking: 2.8, align: 'right' })
+  p.add(new CoverTitle({ x: M - 4, y: 112, w: 580, h: 640 }, TITLE_STYLE))
+
+  const foot = 1250
+  txt(p, M, foot, 360, 'Why the Netherlands built too few homes for too many people, and what it cost a generation.', SANS(400, 19), 26, C.ink)
+  const cx = M + 440
+  txt(p, cx, foot + 2, 400, 'ON THE COVER', MONO(11.5), 16, C.ink2, { tracking: 2.2 })
+  let yy = foot + 28
   for (const [n, s] of [
-    ['11', 'Prices left incomes behind'],
-    ['12', 'Building, but never enough'],
-    ['15', 'A crisis with a postcode'],
-    ['16', 'Who gets a home'],
-    ['18', 'Rent or buy?'],
+    ['05', 'Where the people are'],
+    ['09', 'Protected nature, and where nitrogen bites'],
+    ['11', 'Where the grid is full'],
+    ['20', 'The wave'],
+    ['26', 'Where would 384,000 homes go?'],
   ]) {
-    txt(p, M, yy, 28, n, sans(700, 11), 18)
-    yy = txt(p, M + 28, yy, span(2) - 28, s, serif(400, 13), 18)
-    yy += 3
+    txt(p, cx, yy + 1, 30, n, MONO(12), 20, C.ink2)
+    yy = txt(p, cx + 34, yy, 380, s, SANS(500, 14.5), 20, C.ink) + 3
   }
-  // the whole country, crisp to its edges, inside the page margins
-  chart(
-    p,
-    200,
-    330,
-    PAGE_W - M - 200,
-    PAGE_H - 330 - M,
-    paintMap3D({ pitch: 50, turn: 16, height: 16, anchor: [0.55, 0.52], fill: 0.9 }, { labels: true, cityLabels: ['amsterdam', 'rotterdam', 'utrecht', 'groningen', 'eindhoven'], fade: { right: 0, bottom: 0 } }),
-    MAP_TAGS,
-  )
   return p
 }
 

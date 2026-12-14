@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cover film: render page</title>
+    <style>
+      html, body { margin: 0; background: #222; }
+      canvas { display: block; margin: 20px auto; width: min(92vmin, 1472px); height: auto; }
+    </style>
+  </head>
+  <body>
+    <!-- The cover film, drawn frame by frame. scripts/video/cover-film.mjs renders it from here;
+         opened in a browser, it plays as a preview. ?t=7.5 holds it at that second. -->
+    <canvas></canvas>
+    <script type="module">
+      import { load, prepare, frame, mask, FRAMES, FPS, SIZE } from '/src/film/coverFilm.ts'
+      const canvas = document.querySelector('canvas')
+      canvas.width = canvas.height = SIZE
+      const ctx = canvas.getContext('2d')
+      // for the renderer: the frame on top, the grain's mask (the land) under it, in one picture
+      const pair = document.createElement('canvas')
+      pair.width = SIZE
+      pair.height = SIZE * 2
+      const pctx = pair.getContext('2d')
+      await load()
+      const render = async (f) => {
+        await prepare(f)
+        frame(ctx, f)
+      }
+      const withMask = (f) => {
+        pctx.drawImage(canvas, 0, 0)
+        mask(ctx, f)
+        pctx.drawImage(canvas, 0, SIZE)
+        return pair.toDataURL('image/jpeg', 0.95)
+      }
+      window.__film = {
+        FRAMES, FPS, SIZE,
+        frame: async (f) => (await render(f), canvas.toDataURL('image/jpeg', 0.95)),
+        pair: async (f) => (await render(f), withMask(f)),
+      }
+      const hold = new URLSearchParams(location.search).get('t')
+      if (hold !== null) await render(Math.round(Number(hold) * FPS))
+      else if (!navigator.webdriver) {
+        const t0 = performance.now()
+        const tick = async () => {
+          await render(Math.min(FRAMES - 1, Math.floor(((performance.now() - t0) / 1000) * FPS)))
+          requestAnimationFrame(tick)
+        }
+        tick()
+      }
+      window.__ready = true
+    </script>
+  </body>
+</html>
