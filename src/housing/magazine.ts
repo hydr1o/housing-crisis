@@ -37,7 +37,8 @@ import { BeforeAfter, Explainer, Facade, fadeIn, Flows, introClock, LongStairs, 
 import { AtomPlate, Counting, CountsWhy, DepositionRuler, FullMap, NATURE_EDGE, NatureMap, NearBars, PermitBands, PermitLines, Timeline, WhyLow } from './visual3'
 import { ChapterTwoLabel, GREEN, LookingFree, PriceToIncome, RISK_TONE, RISKS, RiskNote, ShortageLine, ShortageTitle, StreetBand, STREET_H, StuckFour, swapOnFocus, TARGET_KEY, TargetBars, TITLE_CAP, TITLE_SIZE } from './visual5'
 import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSearch, Relief, SameCable, SEARCH_AT, WHITE } from './visual4'
-import { ANT, B, BuyingTitle, FilmLayer, FRANK, Ground, Ledger, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, YearsChart } from './visual6'
+import { ANT, B, FilmLayer, FRANK, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, useLook, YearsChart } from './visual6'
+import { Field, Intertitle, POLYGOON, SaleTag, SIGN, SoldStrip, Word } from './buying-looks'
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
 import { affordability, completions } from './data'
@@ -665,58 +666,52 @@ function shortageSpread() {
   return [L, R]
 }
 
-/**
- * Visual 6, buying. The left page is the chapter's label, the title, and under it an archive
- * insert: house drawings and their floor plans cut from their paper, one building at a time, in
- * hard cuts with a slow push (visual6.ts). The right page is for the price charts.
- */
-/**
- * Buying, in the colours of an account book. The left page is the film's paper: the title and the
- * story are there from the start, and the film opens over them, large, then settles beside them;
- * one grain runs over the whole page. The right page keeps the accounts.
- */
+// --- visual 6, buying ---------------------------------------------------------------------------
+
+const BUY_ALT =
+  'Buying. Over the story, a film like an old 16mm archive print: house drawings, an elevation above and its floor plan below, some turning, with their own words and the average price of a home in 1978, 2013 and 2025. An average home cost 6.8 years of a typical household’s income in 2013 and 9.7 in 2025. Facing it: the price index after inflation since 1996, years of income per year, and per province and municipality.'
+const BUY_LEDE = 'In 2013 an average home cost under seven years of a typical household’s income. By 2022 it cost more than ten. It still costs almost ten.'
+const BUY_STORY = [
+  'An existing home sold for €479,527 on average in 2025, a record: 4.6 times the price of 1996, and 2.35 times after inflation.',
+  'After inflation, prices fell by more than a quarter between 2008 and 2013. Since then they have beaten inflation every year but 2023.',
+  'The median household’s income rose 58% between 2013 and 2025; the price of an average home, 125%.',
+  'Blaricum, the village of the landhuisje that turns in the film, is now the dearest place to buy: €1,105,604 on average in 2025, 16.9 years of local income. In Urk, six.',
+]
+const BUY_FILM_NOTE = 'The film: elevations and floor plans of Dutch and American houses, and of Berlage’s exchange in Amsterdam. The prices over them are national averages for the year shown, not the prices of these houses. * 2025 income is provisional.'
+
+/** Buying is look A, Polygoon (buying-looks.ts). Look C, te koop, is kept in the code but not built (buyingTeKoop). */
 function buyingSpread() {
-  const alt =
-    'Buying. Over the story, a film like an old 16mm archive print: house drawings, an elevation above and its floor plan below, some turning, with their own words and the average price of a home in 1978, 2013 and 2025. An average home cost 6.8 years of a typical household’s income in 2013 and 9.7 in 2025. Facing it: the price index after inflation since 1996, years of income per year, and per province and municipality.'
-  const L = page(15, alt, 'Buying.', false)
-  const FILM = { x: 520, y: 96, w: PAGE_W - M - 520, h: PAGE_W - M - 520 }
-  const colW = 440
+  useLook(POLYGOON)
+  return buyingPolygoon()
+}
 
-  L.add(new Ground({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }))
-  const typeFrom = L.elements.length
-  L.add(new ChapterTwoLabel({ x: M, y: 112, w: 600, h: 30 }))
-  L.add(new BuyingTitle({ x: M - 4, y: 164, w: colW, h: 190 }))
-  let y = txt(L, M, 452, colW, 'In 2013 an average home cost under seven years of a typical household’s income. By 2022 it cost more than ten. It still costs almost ten.', NEWS(28), 37, B.ink)
-  y += 34
-  const story = [
-    'An existing home sold for €479,527 on average in 2025, a record: 4.6 times the price of 1996, and 2.35 times after inflation.',
-    'After inflation, prices fell by more than a quarter between 2008 and 2013. Since then they have beaten inflation every year but 2023.',
-    'The median household’s income rose 58% between 2013 and 2025; the price of an average home, 125%.',
-    'Blaricum, the village of the landhuisje that turns in the film, is now the dearest place to buy: €1,105,604 on average in 2025, 16.9 years of local income. In Urk, six.',
-  ]
-  for (const para of story) y = txt(L, M, y, colW, para, NEWS(19.5), 29, B.ink) + 16
-
-  // the sum, under the film
-  const lx = FILM.x + 40
-  const lw = PAGE_W - M - lx
-  L.add(new Ledger({ x: lx, y: FILM.y + FILM.h + 50, w: lw, h: 250 }))
-  txt(L, lx, FILM.y + FILM.h + 330, lw, 'The film: elevations and floor plans of Dutch and American houses, and of Berlage’s exchange in Amsterdam. The prices over them are national averages for the year shown, not the prices of these houses. * 2025 income is provisional.', FRANK(400, 13), 18, B.ink3)
-
-  // the film over all of it
-  const film = new FilmLayer({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, FILM, import.meta.env.BASE_URL + 'video/plans-film-ink.mp4', import.meta.env.BASE_URL + 'video/film-grain.mp4', import.meta.env.BASE_URL + 'images/plans-film-ink-still.jpg')
+/** The film over the whole left page, resting in `inset`; the type under it is `projected` from `typeFrom` on. */
+function buyingFilm(L: PageCanvas, inset: { x: number; y: number; w: number; h: number }, typeFrom: number, grain = 0.7) {
+  const film = new FilmLayer({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, inset, import.meta.env.BASE_URL + 'video/plans-film-ink.mp4', import.meta.env.BASE_URL + 'video/film-grain.mp4', import.meta.env.BASE_URL + 'images/plans-film-ink-still.jpg')
   film.projected = L.elements.slice(typeFrom)
   L.add(film)
   // the grain is laid on by the paper's shader (see layFilmGrain), not blended into the page
-  layFilmGrain(L.texture, film.grainVideo, 0.7)
+  layFilmGrain(L.texture, film.grainVideo, grain)
   film.grainInPaper = paperPatched
-  L.add(new Door(PAGE_W - M - 132, FILM.y + FILM.h + 4, 'Play it again', () => film.play(), { id: 'v6-again', size: 26, color: B.green, enabled: () => !film.playing }))
+  return film
+}
 
-  // --- the accounts ----------------------------------------------------------------------------
-  const R = page(16, alt, 'House prices after inflation since 1996; years of income for an average home; by province and municipality.', false)
+/** the width of a line of text in a font */
+function measureText(s: string, font: string, tracking = 0) {
+  const ctx = document.createElement('canvas').getContext('2d')!
+  ctx.font = font
+  return ctx.measureText(s).width + tracking * s.length
+}
+
+/**
+ * The accounts, the right page: the index after inflation across the top, years of income below it,
+ * by province beside them and every municipality under that. `heads` sets how a figure's head is set.
+ */
+function buyingAccounts(R: PageCanvas, heads: { caps: boolean; size: number; track: number; gap?: number }) {
   const head = (x: number, y: number, w: number, title: string, sub: string, source: string) => {
-    txt(R, x, y + 6, w, source.toUpperCase(), ANT(14), 20, B.green, { align: 'right', tracking: 2 })
-    const yy = txt(R, x, y, w - 150, title.toUpperCase(), ANT(30), 34, B.ink, { tracking: 1.5 })
-    return txt(R, x, yy + 6, w, sub, NEWS(18), 24, B.ink2)
+    txt(R, x, y + 6, w, source.toUpperCase(), ANT(14), 20, B.ink3, { align: 'right', tracking: 2 })
+    const yy = txt(R, x, y, w - 150, heads.caps ? title.toUpperCase() : title, ANT(heads.size), heads.size * 1.15, B.ink, { tracking: heads.track })
+    return txt(R, x, yy + (heads.gap ?? 6), w, sub, NEWS(18), 25, B.ink2)
   }
   const W = PAGE_W - 2 * M
   let ry = head(M, 112, W, 'Prices after inflation', 'Price index of existing homes, 1996 = 100, as paid and after inflation.', 'CBS')
@@ -727,10 +722,86 @@ function buyingSpread() {
   ry = head(M, top2, half, 'Years of income', 'An average home’s price over the median disposable household income. One block is one year.', 'CBS')
   R.add(new YearsChart({ x: M, y: ry + 22, w: half, h: PAGE_H - M - 60 - (ry + 22) }))
   ry = head(x2, top2, half, 'By province', 'Years of local income for an average home, 2013 and 2025; its price in 2025.', 'CBS')
-  R.add(new ProvinceChart({ x: x2, y: ry + 22, w: half, h: 400 }))
-  ry = txt(R, x2, ry + 22 + 400 + 30, half, `ALL ${MUNICIPALITIES.length} MUNICIPALITIES, 2025`, ANT(18), 22, B.ink, { tracking: 1.5 })
-  R.add(new MunicipalStrip({ x: x2, y: ry + 8, w: half, h: PAGE_H - M - 60 - (ry + 8) }))
+  // the strip of municipalities keeps its height at the foot; the provinces take what is left
+  const stripH = 122
+  const stripTop = PAGE_H - M - 60 - stripH
+  R.add(new ProvinceChart({ x: x2, y: ry + 22, w: half, h: stripTop - 62 - (ry + 22) }))
+  txt(R, x2, stripTop - 30, half, `All ${MUNICIPALITIES.length} municipalities, 2025`.toUpperCase(), ANT(17), 22, B.ink, { tracking: 1.5 })
+  R.add(new MunicipalStrip({ x: x2, y: stripTop, w: half, h: stripH }))
   txt(R, M, PAGE_H - M - 28, W, 'Sources: CBS (Statistics Netherlands): existing owner-occupied homes, price index and average purchase prices (85773ENG, 83625NED); consumer prices (83131ENG); income of households, median disposable income, students included (83932NED, 86380NED). * Income for 2025 is provisional.', FRANK(400, 11.5), 15, B.ink3)
+}
+
+/**
+ * A, Polygoon: the left page is a newsreel intertitle, framed in a double rule, BUYING centred in
+ * wide geometric capitals; under it the sum as a card, the story, and the film beside them. One
+ * selenium-black ink for everything, the charts told apart by weight, tone and dash.
+ */
+function buyingPolygoon() {
+  const L = page(15, BUY_ALT, 'Buying.', false)
+  // the paper, and the intertitle's frame round the page
+  L.add(new Field({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, (ctx, w, h) => {
+    ctx.fillStyle = B.paper
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = B.ink
+    ctx.lineWidth = 3
+    ctx.strokeRect(44, 44, w - 88, h - 88)
+    ctx.lineWidth = 1
+    ctx.strokeRect(54, 54, w - 108, h - 108)
+  }))
+  const typeFrom = L.elements.length
+  const lw = measureText('chapter two Demand', '600 22px "Antonio"') + 4
+  L.add(new ChapterTwoLabel({ x: (PAGE_W - lw) / 2, y: 104, w: lw + 20, h: 30 }, B.ink, B.ink))
+  L.add(new Word({ x: 110, y: 168, w: PAGE_W - 220, h: 140 }, 'BUYING', (s) => `500 ${s}px "Jost"`, B.ink, { tracking: 0.16, align: 'center' }))
+  L.add(new Block({ x: PAGE_W / 2 - 60, y: 352, w: 120, h: 1.4 }, B.ink))
+  txt(L, 386, 384, PAGE_W - 772, BUY_LEDE, NEWS(27), 38, B.ink, { align: 'center' })
+
+  const colX = 110
+  const colW = 450
+  L.add(new Intertitle({ x: colX, y: 548, w: colW, h: 330 }))
+  let y = 920
+  for (const para of BUY_STORY) y = txt(L, colX, y, colW, para, NEWS(17.5), 27, B.ink) + 14
+  if (y > 1400) console.warn('buying A: the story runs past the frame')
+
+  const FILM = { x: 610, y: 536, w: 760, h: 760 }
+  txt(L, FILM.x + 40, FILM.y + FILM.h + 22, FILM.w - 220, BUY_FILM_NOTE, NEWS(13.5), 19, B.ink3)
+  const film = buyingFilm(L, FILM, typeFrom)
+  L.add(new Door(FILM.x + FILM.w - 150, FILM.y + FILM.h + 44, 'Play it again', () => film.play(), { id: 'v6-again', size: 26, color: B.ink, enabled: () => !film.playing }))
+
+  const R = page(16, BUY_ALT, 'House prices after inflation since 1996; years of income for an average home; by province and municipality.', false)
+  R.add(new Field({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, B.paper))
+  buyingAccounts(R, { caps: true, size: 26, track: 5, gap: 10 })
+  return [L, R]
+}
+
+/**
+ * C, te koop: the left page is the estate agent's orange board, BUYING across it in black, the
+ * drawings screen-printed beside the story, and over its foot the strip that says it went, with the
+ * years of income it took. The right page is the board's white back: black, and orange for 2025.
+ */
+function buyingTeKoop() {
+  const L = page(15, BUY_ALT, 'Buying.', false)
+  L.add(new Field({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, SIGN))
+  const typeFrom = L.elements.length
+  L.add(new ChapterTwoLabel({ x: M, y: 108, w: 600, h: 30 }, B.ink, B.ink))
+  L.add(new SaleTag({ x: PAGE_W - M - 210, y: 92, w: 210, h: 62 }))
+  L.add(new Word({ x: M - 10, y: 190, w: PAGE_W - 2 * M + 14, h: 262 }, 'BUYING', (s) => `900 ${s}px "Inter Tight"`, B.ink, { tracking: -0.035 }))
+  L.add(new Block({ x: M, y: 498, w: PAGE_W - 2 * M, h: 6 }, B.ink))
+  const colW = 560
+  let y = txt(L, M, 540, colW, BUY_LEDE, B.body(29, false, 600), 37, B.ink, { tracking: -0.4 })
+  y += 26
+  for (const para of BUY_STORY) y = txt(L, M, y, colW, para, B.body(18, false, 400), 27, B.ink) + 12
+  if (y > 1210) console.warn('buying C: the story runs under the strip')
+
+  const FILM = { x: 700, y: 530, w: 712, h: 712 }
+  txt(L, PAGE_W - M - 600, PAGE_H - M - 34, 600, BUY_FILM_NOTE, B.data(400, 13), 18, B.ink)
+  const film = buyingFilm(L, FILM, typeFrom, 0.45)
+  L.add(new SoldStrip({ x: 150, y: 1232, w: 1180, h: 126 }))
+  L.add(new Door(PAGE_W - M - 132, 528, 'Play it again', () => film.play(), { id: 'v6-again', size: 26, color: B.ink, enabled: () => !film.playing }))
+
+  const R = page(16, BUY_ALT, 'House prices after inflation since 1996; years of income for an average home; by province and municipality.', false)
+  R.add(new Field({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, B.paper))
+  R.add(new Block({ x: 0, y: 0, w: PAGE_W, h: 14 }, SIGN))
+  buyingAccounts(R, { caps: false, size: 34, track: -0.8, gap: 8 })
   return [L, R]
 }
 
