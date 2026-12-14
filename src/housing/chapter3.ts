@@ -9,8 +9,9 @@ import { INK, PAGE_H, PAGE_W } from '../page/PageCanvas'
  * slow pan dissolving into the next, on a loop (scripts/video/babel-film.py renders it). "chapter
  * three" stands above the strip, and "A way out" below it in IM Fell English Italic, deep gold.
  *
- * At each visit the film fades up from the paper on its first shot; it plays while the spread is in
- * view and pauses when it isn't. With reduced motion it holds the poster.
+ * The tower is there before the page is: a still of the film's first shot
+ * (public/images/babel-first-shot.jpg) stands in until the film has that frame, and the film plays on
+ * from it while the spread is in view, pausing when it isn't. With reduced motion it holds the still.
  *
  * The spread is one 2 × 1 picture (spread units, 2 · PAGE_W wide); each page draws the part of it
  * on its own side, as in chapters.ts.
@@ -18,7 +19,8 @@ import { INK, PAGE_H, PAGE_W } from '../page/PageCanvas'
 
 const SPINE = PAGE_W
 const SRC = import.meta.env.BASE_URL + 'video/babel-film.mp4'
-const POSTER = import.meta.env.BASE_URL + 'images/babel-film-poster.jpg'
+/** the film's own frame at FIRST_SHOT, so the film carries on from it without a jump */
+const POSTER = import.meta.env.BASE_URL + 'images/babel-first-shot.jpg'
 
 /** The strip, in spread units: 2.4:1, centred on the fold. */
 const STRIP = { w: 2400, h: 1000, y: 196 }
@@ -59,8 +61,6 @@ const CREDIT = {
 
 /** Seconds into the film where its first shot stands clear of the dissolve from the last. */
 const FIRST_SHOT = 1.5
-/** How long the film takes to fade up from the paper at a visit. */
-const FADE_IN = 1200
 
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -103,13 +103,17 @@ function video(): FrameVideo {
   }
   v.requestVideoFrameCallback?.(onFrame)
   film.video = v
+  return v
+}
+
+// the still loads with the page, so the tower is there on the first turn in
+{
   const img = new Image()
   img.onload = () => {
     film.poster = img
     film.frame++
   }
   img.src = POSTER
-  return v
 }
 
 /** Seeks the film to its first clear shot: the whole tower, every visit starts there. */
@@ -121,7 +125,7 @@ function toFirstShot(v: FrameVideo) {
 
 /**
  * Called by either page while the spread is in view: the first call of a visit starts it, from
- * the tower, fading up from the paper; every call keeps the film running.
+ * the tower; every call keeps the film running.
  */
 function tick() {
   const v = video()
@@ -137,7 +141,7 @@ function tick() {
   film.away = window.setTimeout(() => v.pause(), 800)
 }
 
-/** Out of sight (the turn away is over): blank the strip and wait at the tower for the next visit. */
+/** Out of sight (the turn away is over): back to the still, the film waiting at the tower. */
 function leave() {
   if (film.visit === null) return
   film.visit = null
@@ -156,7 +160,6 @@ function stripOn(side: 0 | 1) {
 /** One page's part of the strip. */
 class StripHalf extends El {
   private drawn = -1
-  private fading = true
 
   constructor(
     private side: 0 | 1,
@@ -164,16 +167,14 @@ class StripHalf extends El {
   ) {
     super(stripOn(side))
     this.ambient = (now) => {
-      // the page's clock is "not yet" while it rewinds out of sight: blank the strip for next time
+      // the page's clock is "not yet" while it rewinds out of sight: back to the still for next time
       if (!Number.isFinite(clock.at(now))) {
         leave()
         this.drawn = -1
         return true
       }
       tick()
-      const fading = film.visit !== null && performance.now() - film.visit < FADE_IN + 50
-      if (film.frame === this.drawn && !fading && !this.fading) return false
-      this.fading = fading
+      if (film.frame === this.drawn) return false
       this.drawn = film.frame
       return true
     }
@@ -181,16 +182,15 @@ class StripHalf extends El {
 
   protected draw(ctx: CanvasRenderingContext2D) {
     const v = film.video
-    const live = !REDUCED && film.ready && v && v.readyState >= 2
+    // the film once it is at its frames (not while it seeks back to the tower); the still till then
+    const live = !REDUCED && film.visit !== null && film.ready && v && v.readyState >= 2 && !v.seeking
     const src: CanvasImageSource | null = live ? v : film.poster
-    if (!src || film.visit === null) return
+    if (!src) return
     const sw = live ? v.videoWidth : film.poster!.naturalWidth
     const sh = live ? v.videoHeight : film.poster!.naturalHeight
     // this page's share of the source frame
     const from = (this.x + this.side * PAGE_W - STRIP_X) / STRIP.w
-    const k = REDUCED ? 1 : Math.min(1, (performance.now() - film.visit) / FADE_IN)
     ctx.save()
-    ctx.globalAlpha *= k * k * (3 - 2 * k)
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(src, from * sw, 0, (this.w / STRIP.w) * sw, sh, 0, 0, this.w, this.h)
     ctx.restore()
