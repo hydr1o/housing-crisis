@@ -43,11 +43,11 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - [x] 10b. Restyle to match the other visuals (less generic UI).
 
 ## 11. Back cover (p.28)
-- [ ] 11a. Title matches the front cover (Six Caps), one line; top rule removed.
-- [ ] 11b. "THE HOUSING ISSUE" in the front cover's face (DM Mono).
-- [ ] 11c. Names centred, the main emphasis, A–Z by surname: Luchita, Peres, Pires, Sodiko, Tropanets, Weiger. Lit by the film's changing light.
-- [ ] 11d. The rule above the film: thinner, with side margins.
-- [ ] 11e. Everything inside a white frame.
+- [x] 11a. Title matches the front cover (Six Caps), one line; top rule removed.
+- [x] 11b. "THE HOUSING ISSUE" in the front cover's face (DM Mono).
+- [x] 11c. Names centred, the main emphasis, A–Z by surname: Luchita, Peres, Pires, Sodiko, Tropanets, Weiger. Lit by the film's changing light.
+- [x] 11d. The rule above the film: thinner, with side margins.
+- [x] 11e. Everything inside a white frame.
 - [x] 11f. Lars von Trier credit in white (asked mid-task).
 
 ## Log
@@ -70,4 +70,9 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - 9c. Two looks behind the Tweaks panel (bottom right, dev only): A, Playfair Display 900 numerals in ink; B, Antonio numerals, the year in pink and 322,000 in blue. Waiting for the pick; the other look and the panel come out once chosen.
 - 10a. "chapter three A way out" in Antonio and gold IM Fell italic, as on Forecasts.
 - 10b. DM Sans and DM Mono gone: the title and big figure in Playfair Display, the deck and method in Newsreader, the working type in Libre Franklin. The boxed segmented control is now underlined words on a rule; the map tags lost their frames (a rule down the left, red when pointed at) and take serif names.
+- 11a. "THE COUNTRY THAT RAN OUT OF ROOM" on one line in the front cover's Six Caps (CoverTitle), across the frame; the two top rules are gone.
+- 11b. "THE HOUSING ISSUE" in DM Mono 500, tracked, as on the front.
+- 11c. Bogdan Luchita, Diogo Peres, Diogo Pires, Morrison Sodiko, Nazar Tropanets, Máté Weiger, centred, Playfair Display 700 at 50. The film's sky is sampled five times a second; each name is white lit by it (lightest at the top of the letters, the sky's tint at the foot) with a close shadow in its deep shade, so they turn blue and gold with the film.
+- 11d. The rule at the shot's top edge: 1 px instead of 1.5, 28 px short of each side.
+- 11e. The film sits inset 40 px in a white frame; the credit moved inside it.
 

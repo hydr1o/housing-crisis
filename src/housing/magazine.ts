@@ -1485,10 +1485,82 @@ class SkyFilm extends El {
       return true
     }
   }
+  /** the film's light where the credits stand, sampled a few times a second: [r, g, b] 0–255 */
+  light: [number, number, number] = [196, 214, 232]
+  private probe: CanvasRenderingContext2D | null = null
+  private probed = -1e9
   protected draw(ctx: CanvasRenderingContext2D) {
     if (this.film.readyState < 2) return
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(this.film, 0, 0, this.w, this.h)
+    const now = performance.now()
+    if (now - this.probed > 200) {
+      this.probed = now
+      // the sky between the title and the frame's top, averaged
+      this.probe ??= (() => {
+        const c = document.createElement('canvas')
+        c.width = c.height = 4
+        return c.getContext('2d', { willReadFrequently: true })
+      })()
+      const q = this.probe
+      if (q) {
+        const v = this.film
+        q.drawImage(v, v.videoWidth * 0.2, v.videoHeight * 0.18, v.videoWidth * 0.6, v.videoHeight * 0.36, 0, 0, 4, 4)
+        const d = q.getImageData(0, 0, 4, 4).data
+        const sum = [0, 0, 0]
+        for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k]
+        this.light = sum.map((v2) => v2 / 16) as [number, number, number]
+      }
+    }
+  }
+}
+
+/**
+ * The credits, centred, one name to a line, lit by the film: each line's fill runs from near white
+ * at its top to the sky's own colour, deepened, at its foot, with a soft shadow in that colour below,
+ * so the names read as standing in the same light as the house.
+ */
+class LitNames extends El {
+  constructor(
+    box: { x: number; y: number; w: number; h: number },
+    private names: string[],
+    private film: SkyFilm,
+    private size = 50,
+    private lead = 66,
+  ) {
+    super(box)
+    void document.fonts.load(this.font(), 'Ag').then(() => this.invalidate())
+  }
+  private font() {
+    return `700 ${this.size}px "Playfair Display"`
+  }
+  protected draw(ctx: CanvasRenderingContext2D) {
+    const [r, g, b] = this.film.light
+    const mix = (k: number, to: number) => [r, g, b].map((v) => Math.round(v + (to - v) * k))
+    // white lit by the sky: brightest at the top of each letter, the sky's colour showing at its foot
+    const hi = mix(0.94, 255)
+    const mid = mix(0.72, 255)
+    const lo = mix(0.42, 255)
+    const shade = mix(0.6, 0)
+    ctx.font = this.font()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'alphabetic'
+    const cap = ctx.measureText('H').actualBoundingBoxAscent || this.size * 0.7
+    this.names.forEach((n, i) => {
+      const base = cap + i * this.lead
+      const grad = ctx.createLinearGradient(0, base - cap, 0, base + this.size * 0.22)
+      grad.addColorStop(0, `rgb(${hi})`)
+      grad.addColorStop(0.5, `rgb(${mid})`)
+      grad.addColorStop(1, `rgb(${lo})`)
+      ctx.save()
+      // a close shadow in the sky's own deep shade, so the letters stand off the sky
+      ctx.shadowColor = `rgba(${shade}, 0.32)`
+      ctx.shadowBlur = 4
+      ctx.shadowOffsetY = 2
+      ctx.fillStyle = grad
+      ctx.fillText(n, this.w / 2, base)
+      ctx.restore()
+    })
   }
 }
 function makeVideo() {
@@ -1506,18 +1578,28 @@ function makeVideo() {
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function finalCover() {
-  const p = page(27, 'Back cover: a film of the timber frame of a house going up, seen from its floor, men walking through it as the light turns from blue to gold; its sky fills the page up to the title Ran Out of Room.', 'The Housing Issue. Ran Out of Room.', false)
-  const film = new SkyFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, import.meta.env.BASE_URL + 'video/house-frame-sky.mp4', import.meta.env.BASE_URL + 'video/film-grain.mp4')
-  p.add(film)
+  const p = page(27, 'Back cover: inside a white frame, a film of the timber frame of a house going up, seen from its floor, men walking through it as the light turns from blue to gold; its sky fills the frame up to the title The Country That Ran Out of Room, The Housing Issue, and the names of its makers: Bogdan Luchita, Diogo Peres, Diogo Pires, Morrison Sodiko, Nazar Tropanets and Máté Weiger.', 'The Housing Issue. The Country That Ran Out of Room. By Bogdan Luchita, Diogo Peres, Diogo Pires, Morrison Sodiko, Nazar Tropanets and Máté Weiger.', false)
+  // everything inside a white frame, as a print: the film is inset by FRAME on every side
+  const FRAME = 40
+  const inner = PAGE_W - 2 * FRAME
+  const film = new SkyFilm({ x: FRAME, y: FRAME, w: inner, h: PAGE_H - 2 * FRAME }, import.meta.env.BASE_URL + 'video/house-frame-sky.mp4', import.meta.env.BASE_URL + 'video/film-grain.mp4')
+  p.add(new Block({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, '#ffffff'), film)
   layFilmGrain(p.texture, film.grain, 0.6)
-  // a rule where the shot's own frame begins (row 1116 of the 1920 square), so its top reads as an edge, not a cut
-  const shotTop = (1116 * PAGE_H) / 1920
-  p.add(new Block({ x: 0, y: shotTop - 0.75, w: PAGE_W, h: 1.5 }, '#ffffff'))
+  // a fine rule where the shot's own frame begins (row 1116 of the 1920 square), short of the sides
+  const shotTop = FRAME + (1116 * (PAGE_H - 2 * FRAME)) / 1920
+  const ruleIn = 28
+  p.add(new Block({ x: FRAME + ruleIn, y: shotTop - 0.5, w: inner - 2 * ruleIn, h: 1 }, '#ffffff'))
   const sky = '#ffffff'
-  p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, sky), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, sky))
-  txt(p, M, 150, PAGE_W - 2 * M, 'Ran Out of Room', serif(500, 96), 100, sky, { tracking: -2, align: 'center' })
-  txt(p, M, 262, PAGE_W - 2 * M, 'THE HOUSING ISSUE', sans(800, 22), 26, sky, { tracking: 1, align: 'center' })
-  txt(p, M, PAGE_H - 44, PAGE_W - 2 * M, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 15, true), 20, '#ffffff', { align: 'right' })
+  // the front cover's title, on one line across the frame, in its tall condensed capitals
+  const side = FRAME + 56
+  p.add(new CoverTitle({ x: side, y: FRAME + 96, w: PAGE_W - 2 * side, h: 260 }, { ...TITLE_STYLE, lines: [{ text: 'THE COUNTRY THAT RAN OUT OF ROOM' }], color: sky }))
+  // and its face for the issue's name: DM Mono, tracked
+  const MONO = (size: number) => `500 ${size}px "DM Mono"`
+  txt(p, side, FRAME + 40, PAGE_W - 2 * side, 'THE HOUSING ISSUE', MONO(18), 22, sky, { tracking: 3.6, align: 'center' })
+  // the makers, A to Z by surname, in the film's light
+  const names = ['Bogdan Luchita', 'Diogo Peres', 'Diogo Pires', 'Morrison Sodiko', 'Nazar Tropanets', 'Máté Weiger']
+  p.add(new LitNames({ x: side, y: 430, w: PAGE_W - 2 * side, h: 6 * 66 + 24 }, names, film))
+  txt(p, side, PAGE_H - FRAME - 34, PAGE_W - 2 * side, 'Lars von Trier, The House That Jack Built, 2018', serif(400, 15, true), 20, '#ffffff', { align: 'right' })
   return p
 }
 
