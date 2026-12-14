@@ -13,6 +13,7 @@
  */
 import { alpha, El, type Box } from '../page/elements'
 import { PAGE_H, PAGE_W } from '../page/PageCanvas'
+import { downloadMap, mapPack, mapReady, tileSrc } from './mapPack'
 
 const SW = PAGE_W * 2
 const SH = PAGE_H
@@ -184,6 +185,13 @@ function trimTiles() {
   for (const t of allTiles.splice(keep)) t.drop()
 }
 
+/** When the tiles arrive (a download, or the check finding them), the ones that failed load again. */
+mapPack.listeners.add(() => {
+  if (!mapReady()) return
+  for (const t of allTiles.splice(0)) t.drop()
+  ctl.touch()
+})
+
 class Tiles {
   index: TileIndex | null = null
   private images = new Map<string, { img: HTMLImageElement; seen: number; drop: () => void }>()
@@ -207,7 +215,7 @@ class Tiles {
       const img = new Image()
       img.decoding = 'async'
       img.onload = () => ctl.touch()
-      img.src = `${import.meta.env.BASE_URL}v11/${this.city}/${key}.webp`
+      tileSrc(img, `v11/${this.city}/${key}.webp`)
       const entry = {
         img,
         seen: tileClock,
@@ -1639,12 +1647,83 @@ class Sources extends El {
   }
 }
 
+/**
+ * On the published site the tiles are an extra download: until they are here, the map's middle
+ * offers it, then shows its progress. Gone once the map has its tiles.
+ */
+class MapDownload extends El {
+  constructor(box: Box) {
+    super(box)
+    mapPack.listeners.add(() => this.invalidate())
+    this.interaction = {
+      get cursor() {
+        return mapPack.state === 'missing' || mapPack.state === 'error' ? 'pointer' : undefined
+      },
+      click: () => {
+        if (mapPack.state === 'missing' || mapPack.state === 'error') void downloadMap(() => ctl.touch())
+      },
+    }
+  }
+  hit(x: number, y: number) {
+    return !mapReady() && mapPack.state !== 'checking' && super.hit(x, y)
+  }
+  protected draw(ctx: CanvasRenderingContext2D) {
+    const st = mapPack.state
+    if (mapReady() || st === 'checking') return
+    const W = this.w
+    const H = this.h
+    ctx.fillStyle = 'rgba(247, 245, 240, 0.96)'
+    ctx.fillRect(0, 0, W, H)
+    ctx.fillStyle = GRAPHITE
+    ctx.fillRect(0, 0, 3, H)
+    ctx.textBaseline = 'alphabetic'
+    ctx.textAlign = 'left'
+    ctx.font = SERIF(34, 600)
+    ctx.fillStyle = GRAPHITE
+    ctx.fillText('The map is a separate download', 36, 66)
+    ctx.font = SERIF(21)
+    ctx.fillStyle = SOFT
+    const mb = (n: number) => `${Math.round(n / 1e6)} MB`
+    const note =
+      st === 'downloading'
+        ? `Downloading the map: ${mb(mapPack.got)}${mapPack.total ? ` of ${mb(mapPack.total)}` : ''}. It stays in this browser for next time.`
+        : st === 'error'
+          ? `The download stopped (${mapPack.error}). Click to try again.`
+          : 'Its tiles are about 80 MB, so they are not part of the page. Download them once; this browser keeps them.'
+    let y = 108
+    for (const line of wrapText(ctx, note, W - 72)) {
+      ctx.fillText(line, 36, y)
+      y += 30
+    }
+    if (st === 'downloading') {
+      const k = mapPack.total ? Math.min(1, mapPack.got / mapPack.total) : 0
+      ctx.fillStyle = LINE
+      ctx.fillRect(36, H - 58, W - 72, 10)
+      ctx.fillStyle = RED
+      ctx.fillRect(36, H - 58, (W - 72) * k, 10)
+    } else {
+      // the button
+      ctx.font = SANS(22, 700)
+      const label = st === 'error' ? 'Try again' : 'Download the map'
+      const bw = ctx.measureText(label).width + 56
+      ctx.fillStyle = GRAPHITE
+      ctx.fillRect(36, H - 84, bw, 56)
+      ctx.fillStyle = PAPER
+      ctx.fillText(label, 64, H - 48)
+    }
+  }
+}
+
 // --- the spread -------------------------------------------------------------------------------------
 
 /** The elements of each page: [left, right]. */
 export function whereToBuild(): [El[], El[]] {
   const P = (y: number, h: number): Box => ({ x: PANEL.x, y, w: PANEL.w, h })
   const left = [new MapHalf(0), new Bar(0), new Head(P(64, 620)), new Readout(P(700, 560)), new Sources(P(SH - 150, 90))]
-  const right = [new MapHalf(1), new Bar(1)]
+  // the download, in the middle of the map's part of the right page
+  const dw = 760, dh = 290
+  const dx = (Math.max(MAP.x0, PAGE_W) + MAP.x1) / 2 - PAGE_W - dw / 2
+  const dy = (MAP.y0 + MAP.y1) / 2 - dh / 2
+  const right = [new MapHalf(1), new Bar(1), new MapDownload({ x: dx, y: dy, w: dw, h: dh })]
   return [left, right]
 }
