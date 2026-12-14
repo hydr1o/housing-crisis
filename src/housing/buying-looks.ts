@@ -2,12 +2,10 @@ import { alpha, El } from '../page/elements'
 import { B, tone, type Look } from './visual6'
 
 /**
- * Three looks for the buying spread (visual 6), switched by a tweak while one is chosen.
+ * Looks for the buying spread (visual 6). A is the one in the issue; C is kept, not built.
  *
  * A, Polygoon: a Dutch newsreel's intertitle. One warm selenium black on a silver page, geometric
  *   capitals (Jost) over a screen-first serif (Spectral); the sum is an intertitle card.
- * B, the booth: the page is the screen in a dark room, the one ink is the projector's light.
- *   The drawings are thrown on in light; Instrument Serif over IBM Plex.
  * C, te koop: the estate agent's board. The left page is the orange sign, the drawings screen-printed
  *   on it in black, and across it the strip that says it went; the right page is the board's white back.
  */
@@ -45,34 +43,6 @@ export const POLYGOON: Look = {
   label: (s) => `500 ${s}px "Jost"`,
   body: (s, it, w) => `${it ? 'italic ' : ''}${w} ${s}px "Spectral"`,
   data: (w, s) => `${Math.min(w, 600)} ${s}px "Jost"`,
-}
-
-// --- B, the booth -----------------------------------------------------------------------------------
-
-const LAMP = '#EFE7D6'
-export const BOOTH: Look = {
-  paper: '#141210',
-  ink: LAMP,
-  ink2: tone(LAMP, 0.82),
-  ink3: tone(LAMP, 0.6),
-  hi: LAMP,
-  hiText: LAMP,
-  lo: tone(LAMP, 0.5),
-  loText: tone(LAMP, 0.7),
-  loDash: [7, 5],
-  rule: tone(LAMP, 0.18),
-  ruleSoft: tone(LAMP, 0.09),
-  block: tone(LAMP, 0.2),
-  wash: tone(LAMP, 0.05),
-  washKey: tone(LAMP, 0.1),
-  washHot: tone(LAMP, 0.06),
-  strip: tone(LAMP, 0.45),
-  filmInk: rgb(LAMP),
-  flash: '#FFF6E6',
-  tipShadow: '',
-  label: (s) => `600 ${s}px "IBM Plex Sans Condensed"`,
-  body: (s, it, w) => `${it ? 'italic ' : ''}${w} ${s}px "IBM Plex Serif"`,
-  data: (w, s) => `${Math.min(w, 700)} ${s}px "IBM Plex Sans Condensed"`,
 }
 
 // --- C, te koop -------------------------------------------------------------------------------------
@@ -119,7 +89,7 @@ function say(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, fon
   c.letterSpacing = '0px'
 }
 
-/** A page's ground: a flat colour, or the booth's screen, brightest where the lamp falls. */
+/** A page's ground: a flat colour, or one painted. */
 export class Field extends El {
   constructor(box: Box, private paint: string | ((ctx: CanvasRenderingContext2D, w: number, h: number) => void)) {
     super(box)
@@ -130,18 +100,6 @@ export class Field extends El {
       ctx.fillRect(0, 0, this.w, this.h)
     } else this.paint(ctx, this.w, this.h)
   }
-}
-
-/** the booth's screen: dark, a little lighter where the lamp falls (cx, cy as shares of the page) */
-export const lampLight = (cx: number, cy: number) => (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-  ctx.fillStyle = '#0F0E0C'
-  ctx.fillRect(0, 0, w, h)
-  const g = ctx.createRadialGradient(w * cx, h * cy, 0, w * cx, h * cy, Math.max(w, h) * 0.75)
-  g.addColorStop(0, '#221F1B')
-  g.addColorStop(0.55, '#161411')
-  g.addColorStop(1, 'rgba(15, 14, 12, 0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, w, h)
 }
 
 /** A word set as large as its box allows (by width, or by height, whichever binds). */
@@ -230,40 +188,6 @@ export class Intertitle extends El {
     ctx.fillRect(cx - 100, h - 78, 200, 1)
     say(ctx, 'YEARS OF A TYPICAL', cx, h - 50, `500 14px "Jost"`, B.ink, 'center', 3)
     say(ctx, 'HOUSEHOLD’S INCOME', cx, h - 30, `500 14px "Jost"`, B.ink, 'center', 3)
-  }
-}
-
-// --- B: the counter, in light --------------------------------------------------------------------------
-
-/**
- * The sum thrown on the dark: 2013 dim, 2025 full light, very large; under each the price over the
- * income in the projectionist's condensed figures, and between them a long thin beam.
- */
-export class LightSum extends El {
-  protected draw(ctx: CanvasRenderingContext2D) {
-    ctx.globalAlpha = alpha(1)
-    const { w } = this
-    const PLEX = (wt: number, s: number) => `${wt} ${s}px "IBM Plex Sans Condensed"`
-    const SER = (s: number) => `400 ${s}px "Instrument Serif"`
-    say(ctx, 'YEARS OF A TYPICAL HOUSEHOLD’S INCOME FOR AN AVERAGE HOME', 0, 18, PLEX(600, 15), B.ink2, 'left', 2.4)
-    const base = 236
-    const xL = 0
-    const xR = w * 0.5
-    say(ctx, '2013', xL, 64, PLEX(500, 18), B.ink3, 'left', 2)
-    say(ctx, SUM.y13.toFixed(1), xL - 6, base, SER(220), tone('#EFE7D6', 0.42), 'left', -4)
-    say(ctx, '2025', xR, 64, PLEX(500, 18), B.ink, 'left', 2)
-    say(ctx, SUM.y25.toFixed(1), xR - 6, base, SER(220), B.ink, 'left', -4)
-    // the beam from one to the other
-    ctx.font = SER(220)
-    const end13 = xL + ctx.measureText(SUM.y13.toFixed(1)).width + 18
-    const g = ctx.createLinearGradient(end13, 0, xR - 24, 0)
-    g.addColorStop(0, tone('#EFE7D6', 0.1))
-    g.addColorStop(1, tone('#EFE7D6', 0.7))
-    ctx.fillStyle = g
-    ctx.fillRect(end13, base - 70, xR - 24 - end13, 1.5)
-    say(ctx, `${SUM.p13} ÷ ${SUM.i13}`, xL, base + 40, PLEX(400, 18), B.ink3)
-    say(ctx, `${SUM.p25} ÷ ${SUM.i25}`, xR, base + 40, PLEX(400, 18), B.ink2)
-    say(ctx, 'price ÷ median income after tax', xL, base + 66, PLEX(400, 15), B.ink3)
   }
 }
 

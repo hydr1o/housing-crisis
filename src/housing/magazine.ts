@@ -37,9 +37,8 @@ import { BeforeAfter, Explainer, Facade, fadeIn, Flows, introClock, LongStairs, 
 import { AtomPlate, Counting, CountsWhy, DepositionRuler, FullMap, NATURE_EDGE, NatureMap, NearBars, PermitBands, PermitLines, Timeline, WhyLow } from './visual3'
 import { ChapterTwoLabel, GREEN, LookingFree, PriceToIncome, RISK_TONE, RISKS, RiskNote, ShortageLine, ShortageTitle, StreetBand, STREET_H, StuckFour, swapOnFocus, TARGET_KEY, TargetBars, TITLE_CAP, TITLE_SIZE } from './visual5'
 import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSearch, Relief, SameCable, SEARCH_AT, WHITE } from './visual4'
-import { ANT, B, BuyingTitle, FilmLayer, FRANK, Ground, Ledger, LEDGER, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, useLook, YearsChart } from './visual6'
-import { BOOTH, Field, Intertitle, lampLight, LightSum, POLYGOON, SaleTag, SIGN, SoldStrip, TE_KOOP, Word } from './buying-looks'
-import { tweak } from './tweaks'
+import { ANT, B, FilmLayer, FRANK, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, useLook, YearsChart } from './visual6'
+import { Field, Intertitle, POLYGOON, SaleTag, SIGN, SoldStrip, Word } from './buying-looks'
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
 import { affordability, completions } from './data'
@@ -642,7 +641,7 @@ function shortageSpread() {
   return [L, R]
 }
 
-// --- visual 6, buying: three looks and the ledger it had, switched by a tweak ----------------------
+// --- visual 6, buying ---------------------------------------------------------------------------
 
 const BUY_ALT =
   'Buying. Over the story, a film like an old 16mm archive print: house drawings, an elevation above and its floor plan below, some turning, with their own words and the average price of a home in 1978, 2013 and 2025. An average home cost 6.8 years of a typical household’s income in 2013 and 9.7 in 2025. Facing it: the price index after inflation since 1996, years of income per year, and per province and municipality.'
@@ -655,20 +654,10 @@ const BUY_STORY = [
 ]
 const BUY_FILM_NOTE = 'The film: elevations and floor plans of Dutch and American houses, and of Berlage’s exchange in Amsterdam. The prices over them are national averages for the year shown, not the prices of these houses. * 2025 income is provisional.'
 
-type BuyingLook = 'A' | 'B' | 'C' | 'ledger'
-
+/** Buying is look A, Polygoon (buying-looks.ts). Look C, te koop, is kept in the code but not built (buyingTeKoop). */
 function buyingSpread() {
-  const look = tweak<BuyingLook>('buying.look', 'Buying (pp 15–16)', [
-    { value: 'A', label: 'A · Polygoon (newsreel, one ink)' },
-    { value: 'B', label: 'B · The booth (light on dark, one ink)' },
-    { value: 'C', label: 'C · Te koop (the estate agent’s board)' },
-    { value: 'ledger', label: 'As it was (account book)' },
-  ], 15)
-  useLook({ A: POLYGOON, B: BOOTH, C: TE_KOOP, ledger: LEDGER }[look])
-  if (look === 'A') return buyingPolygoon()
-  if (look === 'B') return buyingBooth()
-  if (look === 'C') return buyingTeKoop()
-  return buyingLedger()
+  useLook(POLYGOON)
+  return buyingPolygoon()
 }
 
 /** The film over the whole left page, resting in `inset`; the type under it is `projected` from `typeFrom` on. */
@@ -760,33 +749,6 @@ function buyingPolygoon() {
 }
 
 /**
- * B, the booth: the page is the screen in a dark room, brightest where the lamp falls. The film is
- * thrown on in light; the sum is set in light, very large, 2013 dim and 2025 full.
- */
-function buyingBooth() {
-  const L = page(15, BUY_ALT, 'Buying.', false)
-  L.add(new Field({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, lampLight(0.66, 0.36)))
-  const typeFrom = L.elements.length
-  L.add(new ChapterTwoLabel({ x: M, y: 108, w: 600, h: 30 }, B.ink, B.ink))
-  L.add(new Word({ x: M - 6, y: 158, w: 500, h: 168 }, 'Buying', (s) => `400 ${s}px "Instrument Serif"`, B.ink, { tracking: -0.02 }))
-  const colW = 470
-  let y = txt(L, M, 400, colW, BUY_LEDE, NEWS(24, false, 400), 34, B.ink)
-  y += 30
-  for (const para of BUY_STORY) y = txt(L, M, y, colW, para, NEWS(16.5, false, 400), 26, B.ink2) + 14
-
-  const FILM = { x: 600, y: 96, w: 812, h: 812 }
-  L.add(new LightSum({ x: M, y: 1010, w: PAGE_W - 2 * M, h: 330 }))
-  txt(L, M, PAGE_H - M - 40, 700, BUY_FILM_NOTE, B.data(400, 13), 18, B.ink3)
-  const film = buyingFilm(L, FILM, typeFrom, 0.55)
-  L.add(new Door(PAGE_W - M - 132, FILM.y + FILM.h + 10, 'Play it again', () => film.play(), { id: 'v6-again', size: 26, color: B.ink, enabled: () => !film.playing }))
-
-  const R = page(16, BUY_ALT, 'House prices after inflation since 1996; years of income for an average home; by province and municipality.', false)
-  R.add(new Field({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, lampLight(0.4, 0.3)))
-  buyingAccounts(R, { caps: true, size: 24, track: 3, gap: 10 })
-  return [L, R]
-}
-
-/**
  * C, te koop: the left page is the estate agent's orange board, BUYING across it in black, the
  * drawings screen-printed beside the story, and over its foot the strip that says it went, with the
  * years of income it took. The right page is the board's white back: black, and orange for 2025.
@@ -815,32 +777,6 @@ function buyingTeKoop() {
   R.add(new Field({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, B.paper))
   R.add(new Block({ x: 0, y: 0, w: PAGE_W, h: 14 }, SIGN))
   buyingAccounts(R, { caps: false, size: 34, track: -0.8, gap: 8 })
-  return [L, R]
-}
-
-/**
- * The spread as it was: an account book (ledger green, black ink, chapter red). The left page is
- * the film's paper; the right page keeps the accounts.
- */
-function buyingLedger() {
-  const L = page(15, BUY_ALT, 'Buying.', false)
-  const FILM = { x: 520, y: 96, w: PAGE_W - M - 520, h: PAGE_W - M - 520 }
-  const colW = 440
-  L.add(new Ground({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }))
-  const typeFrom = L.elements.length
-  L.add(new ChapterTwoLabel({ x: M, y: 112, w: 600, h: 30 }))
-  L.add(new BuyingTitle({ x: M - 4, y: 164, w: colW, h: 190 }))
-  let y = txt(L, M, 452, colW, BUY_LEDE, NEWS(28), 37, B.ink)
-  y += 34
-  for (const para of BUY_STORY) y = txt(L, M, y, colW, para, NEWS(19.5), 29, B.ink) + 16
-  const lx = FILM.x + 40
-  const lw = PAGE_W - M - lx
-  L.add(new Ledger({ x: lx, y: FILM.y + FILM.h + 50, w: lw, h: 250 }))
-  txt(L, lx, FILM.y + FILM.h + 330, lw, BUY_FILM_NOTE, FRANK(400, 13), 18, B.ink3)
-  const film = buyingFilm(L, FILM, typeFrom)
-  L.add(new Door(PAGE_W - M - 132, FILM.y + FILM.h + 4, 'Play it again', () => film.play(), { id: 'v6-again', size: 26, color: B.lo, enabled: () => !film.playing }))
-  const R = page(16, BUY_ALT, 'House prices after inflation since 1996; years of income for an average home; by province and municipality.', false)
-  buyingAccounts(R, { caps: true, size: 30, track: 1.5 })
   return [L, R]
 }
 
