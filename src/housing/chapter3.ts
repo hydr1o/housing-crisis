@@ -32,11 +32,16 @@ const LABEL = { text: 'chapter three', font: '600 50px "Antonio"', color: INK, b
 const TITLE = { text: 'A way out', face: 'italic 400 %spx "IM Fell English"', color: '#CB9006', cap: 98, gap: 70 }
 
 /** The title's font and baseline, sized by the face's own cap height once it's loaded. */
+let titleCache: { font: string; baseline: number } | null = null
 function titleFont(): { font: string; baseline: number } {
+  if (titleCache) return titleCache
   const ctx = document.createElement('canvas').getContext('2d')!
   ctx.font = TITLE.face.replace('%s', '100')
   const capAt100 = ctx.measureText('H').actualBoundingBoxAscent || 66
-  return { font: TITLE.face.replace('%s', ((100 * TITLE.cap) / capAt100).toFixed(1)), baseline: STRIP.y + STRIP.h + TITLE.gap + TITLE.cap }
+  const t = { font: TITLE.face.replace('%s', ((100 * TITLE.cap) / capAt100).toFixed(1)), baseline: STRIP.y + STRIP.h + TITLE.gap + TITLE.cap }
+  // kept once the face is in, so it is measured once and not at every redraw
+  if (document.fonts.check(TITLE.face.replace('%s', '100'), TITLE.text)) titleCache = t
+  return t
 }
 
 /** The painting's credit: one line of Newsreader in ink, the painting's title in italic, hung from
@@ -170,10 +175,14 @@ class StripHalf extends El {
   }
 }
 
-/** "chapter three" and "A way out", centred on the fold; each page draws its side of them. */
+/**
+ * "chapter three" and "A way out", centred on the fold; each page draws its side of them, in two
+ * bands, above the strip and below it, so a frame of the film never has to redraw them.
+ */
+const BANDS = { top: { y: 0, h: STRIP.y }, bottom: { y: STRIP.y + STRIP.h, h: PAGE_H - STRIP.y - STRIP.h } }
 class Words extends El {
-  constructor(private side: 0 | 1) {
-    super({ x: 0, y: 0, w: PAGE_W, h: PAGE_H })
+  constructor(private side: 0 | 1, band: keyof typeof BANDS) {
+    super({ x: 0, ...BANDS[band], w: PAGE_W })
   }
 
   refresh() {
@@ -182,9 +191,10 @@ class Words extends El {
 
   protected draw(ctx: CanvasRenderingContext2D) {
     ctx.save()
+    // in page units from here, clipped to this band
+    ctx.translate(0, -this.y)
     ctx.beginPath()
-    ctx.rect(0, 0, PAGE_W, STRIP.y)
-    ctx.rect(0, STRIP.y + STRIP.h, PAGE_W, PAGE_H - STRIP.y - STRIP.h)
+    ctx.rect(0, this.y, PAGE_W, this.h)
     ctx.clip()
     ctx.translate(-this.side * PAGE_W, 0)
     ctx.textAlign = 'center'
@@ -217,7 +227,7 @@ class Words extends El {
 
 /** The two halves of chapter 3's opening, for the left and the right page. */
 export function chapterThree(): [El[], El[]] {
-  const words: [Words, Words] = [new Words(0), new Words(1)]
+  const words = [new Words(0, 'top'), new Words(0, 'bottom'), new Words(1, 'top'), new Words(1, 'bottom')]
   void Promise.all([
     document.fonts.load(LABEL.font, LABEL.text),
     document.fonts.load(TITLE.face.replace('%s', '100'), TITLE.text),
@@ -225,7 +235,7 @@ export function chapterThree(): [El[], El[]] {
     document.fonts.load(CREDIT.font(true)),
   ]).then(() => words.forEach((w) => w.refresh()))
   return [
-    [new StripHalf(0), words[0]],
-    [new StripHalf(1), words[1]],
+    [new StripHalf(0), words[0], words[1]],
+    [new StripHalf(1), words[2], words[3]],
   ]
 }

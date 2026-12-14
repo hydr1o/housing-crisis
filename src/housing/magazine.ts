@@ -861,6 +861,8 @@ function chapterThreeSpread() {
   const R = page(22, alt, 'Chapter three. A way out.', false)
   left.forEach((el) => L.add(el))
   right.forEach((el) => R.add(el))
+  // the film covers more than half of each page: redraw just its strip each frame, not the page
+  L.partialMax = R.partialMax = 0.8
   return [L, R]
 }
 

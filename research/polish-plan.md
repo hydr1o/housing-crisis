@@ -31,7 +31,7 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - [x] 7a. No grey flash: hold the opening animation until the data is loaded.
 
 ## 8. Chapter 3 cover (pp 22-23)
-- [ ] 8a. Optimise (lags).
+- [x] 8a. Optimise (lags).
 
 ## 9. Forecasts (pp 24-25)
 - [ ] 9a. Left chart: subtle, thinner bars, no heavy outlines, fits the photographic background.
@@ -64,4 +64,4 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - 5a. KPI pair: 384,000 and 4.6% (of all homes, against a healthy 2%).
 - 6a. PageCanvas.resetWhenHidden: pages on an intro clock rewind to empty when they leave view; fadeIn starts hidden. Rent's both pages use it.
 - 7a. The wave draws nothing and holds its opening until the data and faces are in; the opening clock counts from whichever came last.
-
+- 8a. The film strip covers 55% of each page, over the 45% partial-redraw limit, so every video frame redrew and re-uploaded both whole pages. Those pages now redraw only the strip (PageCanvas.partialMax 0.8); the words sit in bands clear of the strip; the title's measured size is cached.

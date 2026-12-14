@@ -184,6 +184,12 @@ export class PageCanvas {
    * nobody sees it, and never shows its last state for a frame on the way back.
    */
   resetWhenHidden = false
+  /**
+   * Past this share of the page a change redraws (and uploads) the whole page. A page whose one
+   * large element changes alone each frame (a film) raises it, so only that element's region is
+   * redrawn and sent to the GPU.
+   */
+  partialMax = PARTIAL_MAX
 
   /** Steps springs (and ambient motion, while visible). */
   update(dt: number, time: number, visible: boolean) {
@@ -392,7 +398,7 @@ export class PageCanvas {
     const w = Math.min(PAGE_W, r.x + r.w) - x
     const h = Math.min(PAGE_H, r.y + r.h) - y
     if (w <= 0 || h <= 0) return
-    if (view || (PageCanvas.partial && w * h < PARTIAL_MAX * PAGE_W * PAGE_H)) {
+    if (view || (PageCanvas.partial && w * h < this.partialMax * PAGE_W * PAGE_H)) {
       PageCanvas.stats.partial++
       PageCanvas.stats.area += (w * h) / (PAGE_W * PAGE_H)
       this.redrawRegion(x, y, w, h)
