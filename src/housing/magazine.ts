@@ -737,7 +737,7 @@ function buyingPolygoon() {
   const typeFrom = L.elements.length
   const lw = measureText('chapter two Demand', '600 22px "Antonio"') + 4
   L.add(new ChapterTwoLabel({ x: (PAGE_W - lw) / 2, y: 104, w: lw + 20, h: 30 }, B.ink, B.ink))
-  L.add(new Word({ x: 110, y: 168, w: PAGE_W - 220, h: 140 }, 'BUYING', (s) => `500 ${s}px "Jost"`, B.ink, { tracking: 0.3, align: 'center' }))
+  L.add(new Word({ x: 110, y: 168, w: PAGE_W - 220, h: 140 }, 'BUYING', (s) => `500 ${s}px "Jost"`, B.ink, { tracking: 0.16, align: 'center' }))
   L.add(new Block({ x: PAGE_W / 2 - 60, y: 352, w: 120, h: 1.4 }, B.ink))
   txt(L, 386, 384, PAGE_W - 772, BUY_LEDE, NEWS(27), 38, B.ink, { align: 'center' })
 
