@@ -22,9 +22,9 @@ const FAN = ['#e4edf2', '#cbdde8', '#adc9da']
 /** the bands' edges: cyan, fading as confidence falls (9 in 10, 2 in 3, 1 in 3) */
 const EDGE = ['#b7d9df', '#86c0cb', '#4fa3b3']
 /** the sliders' scale: the film's sky, cyan to pink */
-const SKY_FROM = '#6fbfcc'
+const SKY_FROM = '#4fb2c4'
 const SKY_MID = '#ffffff'
-const SKY_TO = '#e897b3'
+const SKY_TO = '#e27fa4'
 const skyAt = d3.piecewise(d3.interpolateRgb, [SKY_FROM, SKY_MID, SKY_TO])
 /** the sky's pink: a healthy 2% */
 export const PINK = '#c4567a'
@@ -44,7 +44,7 @@ const look = {
   yearTrack: -2,
   yearColor: () => PINK,
   fig: (s: number) => `600 ${s}px "Antonio"`,
-  figSize: 104,
+  figSize: 78,
   figTrack: -1,
   figColor: (k: number) => (k === 0 ? BLUE : C.ink),
   value: (s: number) => `600 ${s * 1.15}px "Antonio"`,
@@ -157,7 +157,8 @@ abstract class ForecastEl extends El {
     forecast.els.add(this)
     void loadForecast().then(() => this.invalidate())
     void Promise.all(FACES.map((f) => document.fonts.load(f, '2034'))).then(() => this.invalidate())
-    this.ambient = (now) => now - forecast.changed < GLIDE + 40
+    // ambient time is in seconds; the glide is timed in performance.now() ms
+    this.ambient = () => performance.now() - forecast.changed < GLIDE + 40 || performance.now() - forecast.moreChanged < 420
   }
 }
 
@@ -733,7 +734,7 @@ export class LeverRow extends ForecastEl {
   }
   private x0 = () => 10
   private x1 = () => this.w - 10
-  private trackY = () => this.h - 38
+  private trackY = () => this.h - 44
   private xOf = (v: number) => this.x0() + ((v - this.spec.min) / (this.spec.max - this.spec.min)) * (this.x1() - this.x0())
   private valueAt(mx: number) {
     const s = this.spec
@@ -755,7 +756,7 @@ export class LeverRow extends ForecastEl {
     const ty = this.trackY()
     const x0 = this.x0()
     const x1 = this.x1()
-    const bh = big ? 12 : 10
+    const bh = big ? 20 : 16
     const kx = this.xOf(L[s.key])
     // the track: the film's sky end to end, cyan to pink, on both sides of the knob from the start
     const g = ctx.createLinearGradient(x0, 0, x1, 0)
@@ -764,7 +765,7 @@ export class LeverRow extends ForecastEl {
     g.addColorStop(1, SKY_TO)
     const bar = () => {
       ctx.beginPath()
-      ctx.roundRect(x0, ty - bh / 2, x1 - x0, bh, bh / 2)
+      ctx.roundRect(x0, ty - bh / 2, x1 - x0, bh, 2)
     }
     bar()
     ctx.fillStyle = g
@@ -780,36 +781,38 @@ export class LeverRow extends ForecastEl {
       ctx.fillRect(this.xOf(a), ry, this.xOf(b) - this.xOf(a), 1)
       ctx.fillRect(this.xOf(a), ry - 4, 1, 5)
       ctx.fillRect(this.xOf(b) - 1, ry - 4, 1, 5)
-      say(ctx, label, this.xOf(b), ty + 30, sans(400, 13), C.ink3, 'right')
+      say(ctx, label, this.xOf(b), ty + 36, sans(400, 13), C.ink3, 'right')
     }
     // marks, as notches through the track, labelled below
     for (const mk of s.marks(d, m)) {
       const mx = this.xOf(mk.at)
       ctx.fillStyle = mk.strong ? C.ink2 : 'rgba(17, 18, 20, 0.35)'
       ctx.fillRect(Math.round(mx) - 0.5, ty - bh / 2 - 4, 1.5, bh + 8)
-      say(ctx, mk.label, mx, ty + 30, sans(mk.strong ? 600 : 400, 13), mk.strong ? C.ink2 : C.ink3, mk.at <= s.min ? 'left' : mk.at >= s.max ? 'right' : 'center')
+      say(ctx, mk.label, mx, ty + 36, sans(mk.strong ? 600 : 400, 13), mk.strong ? C.ink2 : C.ink3, mk.at <= s.min ? 'left' : mk.at >= s.max ? 'right' : 'center')
     }
-    // the knob, ringed in the colour it sits on
+    // the handle: an upright block standing through the track, edged in the colour it sits on
     const t = (kx - x0) / (x1 - x0)
-    const kr = (big ? 12 : 10) + (this.held ? 2 : this.over ? 1 : 0)
-    ctx.beginPath()
-    ctx.arc(kx, ty, kr + 1, 0, Math.PI * 2)
-    ctx.fillStyle = 'rgba(17, 18, 20, 0.12)'
+    const hw = (big ? 24 : 20) + (this.held ? 2 : this.over ? 1 : 0)
+    const hh = (big ? 42 : 34) + (this.held ? 2 : 0)
+    const block = () => {
+      ctx.beginPath()
+      ctx.roundRect(kx - hw / 2, ty - hh / 2, hw, hh, 2)
+    }
+    block()
+    ctx.fillStyle = 'rgba(17, 18, 20, 0.14)'
+    ctx.save()
+    ctx.translate(0, 1.5)
     ctx.fill()
-    ctx.beginPath()
-    ctx.arc(kx, ty, kr, 0, Math.PI * 2)
+    ctx.restore()
+    block()
     ctx.fillStyle = '#ffffff'
     ctx.fill()
-    ctx.lineWidth = 3
-    ctx.strokeStyle = skyAt(Math.max(0, Math.min(1, t)))
-    ctx.beginPath()
-    ctx.arc(kx, ty, kr - 3.5, 0, Math.PI * 2)
-    ctx.stroke()
     ctx.lineWidth = 1
-    ctx.strokeStyle = 'rgba(17, 18, 20, 0.3)'
-    ctx.beginPath()
-    ctx.arc(kx, ty, kr, 0, Math.PI * 2)
+    ctx.strokeStyle = 'rgba(17, 18, 20, 0.45)'
     ctx.stroke()
+    // a stripe of the track's colour down its middle
+    ctx.fillStyle = skyAt(Math.max(0, Math.min(1, t)))
+    ctx.fillRect(kx - 2.5, ty - hh / 2 + 7, 5, hh - 14)
   }
 }
 
@@ -867,18 +870,23 @@ export class KeyFigures extends ForecastEl {
         : [fmt(forecast.needed), 'homes a year for 2% in 2031', `from 2028; the record is ${fmt(d.netRecord.net)} (${d.netRecord.year})`],
     ]
     kicker(ctx, 'What it means', 0, 12)
-    const fs = look.figSize
-    const step = fs + 106
+    let y = 26
     blocks.forEach(([big, what, sub], k) => {
-      const y = 30 + k * step
       ctx.fillStyle = k ? C.rule : C.ink
       ctx.fillRect(0, y, this.w, k ? 1 : 1.5)
-      const by = y + 16 + fs * 0.74
-      say(ctx, big, -3, by, look.fig(fs), look.figColor(k), 'left', look.figTrack)
-      say(ctx, what, 0, by + 34, sans(700, 18), C.ink)
-      wrapText(ctx, sub, sans(400, 15), this.w)
-        .slice(0, 2)
-        .forEach((line, i) => say(ctx, line, 0, by + 58 + i * 20, sans(400, 15), C.ink3))
+      // the figure as large as the look sets it, smaller if it is words that would run off the column
+      let fs = look.figSize
+      ctx.font = look.fig(fs)
+      const wide = ctx.measureText(big).width
+      if (wide > this.w) fs = Math.floor((fs * this.w) / wide)
+      ctx.font = look.fig(fs)
+      const cap = ctx.measureText('0').actualBoundingBoxAscent || fs * 0.8
+      const by = y + 20 + cap
+      say(ctx, big, -2, by, look.fig(fs), look.figColor(k), 'left', look.figTrack)
+      say(ctx, what, 0, by + 30, sans(700, 17), C.ink)
+      const lines = wrapText(ctx, sub, sans(400, 14.5), this.w).slice(0, 2)
+      lines.forEach((line, i) => say(ctx, line, 0, by + 52 + i * 19, sans(400, 14.5), C.ink3))
+      y = by + 52 + (lines.length - 1) * 19 + 30
     })
   }
 }

@@ -878,7 +878,8 @@ function forecastSpread() {
   const alt =
     'Forecasts. The page is an evening sky, light blue at the left to pink at the right. Along its foot, a shot from the film Vivarium: a man climbs a slate roof, and as the camera rises over its ridge the title appears in the street of identical houses beyond. Beside the story, new homes completed each year: about 70,000 since 2019, and the construction industry expects about 85,000 a year from 2028, short of the 100,000 target. On the right, a model of the shortage: at 100,000 homes a year it is back to a healthy 2% in 2034, likely between 2030 and 2045.'
   const L = page(23, alt, 'Forecasts.', false)
-  const film = new RoofFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H })
+  // each visit starts out of sight: the film rewinds and the spread hides once the page is turned away
+  const film = new RoofFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, introClock(L, 0))
   L.add(film)
   const filmTop = PAGE_H - filmHeight(PAGE_W)
   const textW = 720
@@ -896,7 +897,8 @@ function forecastSpread() {
   const rt = new RichText(M, y + 30, colW, story, { ...style, columns: { count: 2, gap: 30, height: half } })
   L.add(...rt.spans, rt)
   if (rt.overflow || y + 30 + half > filmTop - 50) console.warn('forecastSpread: the story runs into the film', y + 30 + half, filmTop)
-  txt(L, M, filmTop - 30, textW, 'Image: Vivarium (2019), directed by Lorcan Finnegan.', sans(400, 11), 14, C.ink2)
+  // the film's credit, in white in the bottom right corner, with the rest of the page after the film
+  txt(L, M, PAGE_H - 44, PAGE_W - 2 * M, 'Vivarium (2019), directed by Lorcan Finnegan', serif(400, 15, true), 20, '#ffffff', { align: 'right' })
   const sx = M + textW + 60
   L.add(new BuildForecast({ x: sx, y: y + 34, w: PAGE_W - M - sx, h: 440 }))
   // until the film has played, the page is the film alone
@@ -904,6 +906,7 @@ function forecastSpread() {
 
   // the right page: the model
   const R = page(24, alt, 'Forecasts: the model.', false)
+  R.resetWhenHidden = true
   type View = 'home' | 'method'
   const st = stage<View>('home')
   escapeTo(st, 'home')
@@ -927,9 +930,9 @@ function forecastSpread() {
   const rule = new Rule(M, top, W, C.ink2, 1)
   const leverW = 880
   const scen = new Scenarios({ x: M, y: top + 18, w: W, h: 40 })
-  const main = LEVERS.slice(0, 2).map((spec, i) => new LeverRow({ x: M, y: top + 78 + i * 112, w: leverW, h: 106 }, spec))
-  const more = new MoreToggle({ x: M, y: top + 306, w: 340, h: 30 })
-  const further = LEVERS.slice(2).map((spec, i) => new LeverRow({ x: M, y: top + 344 + i * 84, w: leverW, h: 84 }, spec, true))
+  const main = LEVERS.slice(0, 2).map((spec, i) => new LeverRow({ x: M, y: top + 78 + i * 120, w: leverW, h: 116 }, spec))
+  const more = new MoreToggle({ x: M, y: top + 322, w: 340, h: 30 })
+  const further = LEVERS.slice(2).map((spec, i) => new LeverRow({ x: M, y: top + 358 + i * 84, w: leverW, h: 84 }, spec, true))
   const figures = new KeyFigures({ x: M + leverW + 64, y: top + 78, w: W - leverW - 64, h: 440 })
   R.add(rule, scen, ...main, more, ...further, figures)
   gate([rule, scen, ...main, more, figures], () => filmReveal.level())

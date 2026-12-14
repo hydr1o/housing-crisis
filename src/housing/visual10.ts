@@ -42,14 +42,20 @@ const XFADE = 650
  * starts SINK film px lower, hidden behind the roof, and rises into its place by SINK_END.
  */
 const SHORT_FROM = 16
+/**
+ * The first visit's version: the climb's last stretch to the end, about 8.7 s at the film's own
+ * speed (the whole 19.7 s was too long a wait).
+ */
+const FULL_FROM = 11
 const SINK = 84
 /** the type stays hidden this long into the short version, then rises until SINK_END */
 const SINK_HOLD = 0.5
 const SINK_END = 19.4
 /** Whether the whole film has played through since the page loaded: a reload plays it whole again. */
 let played = false
-/** How long the rest of the spread takes to fade in after the film. */
+/** How long the rest of the spread takes to fade in after the film, and to fade out at a replay. */
 const REVEAL = 800
+const HIDE = 450
 
 const WHITE = '#FAF6EC'
 const GOLD = '#CB9006'
@@ -81,10 +87,21 @@ export const filmHeight = (w: number, crop = 3) => ((FILM.h - crop) * w) / FILM.
 /** When the film has ended (or been skipped): the rest of the spread fades in from then. */
 export const filmReveal = {
   at: REDUCED ? -1e9 : (null as number | null),
-  level(now = performance.now()) {
-    if (this.at == null) return 0
-    const t = Math.min(1, Math.max(0, (now - this.at) / REVEAL))
-    return t * t * (3 - 2 * t)
+  /** a replay on view: the spread fades out from this moment (and from the level it was at) */
+  hideAt: null as number | null,
+  hideFrom: 0,
+  level(now = performance.now()): number {
+    const ease = (t: number) => t * t * (3 - 2 * t)
+    if (this.at != null) return ease(Math.min(1, Math.max(0, (now - this.at) / REVEAL)))
+    if (this.hideAt != null) return this.hideFrom * (1 - ease(Math.min(1, Math.max(0, (now - this.hideAt) / HIDE))))
+    return 0
+  },
+  /** hides the spread: smoothly when it is on view, at once when it is out of sight */
+  hide(smooth: boolean) {
+    const now = performance.now()
+    this.hideFrom = smooth ? this.level(now) : 0
+    this.hideAt = smooth ? now : null
+    this.at = null
   },
 }
 
@@ -122,8 +139,9 @@ export class RoofFilm extends El {
   private ready = false
   private frame = 0
   private drawn = -1
-  private seen = -1e9
   private away = 0
+  /** whether the page is on a visit (the first ambient call of one starts the film) */
+  private onVisit = false
   /** when the film last started fading up from the paper */
   private visit = -1e9
   private state: 'playing' | 'skipping' | 'done' = REDUCED ? 'done' : 'playing'
@@ -132,7 +150,10 @@ export class RoofFilm extends El {
   /** the frame a skip cross-fades from (the paused video still shows it) */
   private skipFrom = 0
 
-  constructor(box: Box) {
+  constructor(
+    box: Box,
+    private clock: { at(time: number): number },
+  ) {
     super(box)
     void fetch(TRACK)
       .then((r) => r.json())
@@ -151,9 +172,16 @@ export class RoofFilm extends El {
       document.fonts.load(CHAPTER_FONT(40), 'A way out'),
       document.fonts.load(TITLE_FONT(100), TYPE.title.text),
     ]).then(() => this.invalidate())
-    this.interaction = { cursor: 'pointer', click: () => (this.state === 'playing' ? this.skip() : this.start('short')) }
-    this.ambient = (now) => {
-      this.tick(now)
+    this.interaction = { cursor: 'pointer', click: () => (this.state === 'playing' ? this.skip() : this.replay()) }
+    this.ambient = (time) => {
+      // out of sight (the turn away is over): hide the rest of the spread, ready for the next visit
+      if (!Number.isFinite(this.clock.at(time))) {
+        this.leave()
+        return true
+      }
+      this.tick()
+      // the page's clock is in seconds; the film's moments are in performance.now() ms
+      const now = performance.now()
       const moving = now - this.visit < FADE_IN + 50 || this.state === 'skipping'
       if (this.state === 'skipping' && now - this.skipAt > XFADE) this.state = 'done'
       if (this.frame === this.drawn && !moving && !this.wasMoving) return false
@@ -195,11 +223,30 @@ export class RoofFilm extends El {
     return (this.track?.frames ?? 1) - 1
   }
 
-  /** A new visit: the rest of the spread hides, and the film fades up and plays, whole the first time. */
+  /** A new visit: the film fades up and plays, the longer version the first time. */
   private arrive() {
     if (REDUCED) return
-    filmReveal.at = null
+    filmReveal.hide(false)
     this.start(played ? 'short' : 'full')
+  }
+
+  /** A click once it has played: the spread fades out, the short version plays, then it comes back. */
+  private replay() {
+    filmReveal.hide(true)
+    this.start('short')
+    // the film is already on view: no fade up from the paper
+    this.visit = performance.now() - FADE_IN
+  }
+
+  /** Out of sight: everything but the film hidden, the film paused, until the next visit. */
+  private leave() {
+    if (!this.onVisit) return
+    this.onVisit = false
+    this.video?.pause()
+    if (!REDUCED) {
+      filmReveal.hide(false)
+      this.visit = Infinity
+    }
   }
 
   /** Plays from the start of the version, fading up from the paper. */
@@ -209,7 +256,7 @@ export class RoofFilm extends El {
     this.visit = performance.now()
     this.mode = mode
     this.state = 'playing'
-    const from = mode === 'full' ? 0 : SHORT_FROM
+    const from = mode === 'full' ? FULL_FROM : SHORT_FROM
     const go = () => {
       v.currentTime = from
       v.playbackRate = 1
@@ -239,10 +286,12 @@ export class RoofFilm extends El {
   }
 
   /** Called while the page is in view: a new visit starts the film again; it pauses once away. */
-  private tick(now: number) {
+  private tick() {
     const v = this.load()
-    if (now - this.seen > 1500) this.arrive()
-    this.seen = now
+    if (!this.onVisit) {
+      this.onVisit = true
+      this.arrive()
+    }
     if (this.state === 'playing') {
       if (!REDUCED && v.paused && !v.ended) void v.play().catch(() => {})
     }
@@ -264,7 +313,7 @@ export class RoofFilm extends El {
     const t = this.track
     if (!t) return
     const live = !REDUCED && this.ready && v && v.readyState >= 2
-    const fade = REDUCED ? 1 : Math.min(1, (performance.now() - this.visit) / FADE_IN)
+    const fade = REDUCED ? 1 : Math.max(0, Math.min(1, (performance.now() - this.visit) / FADE_IN))
     ctx.save()
     ctx.globalAlpha *= fade * fade * (3 - 2 * fade)
     if (this.state === 'skipping' && live && this.poster) {
