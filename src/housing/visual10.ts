@@ -5,7 +5,7 @@ import { El, type Box } from '../page/elements'
  * along the foot of the left page: a man climbs a slate roof and the camera rises over its ridge
  * onto the street of identical houses beyond. The rest of the page is the film's own sky, without
  * its clouds: teal-blue at the left to peach-pink at the right, read from the film frame by frame,
- * and laid over the film's top edge, fading out above the far horizon, so the two are one sky. "chapter three A way out" and "Forecasts" stand in
+ * and laid over the film's top edge, fading out above the far horizon, so the two are one sky. "chapter three A way out" and "The Future" stand in
  * that street, behind the roof, so the rising camera uncovers them from behind the ridge.
  *
  * Nothing is cut out of the film. The page draws the frame, then the type clipped to the part of
@@ -68,8 +68,8 @@ const TYPE = {
   x: 449,
   /** "chapter three", then "A way out" in the chapter's gold IM Fell English Italic */
   label: { size: 19, baseline: 261 },
-  /** "Forecasts" in Playfair Display 700 (chosen by the user) */
-  title: { text: 'Forecasts', size: 111, baseline: 358 },
+  /** "The Future" in Playfair Display 700 (chosen by the user) */
+  title: { text: 'The Future', size: 111, baseline: 358 },
 }
 const LABEL_FONT = (s: number) => `600 ${s}px "Antonio"`
 const CHAPTER_FONT = (s: number) => `italic 400 ${s * 1.08}px "IM Fell English"`

@@ -869,15 +869,15 @@ function chapterThreeSpread() {
 
 /**
  * Visual 10, forecasts (pages 23–24): chapter three's first visual. The left page is the film's sky, the roof shot
- * from Vivarium along its foot, "chapter three A way out" and "Forecasts" behind its ridge
+ * from Vivarium along its foot, "chapter three A way out" and "The Future" behind its ridge
  * (visual10.ts); on the sky the story, and who the new households are (solo.ts). The right page is
  * the model (forecast.ts): when the shortage gets back to 2%, the path there, five levers, and how
  * it is done behind "How do we know?".
  */
 function forecastSpread() {
   const alt =
-    'Forecasts. The page is an evening sky, light blue at the left to pink at the right. Along its foot, a shot from the film Vivarium: a man climbs a slate roof, and as the camera rises over its ridge the title appears in the street of identical houses beyond. Beside the story, new homes completed each year: about 70,000 since 2019, and the construction industry expects about 85,000 a year from 2028, short of the 100,000 target. On the right, a model of the shortage: at 100,000 homes a year it is back to a healthy 2% in 2034, likely between 2030 and 2045.'
-  const L = page(23, alt, 'Forecasts.', false)
+    'The Future. The page is an evening sky, light blue at the left to pink at the right. Along its foot, a shot from the film Vivarium: a man climbs a slate roof, and as the camera rises over its ridge the title appears in the street of identical houses beyond. Beside the story, new homes completed each year: about 70,000 since 2019, and the construction industry expects about 85,000 a year from 2028, short of the 100,000 target. On the right, a model of the shortage: at 100,000 homes a year it is back to a healthy 2% in 2034, likely between 2030 and 2045.'
+  const L = page(23, alt, 'The Future.', false)
   // each visit starts out of sight: the film rewinds and the spread hides once the page is turned away
   const film = new RoofFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, introClock(L, 0))
   L.add(film)
@@ -905,7 +905,7 @@ function forecastSpread() {
   gate(L.elements.filter((e) => e !== film), () => filmReveal.level())
 
   // the right page: the model
-  const R = page(24, alt, 'Forecasts: the model.', false)
+  const R = page(24, alt, 'The Future: the model.', false)
   R.resetWhenHidden = true
   type View = 'home' | 'method'
   const st = stage<View>('home')

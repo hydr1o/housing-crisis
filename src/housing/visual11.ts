@@ -862,7 +862,7 @@ const dam = new Woningdam()
 // --- type and the neutral palette of the panel, tags and bar -----------------------------------------
 
 // the magazine's own faces: Libre Franklin for the working type, Newsreader for reading, Playfair
-// Display for the title and the big figure, as on Forecasts across the chapter
+// Display for the title and the big figure, as on The Future across the chapter
 const SANS = (size: number, weight = 400) => `${weight} ${size}px "Libre Franklin"`
 /** small heads and figures: the working sans a step heavier and smaller (once a mono) */
 const MONO = (size: number, weight = 400) => `${Math.min(700, weight + 100)} ${(size * 0.9).toFixed(1)}px "Libre Franklin"`
@@ -1434,7 +1434,7 @@ class Head extends El {
   protected draw(ctx: CanvasRenderingContext2D) {
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
-    // the chapter, as on Forecasts: "chapter three" in Antonio, "A way out" in gold IM Fell italic
+    // the chapter, as on The Future: "chapter three" in Antonio, "A way out" in gold IM Fell italic
     ctx.fillStyle = GRAPHITE
     ctx.font = '600 26px "Antonio"'
     ctx.fillText('chapter three', 0, 28)
