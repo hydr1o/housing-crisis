@@ -4,7 +4,8 @@
  * under the title.
  *
  * It plays once at each visit (a visit: the cover seen again after five seconds away) and rests on
- * its last frame, the density map (public/images/cover-film-still.jpg, grain and all).
+ * its last frame, the density map (public/images/cover-film-still.jpg, grain and all). A press on
+ * the cover plays it again.
  */
 import { El, type Box } from '../page/elements'
 
@@ -48,6 +49,16 @@ export class CoverFilm extends El {
       this.invalidate()
     }
     img.src = still
+
+    // a press on the cover plays it again from the top (a drag still turns the page)
+    this.interaction = {
+      cursor: 'pointer',
+      click: () => {
+        if (REDUCED) return
+        this.seen = performance.now()
+        this.play()
+      },
+    }
 
     let away: number | null = null
     this.ambient = () => {
