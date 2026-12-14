@@ -75,9 +75,8 @@ const film = {
   poster: null as HTMLImageElement | null,
   ready: false,
   frame: 0,
-  seen: -1e9,
-  /** when the current visit began (performance.now()) */
-  visit: -1e9,
+  /** when the current visit began (performance.now()); null while the spread is out of sight */
+  visit: null as number | null,
   away: 0,
 }
 
@@ -113,24 +112,38 @@ function video(): FrameVideo {
   return v
 }
 
-/** Called by either page while the spread is in view: starts a visit, keeps the film running. */
-function tick(now: number) {
+/** Seeks the film to its first clear shot: the whole tower, every visit starts there. */
+function toFirstShot(v: FrameVideo) {
+  if (REDUCED) return
+  if (v.readyState >= 1) v.currentTime = FIRST_SHOT
+  else v.addEventListener('loadedmetadata', () => (v.currentTime = FIRST_SHOT), { once: true })
+}
+
+/**
+ * Called by either page while the spread is in view: the first call of a visit starts it, from
+ * the tower, fading up from the paper; every call keeps the film running.
+ */
+function tick() {
   const v = video()
-  if (now - film.seen > 1500) {
-    // a new visit: from the first shot, fading up from the paper
-    film.visit = now
-    if (!REDUCED) {
-      v.preload = 'auto'
-      if (v.readyState >= 1) v.currentTime = FIRST_SHOT
-      else v.addEventListener('loadedmetadata', () => (v.currentTime = FIRST_SHOT), { once: true })
-    }
+  if (film.visit === null) {
+    film.visit = performance.now()
+    v.preload = 'auto'
+    toFirstShot(v)
   }
-  film.seen = now
   if (!REDUCED && v.paused) void v.play().catch(() => {})
   if (!v.requestVideoFrameCallback && !v.paused) film.frame++
   // off the spread, ambient isn't called: pause a moment after that
   clearTimeout(film.away)
   film.away = window.setTimeout(() => v.pause(), 800)
+}
+
+/** Out of sight (the turn away is over): blank the strip and wait at the tower for the next visit. */
+function leave() {
+  if (film.visit === null) return
+  film.visit = null
+  const v = video()
+  v.pause()
+  toFirstShot(v)
 }
 
 /** The part of the strip on one page, in that page's units. */
@@ -145,11 +158,20 @@ class StripHalf extends El {
   private drawn = -1
   private fading = true
 
-  constructor(private side: 0 | 1) {
+  constructor(
+    private side: 0 | 1,
+    clock: { at(time: number): number },
+  ) {
     super(stripOn(side))
     this.ambient = (now) => {
-      tick(now)
-      const fading = now - film.visit < FADE_IN + 50
+      // the page's clock is "not yet" while it rewinds out of sight: blank the strip for next time
+      if (!Number.isFinite(clock.at(now))) {
+        leave()
+        this.drawn = -1
+        return true
+      }
+      tick()
+      const fading = film.visit !== null && performance.now() - film.visit < FADE_IN + 50
       if (film.frame === this.drawn && !fading && !this.fading) return false
       this.fading = fading
       this.drawn = film.frame
@@ -161,7 +183,7 @@ class StripHalf extends El {
     const v = film.video
     const live = !REDUCED && film.ready && v && v.readyState >= 2
     const src: CanvasImageSource | null = live ? v : film.poster
-    if (!src) return
+    if (!src || film.visit === null) return
     const sw = live ? v.videoWidth : film.poster!.naturalWidth
     const sh = live ? v.videoHeight : film.poster!.naturalHeight
     // this page's share of the source frame
@@ -226,7 +248,7 @@ class Words extends El {
 }
 
 /** The two halves of chapter 3's opening, for the left and the right page. */
-export function chapterThree(): [El[], El[]] {
+export function chapterThree(clocks: [{ at(time: number): number }, { at(time: number): number }]): [El[], El[]] {
   const words = [new Words(0, 'top'), new Words(0, 'bottom'), new Words(1, 'top'), new Words(1, 'bottom')]
   void Promise.all([
     document.fonts.load(LABEL.font, LABEL.text),
@@ -235,7 +257,7 @@ export function chapterThree(): [El[], El[]] {
     document.fonts.load(CREDIT.font(true)),
   ]).then(() => words.forEach((w) => w.refresh()))
   return [
-    [new StripHalf(0), words[0], words[1]],
-    [new StripHalf(1), words[2], words[3]],
+    [new StripHalf(0, clocks[0]), words[0], words[1]],
+    [new StripHalf(1, clocks[1]), words[2], words[3]],
   ]
 }

@@ -854,11 +854,12 @@ function waveSpread() {
  * the fold, "chapter three" above it and the title below (chapter3.ts).
  */
 function chapterThreeSpread() {
-  const [left, right] = chapterThree()
   const alt =
     'Chapter three: A way out. Across both pages, a widescreen film of details from Pieter Bruegel the Elder’s Tower of Babel (1563), on 16mm film: stonemasons at work, a mason kneeling before King Nimrod and his court, the town and its river, ships in the harbour, treadwheel cranes, the red upper tiers in scaffolding and the summit in a cloud. Each detail pans slowly and dissolves into the next. Under its right end: Pieter Bruegel the Elder, The Tower of Babel, 1563.'
   const L = page(21, alt, 'Chapter three. A way out.', false)
   const R = page(22, alt, 'Chapter three. A way out.', false)
+  // each visit plays from the tower: the pages rewind once out of sight
+  const [left, right] = chapterThree([introClock(L, 0), introClock(R, 0)])
   left.forEach((el) => L.add(el))
   right.forEach((el) => R.add(el))
   // the film covers more than half of each page: redraw just its strip each frame, not the page

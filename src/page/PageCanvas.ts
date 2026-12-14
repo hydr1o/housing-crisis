@@ -191,10 +191,21 @@ export class PageCanvas {
    */
   partialMax = PARTIAL_MAX
 
+  /** Set each frame while a sheet is turning: a page leaving view may still be on the moving sheet. */
+  static turning = false
+  /** left view, and waiting for the turn to finish before it rewinds */
+  private rewind = false
+
   /** Steps springs (and ambient motion, while visible). */
   update(dt: number, time: number, visible: boolean) {
-    if (visible && !this.wasVisible) this.visibleSince = time
-    if (!visible && this.wasVisible && this.resetWhenHidden) {
+    if (visible && !this.wasVisible) {
+      this.visibleSince = time
+      this.rewind = false
+    }
+    if (!visible && this.wasVisible && this.resetWhenHidden) this.rewind = true
+    // rewound only once the turn is over and the page is truly out of sight, never on the moving sheet
+    if (this.rewind && !visible && !PageCanvas.turning) {
+      this.rewind = false
       this.visibleSince = Infinity
       for (const el of this.elements) if (el.ambient?.(time)) this.changed.add(el)
     }

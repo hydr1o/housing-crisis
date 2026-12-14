@@ -158,3 +158,5 @@ html, body {
   clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important;
 }
 
+/* a sideways two-finger swipe turns pages: it must not also go back in the browser's history */
+html, body { overscroll-behavior: none; }

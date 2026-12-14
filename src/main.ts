@@ -132,6 +132,28 @@ async function start() {
     },
   )
   scene.add(magazine)
+
+  // A drag far across a page always finishes its turn. leafthrough puts a page back when the
+  // browser cancels the gesture (pointercancel, or capture lost near the window's edge) however far
+  // it had gone; such a release now counts as a let-go where the pointer last was, so the turn
+  // completes once the page is past the threshold.
+  type Engine = { press: { id: number } | null; drag: { forward: boolean; base: number; progress: number } | null; release(e: PointerEvent): void; __sure?: boolean }
+  const lastPointer = { x: 0, y: 0 }
+  window.addEventListener('pointermove', (e) => ((lastPointer.x = e.clientX), (lastPointer.y = e.clientY)), { capture: true, passive: true })
+  function sureRelease() {
+    const engine = (magazine as unknown as { view?: { engine?: Engine } }).view?.engine
+    if (!engine || engine.__sure || typeof engine.release !== 'function') return
+    engine.__sure = true
+    const release = engine.release.bind(engine)
+    engine.release = (e: PointerEvent) => {
+      const d = engine.drag
+      if (e.type !== 'pointerup' && engine.press && e.pointerId === engine.press.id && d) {
+        const travelled = d.forward ? d.progress - d.base : d.base - d.progress
+        if (travelled >= 0.25) return release(new PointerEvent('pointerup', { pointerId: e.pointerId, clientX: lastPointer.x, clientY: lastPointer.y }))
+      }
+      release(e)
+    }
+  }
   // neutral studio light: a white key and a cool grey bounce, so the stock keeps its own colour
   scene.add(new THREE.HemisphereLight('#fbfcfd', '#c6c9ce', 2.15))
   const sun = new THREE.DirectionalLight('#ffffff', 2.05)
@@ -345,8 +367,12 @@ async function start() {
    * pages off view. Pages draw their changes only there; the rest waits until it scrolls in.
    */
   const corner = new THREE.Vector2()
+  const VIEW_LIMITED = false
   function pageViews() {
     for (const page of pages) page.view = null
+    // off: drawing only the part in view left the rest white when zooming back out. Pages now
+    // always draw whole (still a slice per frame while sharpening, and changes only where they are)
+    if (!VIEW_LIMITED) return
     if (Math.max(view.z, goal.z) < 1.15 || magazine.turning || paper.active || intro.active) return
     magazine.updateWorldMatrix(true, false)
     inverse.copy(magazine.matrixWorld).invert()
@@ -458,6 +484,24 @@ async function start() {
   canvas.addEventListener('pointerup', endPan)
   canvas.addEventListener('pointercancel', endPan)
 
+  // At the fitted view a sideways two-finger swipe turns one page: the swipe's travel is summed
+  // until it is clearly sideways and long enough, then the page turns and the rest of that gesture
+  // (and its momentum) is ignored until the fingers have been still for a moment.
+  const SWIPE = { distance: 70, quiet: 220 }
+  let swiped = { x: 0, y: 0, last: 0, spent: false }
+  function swipe(dx: number, dy: number) {
+    const now = performance.now()
+    if (now - swiped.last > SWIPE.quiet) swiped = { x: 0, y: 0, last: now, spent: false }
+    swiped.last = now
+    if (swiped.spent) return
+    swiped.x += dx
+    swiped.y += dy
+    if (Math.abs(swiped.x) < SWIPE.distance || Math.abs(swiped.x) < Math.abs(swiped.y) * 1.5) return
+    swiped.spent = true
+    if (swiped.x > 0) magazine.next()
+    else magazine.prev()
+  }
+
   // Pinch (ctrl + wheel) and a mouse wheel zoom toward the pointer; a two-finger scroll pans.
   canvas.addEventListener(
     'wheel',
@@ -474,6 +518,8 @@ async function start() {
       }
       if (zooming) {
         zoomAt(factor, e.clientX, e.clientY)
+      } else if (goal.z <= 1.01 && !paper.active) {
+        swipe(e.deltaX, e.deltaY)
       } else if (goal.z > 1.01) {
         const s = fit * goal.z
         goal.x += e.deltaX / s
@@ -585,6 +631,8 @@ async function start() {
     last = now
     if (magazine.turning && hovered) hover(null)
     const visible = new Set(magazine.visiblePages)
+    sureRelease()
+    PageCanvas.turning = magazine.turning
     for (const page of pages) page.update(dt, now / 1000, visible.has(page.index))
     pageViews()
     // Draw what is on view now. Pages a turn or two away keep up, one per frame; the rest wait
