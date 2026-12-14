@@ -1517,7 +1517,10 @@ export function textWidth(text: string, font: string) {
 // --- the spread's opening ---------------------------------------------------------------------
 
 /** Seconds since the spread's opening began: `delay` after `page` last came into view. */
-export function introClock(page: { visibleSince: number }, delay = 0.6) {
+export function introClock(page: { visibleSince: number; resetWhenHidden?: boolean }, delay = 0.6) {
+  // the opening starts from empty every time: never from the last state it was left in
+  page.resetWhenHidden = true
+  if (page.visibleSince === 0) page.visibleSince = Infinity
   return {
     at(time: number) {
       return time - page.visibleSince - delay
@@ -1533,6 +1536,8 @@ export function introClock(page: { visibleSince: number }, delay = 0.6) {
 export function fadeIn(el: El, clock: { at(time: number): number }, from: number, dur: number, base: () => number = () => 1, drift = 14) {
   const own = el.ambient
   let done = false
+  // hidden until the opening reaches it, even in a page drawn ahead of being seen
+  el.set({ opacity: 0, ty: drift })
   el.ambient = (time) => {
     const busy = own?.(time) ?? false
     const u = Math.max(0, Math.min(1, (clock.at(time) - from) / dur))

@@ -1222,10 +1222,15 @@ function load() {
       D = d; Y1 = D.years.length - 1; build()
       S.t = S.target = D.years.indexOf(2013)
       await Promise.all([ARCH(500, 20), ARCH(700, 20), ARCH(600, 20), NARROW(700, 40), NEWS(400, 20), NEWS(400, 20, true), CAPS(40), `600 22px "Antonio"`, `italic 400 25px "IM Fell English"`].map((f) => document.fonts.load(f)))
+      ready = true
       changed = true
       for (const h of halves) h.invalidate()
     })
 }
+/** The map, its figures and its faces are all in: only then may the opening play. */
+let ready = false
+/** when (ambient time) the spread first had everything it needs */
+let readyAt = -1
 
 if (typeof window !== 'undefined') window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.pinned >= 0 || S.prov)) unpick() })
 
@@ -1245,7 +1250,13 @@ export class WaveHalf extends El {
     this.bleed = 0
     halves.push(this)
     load()
-    this.ambient = (time) => step(time, clock.at(time))
+    // the opening runs from whichever came last: the spread coming into view, or its data and
+    // faces arriving. Until then the page stays blank, never grey and half-made
+    this.ambient = (time) => {
+      if (!ready) return false
+      if (readyAt < 0) readyAt = time
+      return step(time, Math.min(clock.at(time), time - readyAt))
+    }
     const off = side * PW
     this.interaction = {
       get cursor() { return input.cursor },
@@ -1259,7 +1270,7 @@ export class WaveHalf extends El {
     }
   }
   protected draw(c: CanvasRenderingContext2D) {
-    if (!D) return
+    if (!D || !ready) return
     drawSpread(c, this.side)
   }
 }

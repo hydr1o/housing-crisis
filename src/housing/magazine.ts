@@ -464,7 +464,7 @@ function nitrogenSpread() {
 
   // the ruler, which stays when "Why so low?" opens under it
   const r0 = R.elements.length
-  let y = head(M, 112, W, 'A limit set at almost nothing', 'Nitrogen falling on nature, in mol per hectare a year. A log scale: each step is ten times the last.')
+  let y = head(M, 112, W, 'A limit set at almost nothing', 'In mol of nitrogen per hectare a year: what one project may add, against what already falls on nature. A log scale: each step is ten times the last.')
   R.add(new DepositionRuler({ x: M, y: y + 18, w: W, h: 196 }, () => stageR.shown('low')))
   const rulerEls = since(r0)
   const lowX = M + titleW('A limit set at almost nothing') + 16
@@ -606,7 +606,7 @@ function shortageSpread() {
     const ny = txt(L, x - 2, y + 26, 300, n, sans(800, 40), 42, color, { tracking: -1.2 })
     return txt(L, x, ny + 2, 300, caption, sans(500, 14), 18, C.ink2)
   }
-  y = Math.max(figure(M, '384,000', C.ink, 'homes short in 2026. ABF Research, Primos 2026.'), figure(M + 330, '26.5%', GREEN, 'of young adults at home want out and cannot find a home. CBS, WoON 2024.'))
+  y = Math.max(figure(M, '384,000', C.ink, 'homes short in 2026. ABF Research, Primos 2026.'), figure(M + 330, '4.6%', C.ink, 'of all homes: the shortage as a share of the stock, against a healthy 2%.'))
 
   // who is at risk, inside the text: each group opens its figure in the note under the text
   const paras = [
@@ -1326,6 +1326,8 @@ function rentSpread() {
   // --- right page: the sky again; figures, and the views the doors open
   type View = 'home' | 'long' | 'flows' | 'decides' | 'cause' | 'ruler' | 'owners'
   const R7 = page(18, alt, 'Rent: before and after 1 July 2024.', false)
+  // its fades run on the left page's clock: it starts from empty each visit too
+  R7.resetWhenHidden = true
   R7.add(new SocialPhoto({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, 1))
   const st: Stage<View> = stage<View>('home')
   escapeTo(st, 'home')

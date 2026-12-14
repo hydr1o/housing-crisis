@@ -178,10 +178,20 @@ export class PageCanvas {
   /** When the page last came into view, in the `time` of update(): openings run from it. */
   visibleSince = 0
   private wasVisible = false
+  /**
+   * A page whose opening plays each time it comes into view: when it leaves, its clock is set to
+   * "not yet" and its elements run once more, so the page is drawn back to its empty start while
+   * nobody sees it, and never shows its last state for a frame on the way back.
+   */
+  resetWhenHidden = false
 
   /** Steps springs (and ambient motion, while visible). */
   update(dt: number, time: number, visible: boolean) {
     if (visible && !this.wasVisible) this.visibleSince = time
+    if (!visible && this.wasVisible && this.resetWhenHidden) {
+      this.visibleSince = Infinity
+      for (const el of this.elements) if (el.ambient?.(time)) this.changed.add(el)
+    }
     this.wasVisible = visible
     for (const el of this.elements) {
       if (el.step(dt)) this.changed.add(el)

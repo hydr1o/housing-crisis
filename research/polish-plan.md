@@ -16,19 +16,19 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - [x] 3c. Content: a documentary account (why so many homes were built in the 1960s–70s) instead of a fictional article, so no "not a real newspaper" disclaimer is needed. Side panel on white, no clutter ("What came next" panel removed or redesigned).
 
 ## 4. Visual 3, Nitrogen (pp 8-9)
-- [ ] 4a. Detailed map: drop the "257,000 times today's limit" comparison. 0.005 mol is the per-project threshold, not an area limit.
-- [ ] 4b. Permits: separate the building permit from the extra nature assessment (Wnb/ecology), rewrite "homes have a permit, not started" and "homes waiting nearby" so it says what they wait for and why.
-- [ ] 4c. Province borders: use the wave map's detailed geometry on every map that draws provinces.
-- [ ] 4d. Overload colour: red instead of black, so habitats read green on red.
+- [x] 4a. Detailed map: drop the "257,000 times today's limit" comparison. 0.005 mol is the per-project threshold, not an area limit.
+- [x] 4b. Permits: separate the building permit from the extra nature assessment (Wnb/ecology), rewrite "homes have a permit, not started" and "homes waiting nearby" so it says what they wait for and why.
+- [x] 4c. Province borders: use the wave map's detailed geometry on every map that draws provinces.
+- [x] 4d. Overload colour: red instead of black, so habitats read green on red.
 
 ## 5. Visual 5, The Shortage (pp 13-14)
-- [ ] 5a. KPI pair: 384,000 and 4.6% (the shortage as a share of the stock) instead of 26.5%.
+- [x] 5a. KPI pair: 384,000 and 4.6% (the shortage as a share of the stock) instead of 26.5%.
 
 ## 6. Rent (pp 18-19)
-- [ ] 6a. No flash of the finished picture on turning to the page: start empty, then animate.
+- [x] 6a. No flash of the finished picture on turning to the page: start empty, then animate.
 
 ## 7. The wave (pp 20-21)
-- [ ] 7a. No grey flash: hold the opening animation until the data is loaded.
+- [x] 7a. No grey flash: hold the opening animation until the data is loaded.
 
 ## 8. Chapter 3 cover (pp 22-23)
 - [ ] 8a. Optimise (lags).
@@ -45,7 +45,7 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 ## 11. Back cover (p.28)
 - [ ] 11a. Title matches the front cover (Six Caps), one line; top rule removed.
 - [ ] 11b. "THE HOUSING ISSUE" in the front cover's face (DM Mono).
-- [ ] 11c. Names centred, the main emphasis, A–Z by surname: Morrison Sodiko? → order: Luchita, Peres, Pires, Sodiko, Tropanets, Weiger. Lit by the film's changing light.
+- [ ] 11c. Names centred, the main emphasis, A–Z by surname: Luchita, Peres, Pires, Sodiko, Tropanets, Weiger. Lit by the film's changing light.
 - [ ] 11d. The rule above the film: thinner, with side margins.
 - [ ] 11e. Everything inside a white frame.
 - [x] 11f. Lars von Trier credit in white (asked mid-task).
@@ -57,3 +57,11 @@ Branch `polish` (from main ea8c37b), started 14 December 2026. Each item is tick
 - 2 done: EU bars capped at 1.4× the Netherlands; Malta broken with two cuts and "1,817"; NL labelled "530". A municipality denser than Malta lifts the cap and every bar shows true height (visual1-explore.ts, Bars).
 - 3a done: FilmLoop.restedAt; Door gets `appearAt` and writes itself in (soft left-to-right wipe) after Jack stops with his notebook; all three visual 2 doors wait for it.
 - 3b/3c done: "The Building Years", a four-page newsprint supplement (src/housing/newspaper-pages.ts) on its own LeafThroughObject (paperSwap.ts) with thin-paper settings and the magazine's paper shading (refinePaper); lands closed, opens by itself on its spread; drag or arrows turn it. Documentary text in the past tense, CBS counts, halftone Anefo photos, justified auto-fitted columns. Side panel is only "Back to the magazine". Old Clipping/broadsheet removed from visual2.ts.
+- 4a. Removed the per-square "times today's limit" note and the ruler's 260,000× / 1,300× brackets. The ruler now groups 0.005 and 1 as "what one project may add" and 1,295 as "what falls in total"; the grid layer says plainly that 0.005 is per project.
+- 4b. Map layer renamed "Unbuilt homes near it"; pill "Building permit, not started"; guide explains the two permits (municipality's building permit; province's nature permit only above 0.005, plus appeals); notes say what the homes wait for.
+- 4c. The straight lines were closePath on open border polylines: province traces in both nitrogen maps now stay open.
+- 4d. Overload and deposition ramps run paper to deep red; Natura 2000 outlines green with a paper halo.
+- 5a. KPI pair: 384,000 and 4.6% (of all homes, against a healthy 2%).
+- 6a. PageCanvas.resetWhenHidden: pages on an intro clock rewind to empty when they leave view; fadeIn starts hidden. Rent's both pages use it.
+- 7a. The wave draws nothing and holds its opening until the data and faces are in; the opening clock counts from whichever came last.
+

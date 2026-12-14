@@ -435,10 +435,10 @@ export class DepositionRuler extends El {
 
     // the three marks, each with what it is
     const marks: [number, string, string, string, number, number][] = [
-      [0.005, '0.005', 'Today’s limit. A project adding more needs a nature permit', RED, 1, 210],
-      [1, '1', 'Planned from July 2027 at the earliest. Rounded, it covers projects adding under 0.5', C.ink, 1, 210],
+      [0.005, '0.005', 'Today’s threshold for one project: a home or estate adding more needs a nature permit', RED, 1, 210],
+      [1, '1', 'The planned threshold, from July 2027 at the earliest. Rounded, it covers projects adding under 0.5', C.ink, 1, 210],
       [21, '21', 'Germany’s cut-off, set by its courts: 0.3 kg of nitrogen', '#5c6470', this.extra(), 140],
-      [1295, '1,295', 'What sensitive nature received on average in 2024, at average weather', NATURE_EDGE, 1, 180],
+      [1295, '1,295', 'What fell on sensitive nature from every source together, on average in 2024', NATURE_EDGE, 1, 180],
     ]
     for (const [v, n, cap, color, show, capW] of marks) {
       if (show <= 0.01) continue
@@ -475,8 +475,10 @@ export class DepositionRuler extends El {
       ctx.fillRect((xa + xb) / 2 - tw / 2 - 8, y - 10, tw + 16, 20)
       label(ctx, s, (xa + xb) / 2, y + 5, serif(400, 17, true), C.ink, 'center')
     }
-    bracket(0.005, 1295, 14, 'about 260,000 times as much')
-    bracket(1, 1295, 50, 'about 1,300 times')
+    // two different things on one scale: what a single project may add, and what already falls in
+    // total. They are grouped, never divided into each other
+    bracket(0.005, 1, 40, 'what one project may add')
+    bracket(1295 / 1.8, 1295 * 1.8, 40, 'what falls in total')
   }
 }
 
@@ -682,12 +684,13 @@ export class NatureMap extends El {
     const { s, ox, oy, x0, y1 } = this.fit()
     return [x0 + (px - ox) / s, y1 - (py - oy) / s]
   }
-  private trace(ctx: CanvasRenderingContext2D, rings: number[][]) {
+  /** Rings, closed; or with `open`, lines (the province borders are lines, not rings: closing them joins their ends straight across the country). */
+  private trace(ctx: CanvasRenderingContext2D, rings: number[][], open = false) {
     const { s, ox, oy, x0, y1 } = this.fit()
     for (const r of rings) {
       ctx.moveTo(ox + (r[0] - x0) * s, oy + (y1 - r[1]) * s)
       for (let i = 2; i < r.length; i += 2) ctx.lineTo(ox + (r[i] - x0) * s, oy + (y1 - r[i + 1]) * s)
-      ctx.closePath()
+      if (!open) ctx.closePath()
     }
   }
   private paint(ctx: CanvasRenderingContext2D) {
@@ -716,7 +719,7 @@ export class NatureMap extends El {
     ctx.restore()
     // provinces, faint
     ctx.beginPath()
-    this.trace(ctx, d.provinces)
+    this.trace(ctx, d.provinces, true)
     ctx.strokeStyle = 'rgba(70, 80, 95, 0.35)'
     ctx.lineWidth = 0.7
     ctx.stroke()
@@ -1077,12 +1080,12 @@ type Layer = 'overload' | 'grid' | 'homes' | 'provinces'
 const LAYERS: [Layer, string][] = [
   ['overload', 'Overload per area'],
   ['grid', 'Nitrogen falling, per km²'],
-  ['homes', 'Homes waiting nearby'],
+  ['homes', 'Unbuilt homes near it'],
   ['provinces', 'Provinces’ building plans'],
 ]
-const OVER = d3.scaleLinear<string>([0, 25, 50, 75, 100], ['#f3ece2', '#efc6ab', '#e08f68', '#c8432b', '#7e2414'])
+const OVER = d3.scaleLinear<string>([0, 25, 50, 75, 100], ['#f5ece4', '#f2c2ae', '#e8836a', '#d63c2c', '#b0191a'])
 const NO_DATA = '#d6dccf'
-const DEPO = d3.scaleLinear<string>([400, 900, 1300, 1800, 2500], ['#f6f1e1', '#ead59c', '#d9a453', '#b0652a', '#5f3515']).clamp(true)
+const DEPO = d3.scaleLinear<string>([400, 900, 1300, 1800, 2500], ['#f8efe8', '#f2c9b4', '#e8896d', '#d6442f', '#b0191a']).clamp(true)
 const SHARE = d3.scaleLinear<string>([0, 50, 100], ['#f0ede6', '#a9a49a', '#45423d'])
 const OUT = '#7f8690'
 const pct = (v: number) => `${Math.round(v)}%`
@@ -1268,12 +1271,13 @@ export class FullMap extends El {
     const { s, ox, oy, x0, y1 } = this.fit()
     return [x0 + (px - ox) / s, y1 - (py - oy) / s]
   }
-  private trace(ctx: CanvasRenderingContext2D, rings: number[][]) {
+  /** Rings, closed; or with `open`, lines (the province borders are lines, not rings: closing them joins their ends straight across the country). */
+  private trace(ctx: CanvasRenderingContext2D, rings: number[][], open = false) {
     const { s, ox, oy, x0, y1 } = this.fit()
     for (const r of rings) {
       ctx.moveTo(ox + (r[0] - x0) * s, oy + (y1 - r[1]) * s)
       for (let i = 2; i < r.length; i += 2) ctx.lineTo(ox + (r[i] - x0) * s, oy + (y1 - r[i + 1]) * s)
-      ctx.closePath()
+      if (!open) ctx.closePath()
     }
   }
 
@@ -1383,10 +1387,17 @@ export class FullMap extends El {
           const [X, Y] = this.project(g.x0 + col * g.cell, g.y0 - r * g.cell)
           c.fillRect(X, Y, cs, cs)
         }
+      // the protected areas in green on the red, over a thin paper halo so they read on any shade
       c.beginPath()
       for (const a of d.areas) this.trace(c, a.rings)
-      c.strokeStyle = 'rgba(38, 84, 30, 0.85)'
-      c.lineWidth = 0.9
+      c.fillStyle = 'rgba(78, 150, 62, 0.16)'
+      c.fill('evenodd')
+      c.lineJoin = 'round'
+      c.strokeStyle = 'rgba(255, 255, 255, 0.75)'
+      c.lineWidth = 2.4
+      c.stroke()
+      c.strokeStyle = '#2f7d32'
+      c.lineWidth = 1.2
       c.stroke()
     }
 
@@ -1457,7 +1468,7 @@ export class FullMap extends El {
     this.trace(c, d.coast)
     c.clip('evenodd')
     c.beginPath()
-    this.trace(c, d.provinces)
+    this.trace(c, d.provinces, true)
     c.strokeStyle = this.layer === 'provinces' ? 'rgba(29, 29, 27, 0.8)' : 'rgba(70, 80, 95, 0.35)'
     c.lineWidth = this.layer === 'provinces' ? 1.1 : 0.7
     c.stroke()
@@ -1664,14 +1675,14 @@ export class FullMap extends El {
       this.notes(ctx, x, y, w, [
         [fmt(Math.round(D.median)), 'mol a year or more falls on half of all squares.'],
         [`${fmt(Math.round(D.p95))} or more`, 'falls on the top 5% of squares.'],
-        [`${fmt(Math.round(D.median / 0.005 / 1000) * 1000)} times`, 'today’s limit of 0.005 is what a typical square already gets.'],
+        ['0.005 is per project', 'The threshold is not a cap on what falls on the land. It is what one new project may add on top of all this before it needs a nature permit.'],
       ])
     }
 
     if (this.layer === 'homes') {
-      question('Where are homes waiting, and how near is overloaded nature?')
+      question('Which homes not yet built lie near overloaded nature?')
       let px = x
-      px += this.pill(ctx, 'kind:permitOnly', 'Permitted, not started', px, y, this.homesKind === 'permitOnly', 13.5) + 8
+      px += this.pill(ctx, 'kind:permitOnly', 'Building permit, not started', px, y, this.homesKind === 'permitOnly', 13.5) + 8
       this.pill(ctx, 'kind:started', 'Under construction', px, y, this.homesKind === 'started', 13.5)
       y += 48
       // the key: dot sizes, and the two colours
@@ -1699,14 +1710,14 @@ export class FullMap extends El {
       ctx.fill()
       label(ctx, 'further away', x + 250, y + 11, sans(400, 12.5), C.ink2)
       y += 30
-      guide('From the BAG, the national register of addresses and buildings: homes formed on paper, in buildings that have a permit or are being built.')
+      guide('Two permits, not one. The municipality grants the building permit. Near overloaded nature a project can also need a nature permit from the province, if its own nitrogen calculation adds more than 0.005. That check, and appeals against it, can hold homes back after the building permit is granted. Homes from the BAG, the national register of buildings.')
       const k = this.homesKind
       const all = m.pipeline[k]
       const near = D.zone[k]
       this.notes(ctx, x, y, w, [
-        [fmt(all), k === 'permitOnly' ? 'homes have a permit and no start yet.' : 'homes are being built.'],
-        [pct((near / all) * 100), `of them, ${fmt(Math.round(near / 100) * 100)}, lie within 5 km of nature with overloaded habitat.`],
-        ['Near is not stuck', 'A project needs a nature permit only if its own calculation adds more than 0.005. And the register lags: some homes on it are years old.'],
+        [fmt(all), k === 'permitOnly' ? 'homes have a building permit but have not started.' : 'homes are being built.'],
+        [pct((near / all) * 100), `of them, ${fmt(Math.round(near / 100) * 100)}, lie within 5 km of overloaded nature: there a project may need the nature permit as well before it can start.`],
+        ['Near is not stuck', 'Only a project whose own calculation adds more than 0.005 needs the nature permit, and homes stall for other reasons too: money, costs, builders. The register also lags: some homes on it are years old.'],
       ])
     }
 
@@ -1852,7 +1863,7 @@ export class FullMap extends El {
       const mu = d.munis.find((u) => hx >= u.box[0] && hx <= u.box[2] && hy >= u.box[1] && hy <= u.box[3] && inside(hx, hy, u.rings))
       cardAt(cardLines(ctx, 244, [
         [mu ? mu.name : 'This square', sans(700, 15.5), C.ink, 21],
-        [`${fmt(cell[3])} ${cell[3] === 1 ? 'home' : 'homes'} permitted, not started`, sans(this.homesKind === 'permitOnly' ? 700 : 400, 13.5), C.ink, 20],
+        [`${fmt(cell[3])} ${cell[3] === 1 ? 'home' : 'homes'} with a building permit, not started`, sans(this.homesKind === 'permitOnly' ? 700 : 400, 13.5), C.ink, 20],
         [`${fmt(cell[4])} under construction`, sans(this.homesKind === 'started' ? 700 : 400, 13.5), C.ink, 20],
         [D.inZone[best] ? 'Within 5 km of overloaded nature' : 'More than 5 km from overloaded nature', sans(600, 12.5), D.inZone[best] ? RED : C.ink3, 20],
       ]), 270)
@@ -1904,7 +1915,7 @@ export class FullMap extends El {
 
   protected draw(ctx: CanvasRenderingContext2D) {
     this.zones = []
-    label(ctx, 'Where is nature overloaded, and what is waiting near it?', 0, 30, sans(700, 30), C.ink)
+    label(ctx, 'Where is nature overloaded, and which unbuilt homes lie near it?', 0, 30, sans(700, 30), C.ink)
     label(ctx, 'Choose a layer, then point at the map. Each layer answers one question.', 0, 60, sans(400, 16), C.ink2)
     let px = 0
     for (const [id, name] of LAYERS) px += this.pill(ctx, `layer:${id}`, name, px, 78, this.layer === id) + 10
