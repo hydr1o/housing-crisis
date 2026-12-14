@@ -20,11 +20,16 @@ type Year = {
 }
 
 const INK = '#1d2328'
-/** the columns: opaque warm charcoal, softer than black; lighter as less certain */
-const COUNTED = '#3b3632'
-const SO_FAR = '#8c837b'
-const STARTS = '#d2c6b8'
-const RULE = 'rgba(17, 18, 20, 0.16)'
+/**
+ * The columns: slim, in ink laid over the film's sky so the sky's colour runs through them; fainter
+ * as less certain. No outlines: the estimate from starts is the faintest, capped with a fine line.
+ */
+const COUNTED = 'rgba(29, 35, 40, 0.8)'
+const SO_FAR = 'rgba(29, 35, 40, 0.46)'
+const STARTS = 'rgba(29, 35, 40, 0.2)'
+const RULE = 'rgba(17, 18, 20, 0.12)'
+/** the sky's own cream, for the forecast's rings */
+const CREAM = 'rgba(250, 246, 236, 0.9)'
 const FROM = 2022
 const TO = 2030
 
@@ -87,7 +92,8 @@ export class BuildForecast extends El {
       .scaleBand<number>()
       .domain(this.data!.years.map((d) => d.year))
       .range([48, this.w - 4])
-      .paddingInner(0.3)
+      .paddingInner(0.64)
+      .paddingOuter(0.3)
 
   protected draw(ctx: CanvasRenderingContext2D) {
     if (!this.data) return
@@ -105,39 +111,39 @@ export class BuildForecast extends El {
     const base = this.h - 66
     const y = d3.scaleLinear([0, 110000], [base, top])
 
-    say('How many homes will be built?', 0, 20, sans(700, 18), C.ink)
+    say('How many homes will be built?', 0, 22, '700 24px "Playfair Display"', C.ink)
     const hov = this.hover != null ? years.find((d) => d.year === this.hover) : null
     if (hov) {
       const parts: string[] = []
       if (hov.homes != null) parts.push(hov.kind === 'counted' ? `${fmt(hov.homes)} completed` : `about ${fmt(Math.round(hov.homes / 1000) * 1000)} expected, from ${hov.kind === 'so far' ? 'completions so far' : 'construction started'}`)
       if (hov.eib != null) parts.push(`EIB forecast ${fmt(hov.eib)}`)
-      say(`${hov.year}: ${parts.join('; ')}`, 0, 44, sans(500, 14), C.ink)
-    } else say('New homes completed each year in the Netherlands', 0, 44, sans(400, 14), C.ink2)
+      say(`${hov.year}: ${parts.join('; ')}`, 0, 48, sans(500, 14), C.ink)
+    } else say('New homes completed each year in the Netherlands', 0, 48, sans(400, 14), C.ink2)
 
     // the key
     const key: [string, (kx: number, ky: number) => void][] = [
-      ['Counted', (kx, ky) => ((ctx.fillStyle = COUNTED), ctx.fillRect(kx, ky, 12, 12))],
-      ['Expected, from building under way', (kx, ky) => ((ctx.fillStyle = SO_FAR), ctx.fillRect(kx, ky, 12, 12))],
+      ['Counted', (kx, ky) => ((ctx.fillStyle = COUNTED), ctx.fillRect(kx + 3, ky, 6, 12))],
+      ['Expected, from building under way', (kx, ky) => ((ctx.fillStyle = SO_FAR), ctx.fillRect(kx + 3, ky, 6, 12))],
       ['Industry forecast (EIB)', (kx, ky) => this.ring(ctx, kx + 6, ky + 6)],
     ]
     let kx = 0
     for (const [label, mark] of key) {
-      mark(kx, 60)
-      say(label, kx + 18, 71, sans(500, 12.5), C.ink2)
+      mark(kx, 63)
+      say(label, kx + 18, 74, sans(500, 12.5), C.ink2)
       ctx.font = sans(500, 12.5)
       kx += 18 + ctx.measureText(label).width + 20
     }
 
     // the scale
-    for (const v of [0, 50000]) {
-      ctx.fillStyle = v === 0 ? 'rgba(17, 18, 20, 0.55)' : RULE
+    for (const v of [0, 25000, 50000, 75000]) {
+      ctx.fillStyle = v === 0 ? 'rgba(17, 18, 20, 0.4)' : RULE
       ctx.fillRect(48, Math.round(y(v)), this.w - 52, 1)
-      say(v === 0 ? '0' : `${v / 1000},000`, 40, y(v) + 4, sans(400, 11.5), C.ink2, 'right')
+      if (v % 50000 === 0) say(v === 0 ? '0' : `${v / 1000},000`, 40, y(v) + 4, sans(400, 11.5), C.ink2, 'right')
     }
-    // the target
-    ctx.fillStyle = 'rgba(17, 18, 20, 0.6)'
-    for (let tx = 48; tx < this.w - 4; tx += 7) ctx.fillRect(tx, Math.round(y(target)), 4, 1)
-    say(`Target: ${fmt(target)} a year`, 48, y(target) - 7, sans(600, 12.5), C.ink)
+    // the target: a fine dotted line, named above its left end
+    ctx.fillStyle = 'rgba(17, 18, 20, 0.5)'
+    for (let tx = 48; tx < this.w - 4; tx += 5) ctx.fillRect(tx, Math.round(y(target)), 1.5, 1)
+    say(`Target: ${fmt(target)} a year`, 48, y(target) - 8, sans(600, 12.5), C.ink)
 
     // the columns
     for (const d of years) {
@@ -154,24 +160,21 @@ export class BuildForecast extends El {
       } else {
         ctx.fillStyle = STARTS
         ctx.fillRect(bx, y(d.homes), bw, h)
-        ctx.strokeStyle = COUNTED
-        ctx.lineWidth = 1
-        ctx.setLineDash([3, 2])
-        ctx.strokeRect(bx + 0.5, y(d.homes) + 0.5, bw - 1, h - 1)
-        ctx.setLineDash([])
+        ctx.fillStyle = SO_FAR
+        ctx.fillRect(bx, Math.round(y(d.homes)), bw, 1.5)
       }
       ctx.globalAlpha = 1
     }
     // the industry's forecast: a thin line through open rings
     const eib = years.filter((d) => d.eib != null)
     // segments stop at the rings' edges, so the rings stay open
-    ctx.strokeStyle = INK
-    ctx.lineWidth = 1.2
+    ctx.strokeStyle = 'rgba(29, 35, 40, 0.7)'
+    ctx.lineWidth = 1
     for (let i = 1; i < eib.length; i++) {
       const [ax, ay] = [x(eib[i - 1].year)! + bw / 2, y(eib[i - 1].eib!)]
       const [bx2, by] = [x(eib[i].year)! + bw / 2, y(eib[i].eib!)]
       const len = Math.hypot(bx2 - ax, by - ay)
-      const k = 6 / len
+      const k = 5 / len
       ctx.beginPath()
       ctx.moveTo(ax + (bx2 - ax) * k, ay + (by - ay) * k)
       ctx.lineTo(bx2 - (bx2 - ax) * k, by - (by - ay) * k)
@@ -190,9 +193,11 @@ export class BuildForecast extends El {
   /** an open ring on the sky: the sky shows through */
   private ring(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
     ctx.beginPath()
-    ctx.arc(cx, cy, 4.5, 0, Math.PI * 2)
+    ctx.arc(cx, cy, 3.6, 0, Math.PI * 2)
+    ctx.fillStyle = CREAM
+    ctx.fill()
     ctx.strokeStyle = INK
-    ctx.lineWidth = 1.5
+    ctx.lineWidth = 1.1
     ctx.stroke()
   }
 }

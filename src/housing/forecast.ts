@@ -28,9 +28,50 @@ const SKY_TO = '#e897b3'
 const skyAt = d3.piecewise(d3.interpolateRgb, [SKY_FROM, SKY_MID, SKY_TO])
 /** the sky's pink: a healthy 2% */
 export const PINK = '#c4567a'
-const GRID = '#e4e6ea'
+const GRID = '#e8eaed'
+/** the counted years' ground: a breath warmer than the paper */
+const PAST = '#f1f0ed'
 
 export const LIGHT = (s: number) => sans(300, s)
+
+/**
+ * The two looks for the page's figures, for the editor to choose between (a tweak):
+ * A, Playfair: the numerals in the spread's title face, Playfair Display, black, in ink;
+ * B, Antonio: tall condensed numerals in the chapter label's face, the year in the sky's pink and
+ * the figures in its blue.
+ * Both share the chart, the sliders and the sizes of the words.
+ */
+export type ForecastLook = 'A' | 'B'
+const LOOKS = {
+  A: {
+    year: (s: number) => `900 ${s}px "Playfair Display"`,
+    yearSize: 188,
+    yearTrack: -3,
+    yearColor: () => C.ink,
+    fig: (s: number) => `900 ${s}px "Playfair Display"`,
+    figSize: 76,
+    figTrack: -1.5,
+    figColor: (_k: number) => C.ink,
+    value: (s: number) => `700 ${s}px "Playfair Display"`,
+  },
+  B: {
+    year: (s: number) => `600 ${s}px "Antonio"`,
+    yearSize: 204,
+    yearTrack: -2,
+    yearColor: () => PINK,
+    fig: (s: number) => `600 ${s}px "Antonio"`,
+    figSize: 104,
+    figTrack: -1,
+    figColor: (k: number) => (k === 0 ? BLUE : C.ink),
+    value: (s: number) => `600 ${s * 1.15}px "Antonio"`,
+  },
+}
+let look = LOOKS.A
+/** Chooses the look (before the page is drawn). */
+export function setForecastLook(l: ForecastLook) {
+  look = LOOKS[l]
+}
+const FACES = ['900 100px "Playfair Display"', '700 100px "Playfair Display"', '600 100px "Antonio"']
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-GB')
 const fmtK = (n: number) => fmt(Math.round(n / 1000) * 1000)
 
@@ -137,7 +178,7 @@ abstract class ForecastEl extends El {
     super(box)
     forecast.els.add(this)
     void loadForecast().then(() => this.invalidate())
-    void document.fonts.load(LIGHT(100), '2034').then(() => this.invalidate())
+    void Promise.all(FACES.map((f) => document.fonts.load(f, '2034'))).then(() => this.invalidate())
     this.ambient = (now) => now - forecast.changed < GLIDE + 40
   }
 }
@@ -205,21 +246,29 @@ export class HealthyBy extends ForecastEl {
     if (!r || !L) return
     const y = yearOf(r.healthy)
     const big = y == null ? 'Not by 2050' : String(y)
-    const size = y == null ? 96 : 136
+    const size = y == null ? look.yearSize * 0.55 : look.yearSize
+    // the year's cap height sits on the same line in both looks
+    const foot = 214
     if (this.part === 'year') {
-      say(ctx, big, -5, 30 + size * 0.73, LIGHT(size), C.ink, 'left', -2)
+      say(ctx, big, -6, foot, look.year(size), look.yearColor(), 'left', look.yearTrack)
       return
     }
-    kicker(ctx, 'The shortage back to a healthy 2%', 0, 14, C.ink2)
-    const x = width(ctx, big, LIGHT(size)) + 44
+    ctx.font = look.year(size)
+    // the kicker a little above the year's figures, whatever their face
+    const cap = ctx.measureText('2034').actualBoundingBoxAscent || size * 0.7
+    ;(ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${look.yearTrack}px`
+    const x = ctx.measureText(big).width + 48
+    ;(ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px'
+    kicker(ctx, 'The shortage back to a healthy 2%', 0, foot - cap - 26, C.ink2)
     const early = yearOf(r.healthyEarly)
     const late = yearOf(r.healthyLate)
     const range =
       early == null ? 'Even with luck, not by 2050' : late == null ? `Likely not before ${early}, and perhaps not by 2050` : early === late ? `Likely in ${early}` : `Likely between ${early} and ${late}`
-    say(ctx, range, x, 74, serif(400, 24), C.ink)
-    wrapText(ctx, assumptions(L), sans(400, 15), this.w - x)
-      .slice(0, 2)
-      .forEach((s, i) => say(ctx, s, x, 106 + i * 21, sans(400, 15), C.ink2))
+    // the range and its assumptions, hung so their last line sits on the year's baseline
+    const lines = wrapText(ctx, assumptions(L), sans(400, 18), this.w - x).slice(0, 2)
+    const ly = foot - (lines.length - 1) * 25
+    say(ctx, range, x, ly - 40, serif(400, 34), C.ink)
+    lines.forEach((s, i) => say(ctx, s, x, ly + i * 25, sans(400, 18), C.ink2))
   }
 }
 
@@ -241,7 +290,7 @@ function assumptions(L: Levers): string {
 
 const FROM = 2018
 const TO = 2050
-const HEAD = 34
+const HEAD = 52
 
 /**
  * The shortage as a share of all homes, 2018 to 2050: Primos's count to 2026 in ink, then the
@@ -278,14 +327,14 @@ export class ForecastFan extends ForecastEl {
   private timeAt(mx: number): number | null {
     const d = forecast.data
     const reach = forecast.run?.healthy
-    if (!d || mx < 40) return null
+    if (!d || mx < 44) return null
     const t = Math.max(FROM, Math.min(TO, this.xs().invert(mx)))
     if (t < d.base + 0.04) return Math.round(t)
     if (reach != null && Math.abs(this.xs()(t) - this.xs()(reach)) < 6) return reach
     return Math.min(TO, Math.floor(t * 12) / 12)
   }
-  private xs = () => d3.scaleLinear([FROM, TO], [48, this.w - 8])
-  private ys = () => d3.scaleLinear([0, 0.07], [this.h - 30, HEAD + 18])
+  private xs = () => d3.scaleLinear([FROM, TO], [52, this.w - 8])
+  private ys = () => d3.scaleLinear([0, 0.07], [this.h - 36, HEAD + 22])
 
   protected draw(ctx: CanvasRenderingContext2D) {
     const r = shownRun()
@@ -302,25 +351,28 @@ export class ForecastFan extends ForecastEl {
     ctx.fillStyle = C.paper
     ctx.fillRect(0, 0, this.w, this.h)
 
-    // the grid
+    // the counted years on a warmer ground, the projection on the paper
+    ctx.fillStyle = PAST
+    ctx.fillRect(x(FROM), top, x(d.base) - x(FROM), base - top)
+    // the grid: hairlines every point, the scale beside them
     for (let v = 0; v <= yMax + 1e-9; v += 0.01) {
-      ctx.fillStyle = v === 0 ? C.ink2 : GRID
-      ctx.fillRect(x(FROM), Math.round(y(v)) - (v === 0 ? 0.5 : 0), x(TO) - x(FROM), v === 0 ? 1 : 1)
-      say(ctx, `${Math.round(v * 100)}%`, x(FROM) - 10, y(v) + 4, sans(400, 12), C.ink3, 'right')
+      if (v > 0) {
+        ctx.fillStyle = GRID
+        ctx.fillRect(x(FROM), Math.round(y(v)), x(TO) - x(FROM), 1)
+      }
+      say(ctx, `${Math.round(v * 100)}%`, x(FROM) - 12, y(v) + 5, sans(400, 14), C.ink3, 'right')
     }
     // the year the path reaches 2%, which takes its place on the axis
     const reach = final.healthy != null && final.healthy <= TO ? final.healthy : null
     for (let yr = 2020; yr <= TO; yr += 5) {
-      if (reach != null && Math.abs(x(yr) - x(reach)) < 34) continue
-      ctx.fillStyle = C.ink2
-      ctx.fillRect(Math.round(x(yr)), base, 1, 5)
-      say(ctx, String(yr), x(yr), base + 22, sans(400, 12.5), C.ink2, 'center')
+      if (reach != null && Math.abs(x(yr) - x(reach)) < 40) continue
+      ctx.fillStyle = C.ink3
+      ctx.fillRect(Math.round(x(yr)), base, 1, 6)
+      say(ctx, String(yr), x(yr), base + 26, sans(400, 14.5), C.ink2, 'center')
     }
     // now: counted to the left, projected to the right
-    ctx.fillStyle = C.rule
-    ctx.fillRect(Math.round(x(d.base)), top, 1, base - top)
-    say(ctx, 'COUNTED', x(d.base) - 8, top + 12, sans(600, 10.5), C.ink3, 'right', 1)
-    say(ctx, 'PROJECTED', x(d.base) + 8, top + 12, sans(600, 10.5), C.ink3, 'left', 1)
+    say(ctx, 'COUNTED', x(d.base) - 10, top + 16, sans(600, 11.5), C.ink3, 'right', 1.4)
+    say(ctx, 'PROJECTED', x(d.base) + 10, top + 16, sans(600, 11.5), C.ink3, 'left', 1.4)
 
     ctx.save()
     ctx.beginPath()
@@ -338,9 +390,10 @@ export class ForecastFan extends ForecastEl {
       ctx.fillStyle = FAN[i]
       ctx.fill()
     }
-    // the bands' edges, a line each side, fainter the wider the band; broken where they leave the plot
+    // the inner band's edges, a fine line each side; broken where they leave the plot
     for (const [i, p] of ([0.9, 0.67, 0.33] as const).entries()) {
       const z = Z(p)
+      if (i < 2) continue
       for (const side of [1, -1]) {
         ctx.beginPath()
         let pen = false
@@ -352,7 +405,7 @@ export class ForecastFan extends ForecastEl {
           pen = true
         })
         ctx.strokeStyle = EDGE[i]
-        ctx.lineWidth = [0.9, 1.1, 1.3][i]
+        ctx.lineWidth = 1
         ctx.lineJoin = 'round'
         ctx.stroke()
       }
@@ -364,9 +417,16 @@ export class ForecastFan extends ForecastEl {
     ctx.beginPath()
     hist.forEach((p, i) => (i ? ctx.lineTo(x(p.year), y(p.pct)) : ctx.moveTo(x(p.year), y(p.pct))))
     ctx.strokeStyle = C.ink
-    ctx.lineWidth = 1.75
+    ctx.lineWidth = 2
     ctx.lineJoin = 'round'
     ctx.stroke()
+    // each count, on 1 January, as a point
+    for (const p of hist) {
+      ctx.beginPath()
+      ctx.arc(x(p.year), y(p.pct), p.year === d.base ? 4.5 : 2.6, 0, Math.PI * 2)
+      ctx.fillStyle = C.ink
+      ctx.fill()
+    }
     // the central path, thinner and dashed once past 2% (it says nothing about a surplus)
     const path = (from: number, to: number) => {
       ctx.beginPath()
@@ -380,7 +440,8 @@ export class ForecastFan extends ForecastEl {
     }
     path(d.base, TO)
     ctx.strokeStyle = BLUE
-    ctx.lineWidth = 2
+    ctx.lineWidth = 2.75
+    ctx.lineCap = 'round'
     ctx.stroke()
     ctx.restore()
     if (reach != null) {
@@ -398,22 +459,38 @@ export class ForecastFan extends ForecastEl {
     ctx.restore()
 
     // 2%, named at the right end, under the line
-    say(ctx, '2%: a healthy market', x(TO), y(d.healthy) + 17, sans(500, 12.5), PINK, 'right')
+    say(ctx, '2%: a healthy market', x(TO), y(d.healthy) + 21, sans(600, 14.5), PINK, 'right')
+    // today's count, named beside its point
+    const now = hist[hist.length - 1]
+    if (now && this.hover == null) {
+      say(ctx, `${fmtK(now.homes)} short`, x(now.year) - 12, y(now.pct) + 32, sans(700, 14.5), C.ink, 'right')
+      say(ctx, `${(now.pct * 100).toFixed(1)}% of homes, ${now.year}`, x(now.year) - 12, y(now.pct) + 50, sans(400, 13.5), C.ink2, 'right')
+    }
+    // the central path, named where it leaves today
+    if (this.hover == null) {
+      const j = yrs.indexOf(d.base + 3)
+      if (j >= 0) say(ctx, 'most likely', x(yrs[j]) + 10, y(r.pct[j]) - 12, serif(400, 17, true), BLUE, 'left')
+    }
     // where the path reaches it, carried down to the axis
     if (reach != null) {
       const hx = x(reach)
       ctx.fillStyle = PINK
-      ctx.fillRect(Math.round(hx), y(d.healthy), 1, base - y(d.healthy) + 5)
+      for (let ty = y(d.healthy) + 8; ty < base + 6; ty += 6) ctx.fillRect(Math.round(hx) - 0.5, ty, 1.5, 3)
       ctx.beginPath()
-      ctx.arc(hx, y(d.healthy), 4, 0, Math.PI * 2)
+      ctx.arc(hx, y(d.healthy), 6.5, 0, Math.PI * 2)
+      ctx.fillStyle = C.paper
       ctx.fill()
-      say(ctx, String(Math.floor(reach)), hx, base + 22, sans(700, 12.5), PINK, 'center')
+      ctx.beginPath()
+      ctx.arc(hx, y(d.healthy), 4.5, 0, Math.PI * 2)
+      ctx.fillStyle = PINK
+      ctx.fill()
+      say(ctx, String(Math.floor(reach)), hx, base + 26, sans(700, 15), PINK, 'center')
     }
 
     // the line above the plot: what it shows, or the year pointed at
     if (this.hover != null) this.readout(ctx, r, hist, x, y)
     else {
-      say(ctx, 'Housing shortage, % of all homes', 0, 14, sans(600, 14), C.ink)
+      say(ctx, 'Housing shortage, % of all homes', 52, 20, sans(700, 19), C.ink)
       this.legend(ctx)
     }
   }
@@ -427,14 +504,19 @@ export class ForecastFan extends ForecastEl {
     let x = this.w - 8
     for (let i = items.length - 1; i >= 0; i--) {
       const [c, s] = items[i]
-      const w = width(ctx, s, sans(400, 12.5))
-      say(ctx, s, x, 14, sans(400, 12.5), C.ink2, 'right')
+      const w = width(ctx, s, sans(500, 14))
+      say(ctx, s, x, 20, sans(500, 14), C.ink2, 'right')
       x -= w + 8
       ctx.fillStyle = c
-      ctx.fillRect(x - 18, 4, 18, 12)
-      x -= 18 + 18
+      ctx.fillRect(x - 22, 7, 22, 15)
+      if (i === 2) {
+        ctx.fillStyle = EDGE[2]
+        ctx.fillRect(x - 22, 7, 22, 1)
+        ctx.fillRect(x - 22, 21, 22, 1)
+      }
+      x -= 22 + 20
     }
-    say(ctx, 'Chance the shortage falls in each band:', x + 6, 14, sans(400, 12.5), C.ink2, 'right')
+    say(ctx, 'Chance it falls in each band', x + 8, 20, sans(400, 14), C.ink3, 'right')
   }
 
   private readout(ctx: CanvasRenderingContext2D, r: Run, hist: { year: number; pct: number; homes: number }[], x: d3.ScaleLinear<number, number>, y: d3.ScaleLinear<number, number>) {
@@ -474,12 +556,12 @@ export class ForecastFan extends ForecastEl {
     // the line above the plot
     let s = homes >= 0 ? `${fmtK(homes)} homes short, ${(pct * 100).toFixed(1)}% of all homes` : `${fmtK(-homes)} homes to spare`
     if (counted) s = `${fmt(homes)} homes short, ${(pct * 100).toFixed(1)}% of all homes, counted by Primos`
-    say(ctx, when, 0, 14, sans(700, 14), counted ? C.ink : BLUE)
-    const yw = width(ctx, when, sans(700, 14)) + 12
-    say(ctx, s, yw, 14, sans(400, 14), C.ink)
+    say(ctx, when, 52, 20, sans(700, 17), counted ? C.ink : BLUE)
+    const yw = 52 + width(ctx, when, sans(700, 17)) + 14
+    say(ctx, s, yw, 20, sans(400, 17), C.ink)
     if (!counted) {
       const range = lo <= 0 ? `2 in 3 chance: up to ${(hi * 100).toFixed(1)}%, or none at all` : `2 in 3 chance: ${(lo * 100).toFixed(1)}% to ${(hi * 100).toFixed(1)}%`
-      say(ctx, range, this.w - 8, 14, sans(400, 14), C.ink2, 'right')
+      say(ctx, range, this.w - 8, 20, sans(400, 15), C.ink2, 'right')
     }
   }
 }
@@ -533,18 +615,18 @@ export class Scenarios extends ForecastEl {
     const m = forecast.model
     const L = forecast.levers
     if (!m || !L) return
-    kicker(ctx, 'Scenarios', 0, 22)
-    const font = sans(500, 15)
-    let x = 110
+    kicker(ctx, 'Scenarios', 0, 24)
+    const font = sans(500, 17)
+    let x = 124
     this.parts = []
     PRESETS.forEach((p, i) => {
       const w = width(ctx, p.label, font)
       const P = p.levers(m)
       const on = (Object.keys(P) as (keyof Levers)[]).every((k) => Math.abs(P[k] - L[k]) < 1e-6)
-      say(ctx, p.label, x, 22, font, on ? C.ink : this.at === i ? BLUE : C.ink2)
+      say(ctx, p.label, x, 24, on ? sans(600, 17) : font, on ? C.ink : this.at === i ? BLUE : C.ink2)
       if (on || this.at === i) {
         ctx.fillStyle = on ? PINK : BLUE
-        ctx.fillRect(x, 29, w, on ? 2 : 1)
+        ctx.fillRect(x, 32, w, on ? 2.5 : 1)
       }
       this.parts.push({ i, x0: x, x1: x + w })
       x += w + 34
@@ -671,9 +753,9 @@ export class LeverRow extends ForecastEl {
       click: () => {},
     }
   }
-  private x0 = () => 8
-  private x1 = () => this.w - 8
-  private trackY = () => this.h - 34
+  private x0 = () => 10
+  private x1 = () => this.w - 10
+  private trackY = () => this.h - 38
   private xOf = (v: number) => this.x0() + ((v - this.spec.min) / (this.spec.max - this.spec.min)) * (this.x1() - this.x0())
   private valueAt(mx: number) {
     const s = this.spec
@@ -689,52 +771,66 @@ export class LeverRow extends ForecastEl {
     const big = !this.small
     ctx.fillStyle = C.paper
     ctx.fillRect(0, 0, this.w, this.h)
-    say(ctx, s.title, 0, 18, sans(600, big ? 16 : 14.5), C.ink)
-    say(ctx, s.value(L), this.w, 19, sans(600, big ? 18 : 15), BLUE, 'right')
-    say(ctx, s.note, 0, big ? 40 : 37, sans(400, big ? 13 : 12.5), C.ink3)
+    say(ctx, s.title, 0, big ? 22 : 19, sans(700, big ? 20 : 17), C.ink)
+    say(ctx, s.value(L), this.w, big ? 24 : 21, look.value(big ? 26 : 21), BLUE, 'right')
+    say(ctx, s.note, 0, big ? 46 : 41, sans(400, big ? 15 : 14), C.ink3)
     const ty = this.trackY()
     const x0 = this.x0()
     const x1 = this.x1()
-    const bh = 6
+    const bh = big ? 12 : 10
     const kx = this.xOf(L[s.key])
-    // the bar: a thin outlined rule, filled in the sky's colours up to the value
+    // the track: the film's sky end to end, cyan to pink, on both sides of the knob from the start
     const g = ctx.createLinearGradient(x0, 0, x1, 0)
     g.addColorStop(0, SKY_FROM)
     g.addColorStop(0.5, SKY_MID)
     g.addColorStop(1, SKY_TO)
+    const bar = () => {
+      ctx.beginPath()
+      ctx.roundRect(x0, ty - bh / 2, x1 - x0, bh, bh / 2)
+    }
+    bar()
     ctx.fillStyle = g
-    ctx.fillRect(x0, ty - bh / 2, kx - x0, bh)
-    ctx.strokeStyle = '#b9bec5'
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(17, 18, 20, 0.14)'
     ctx.lineWidth = 1
-    ctx.strokeRect(x0 + 0.5, ty - bh / 2 + 0.5, x1 - x0 - 1, bh - 1)
-    // CBS's range, bracketed under the bar
+    ctx.stroke()
+    // CBS's range, bracketed under the track
     if (s.range) {
       const [a, b, label] = s.range(d)
-      const ry = ty + 9
+      const ry = ty + bh / 2 + 5
       ctx.fillStyle = C.axis
       ctx.fillRect(this.xOf(a), ry, this.xOf(b) - this.xOf(a), 1)
-      ctx.fillRect(this.xOf(a), ry - 3, 1, 4)
-      ctx.fillRect(this.xOf(b) - 1, ry - 3, 1, 4)
-      say(ctx, label, this.xOf(b), ty + 26, sans(400, 11.5), C.ink3, 'right')
+      ctx.fillRect(this.xOf(a), ry - 4, 1, 5)
+      ctx.fillRect(this.xOf(b) - 1, ry - 4, 1, 5)
+      say(ctx, label, this.xOf(b), ty + 30, sans(400, 13), C.ink3, 'right')
     }
-    // marks, as notches through the bar, labelled below
+    // marks, as notches through the track, labelled below
     for (const mk of s.marks(d, m)) {
       const mx = this.xOf(mk.at)
-      ctx.fillStyle = mk.strong ? C.ink2 : C.axis
-      ctx.fillRect(Math.round(mx) - 0.5, ty - bh / 2 - 3, 1, bh + 6)
-      say(ctx, mk.label, mx, ty + 26, sans(mk.strong ? 600 : 400, 11.5), mk.strong ? C.ink2 : C.ink3, mk.at <= s.min ? 'left' : mk.at >= s.max ? 'right' : 'center')
+      ctx.fillStyle = mk.strong ? C.ink2 : 'rgba(17, 18, 20, 0.35)'
+      ctx.fillRect(Math.round(mx) - 0.5, ty - bh / 2 - 4, 1.5, bh + 8)
+      say(ctx, mk.label, mx, ty + 30, sans(mk.strong ? 600 : 400, 13), mk.strong ? C.ink2 : C.ink3, mk.at <= s.min ? 'left' : mk.at >= s.max ? 'right' : 'center')
     }
     // the knob, ringed in the colour it sits on
     const t = (kx - x0) / (x1 - x0)
+    const kr = (big ? 12 : 10) + (this.held ? 2 : this.over ? 1 : 0)
     ctx.beginPath()
-    ctx.arc(kx, ty, this.held ? 9 : this.over ? 8.5 : 7.5, 0, Math.PI * 2)
+    ctx.arc(kx, ty, kr + 1, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(17, 18, 20, 0.12)'
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(kx, ty, kr, 0, Math.PI * 2)
     ctx.fillStyle = '#ffffff'
     ctx.fill()
-    ctx.lineWidth = 2
+    ctx.lineWidth = 3
     ctx.strokeStyle = skyAt(Math.max(0, Math.min(1, t)))
+    ctx.beginPath()
+    ctx.arc(kx, ty, kr - 3.5, 0, Math.PI * 2)
     ctx.stroke()
     ctx.lineWidth = 1
-    ctx.strokeStyle = 'rgba(17, 18, 20, 0.25)'
+    ctx.strokeStyle = 'rgba(17, 18, 20, 0.3)'
+    ctx.beginPath()
+    ctx.arc(kx, ty, kr, 0, Math.PI * 2)
     ctx.stroke()
   }
 }
@@ -754,8 +850,8 @@ export class MoreToggle extends ForecastEl {
     ctx.fillStyle = C.paper
     ctx.fillRect(0, 0, this.w, this.h)
     const s = forecast.more ? 'Fewer assumptions' : `More assumptions${changed ? ` (${changed} changed)` : ''}`
-    say(ctx, s, 0, 20, sans(600, 14.5), BLUE)
-    const w = width(ctx, s, sans(600, 14.5))
+    say(ctx, s, 0, 20, sans(600, 16), BLUE)
+    const w = width(ctx, s, sans(600, 16))
     // a small chevron, turning
     const k = moreLevel()
     ctx.save()
@@ -793,13 +889,18 @@ export class KeyFigures extends ForecastEl {
         : [fmt(forecast.needed), 'homes a year for 2% in 2031', `from 2028; the record is ${fmt(d.netRecord.net)} (${d.netRecord.year})`],
     ]
     kicker(ctx, 'What it means', 0, 12)
+    const fs = look.figSize
+    const step = fs + 106
     blocks.forEach(([big, what, sub], k) => {
-      const y = 34 + k * 118
-      ctx.fillStyle = C.rule
-      ctx.fillRect(0, y, this.w, 1)
-      say(ctx, big, 0, y + 54, LIGHT(48), C.ink, 'left', -0.5)
-      say(ctx, what, 0, y + 80, sans(600, 14), C.ink)
-      say(ctx, sub, 0, y + 99, sans(400, 12.5), C.ink3)
+      const y = 30 + k * step
+      ctx.fillStyle = k ? C.rule : C.ink
+      ctx.fillRect(0, y, this.w, k ? 1 : 1.5)
+      const by = y + 16 + fs * 0.74
+      say(ctx, big, -3, by, look.fig(fs), look.figColor(k), 'left', look.figTrack)
+      say(ctx, what, 0, by + 34, sans(700, 18), C.ink)
+      wrapText(ctx, sub, sans(400, 15), this.w)
+        .slice(0, 2)
+        .forEach((line, i) => say(ctx, line, 0, by + 58 + i * 20, sans(400, 15), C.ink3))
     })
   }
 }

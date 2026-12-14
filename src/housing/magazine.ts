@@ -26,7 +26,8 @@ import { chapterThree } from './chapter3'
 import { whereToBuild } from './visual11'
 import { BuildForecast } from './build'
 import { filmHeight, filmReveal, gate, RoofFilm } from './visual10'
-import { ForecastFan, HealthyBy, KeyFigures, LEVERS, LeverRow, MethodView, MoreToggle, moreLevel, Scenarios } from './forecast'
+import { ForecastFan, HealthyBy, KeyFigures, LEVERS, LeverRow, MethodView, MoreToggle, moreLevel, Scenarios, setForecastLook } from './forecast'
+import { tweak } from './tweaks'
 import { BLUE as BLUE_INK, bricolage, ChapterLabel, DensityKey, Hunters, HUNTERS_CREDIT, LandStrip } from './visual1'
 import { explorer, fadeWithMap, fadeWithZoom } from './visual1-explore'
 import { constructionSpread } from './visual2'
@@ -901,7 +902,18 @@ function forecastSpread() {
   // until the film has played, the page is the film alone
   gate(L.elements.filter((e) => e !== film), () => filmReveal.level())
 
-  // the right page: the model
+  // the right page: the model, its figures in one of two looks (a tweak, for the editor to choose)
+  setForecastLook(
+    tweak(
+      'forecast-look',
+      'Forecasts: the figures',
+      [
+        { value: 'A', label: 'A · Playfair, in ink' },
+        { value: 'B', label: 'B · Antonio, in the sky’s colours' },
+      ],
+      23,
+    ),
+  )
   const R = page(24, alt, 'Forecasts: the model.', false)
   type View = 'home' | 'method'
   const st = stage<View>('home')
@@ -909,10 +921,10 @@ function forecastSpread() {
   const W = PAGE_W - 2 * M
   const show = (views: View[], extra: () => number = () => 1) => () => filmReveal.level() * Math.max(...views.map((v) => st.shown(v))) * extra()
   // while the film plays, the year alone stands on the page; the rest comes with the reveal
-  const year = new HealthyBy({ x: M, y: 74, w: 560, h: 170 }, 'year')
-  const head = new HealthyBy({ x: M, y: 74, w: W - 260, h: 170 }, 'rest')
+  const year = new HealthyBy({ x: M, y: 64, w: 640, h: 240 }, 'year')
+  const head = new HealthyBy({ x: M, y: 64, w: W - 230, h: 240 }, 'rest')
   const how = new Door(PAGE_W - M - 172, 100, 'How do we know?', () => st.go('method'), { id: 'v10-method', size: 27, delay: 0.6 })
-  const fan = new ForecastFan({ x: M - 48, y: 270, w: W + 48 + 8, h: 470 })
+  const fan = new ForecastFan({ x: M - 52, y: 330, w: W + 52 + 8, h: 460 })
   R.add(fan, year, head, how)
   gate([head, how, fan], show(['home']))
   gate([year], () => st.shown('home'))
@@ -922,14 +934,14 @@ function forecastSpread() {
   gate([method, back], show(['method']))
 
   // the controls: scenarios and the two main levers, the further three on request; the figures beside
-  const top = 790
+  const top = 826
   const rule = new Rule(M, top, W, C.ink2, 1)
-  const leverW = 800
-  const scen = new Scenarios({ x: M, y: top + 22, w: leverW + 120, h: 36 })
-  const main = LEVERS.slice(0, 2).map((spec, i) => new LeverRow({ x: M, y: top + 80 + i * 100, w: leverW, h: 94 }, spec))
-  const more = new MoreToggle({ x: M, y: top + 286, w: 320, h: 30 })
-  const further = LEVERS.slice(2).map((spec, i) => new LeverRow({ x: M, y: top + 326 + i * 88, w: leverW, h: 86 }, spec, true))
-  const figures = new KeyFigures({ x: M + leverW + 70, y: top + 80, w: W - leverW - 70, h: 260 })
+  const leverW = 880
+  const scen = new Scenarios({ x: M, y: top + 18, w: W, h: 40 })
+  const main = LEVERS.slice(0, 2).map((spec, i) => new LeverRow({ x: M, y: top + 78 + i * 112, w: leverW, h: 106 }, spec))
+  const more = new MoreToggle({ x: M, y: top + 306, w: 340, h: 30 })
+  const further = LEVERS.slice(2).map((spec, i) => new LeverRow({ x: M, y: top + 344 + i * 84, w: leverW, h: 84 }, spec, true))
+  const figures = new KeyFigures({ x: M + leverW + 64, y: top + 78, w: W - leverW - 64, h: 440 })
   R.add(rule, scen, ...main, more, ...further, figures)
   gate([rule, scen, ...main, more, figures], () => filmReveal.level())
   gate(further, () => filmReveal.level() * moreLevel(), 6)

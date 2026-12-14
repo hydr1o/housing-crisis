@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { setupGaze } from './gaze/gaze'
 import { focus } from './housing/canvas/focus'
 import { buildHousingIssue } from './housing/magazine'
+import { mountTweaks, returnPage } from './housing/tweaks'
 import { createIntro } from './intro'
 import { createPaperSwap } from './paperSwap'
 import { onGoToPage } from './housing/nav'
@@ -89,6 +90,9 @@ async function start() {
   const whole = import.meta.env.DEV && new URLSearchParams(location.search).has('whole')
   if (whole) PageCanvas.partial = false
   const pages: PageCanvas[] = buildHousingIssue()
+  // development: the tweaks panel, and the page a tweak's reload came from
+  mountTweaks()
+  const back = returnPage()
   const anisotropy = renderer.capabilities.getMaxAnisotropy()
   for (const page of pages) {
     page.texture.anisotropy = anisotropy
@@ -555,6 +559,8 @@ async function start() {
   // any key, wheel or press during the opening lands the magazine at once, and does nothing else
   const skipIntro = (e: Event) => {
     if (!intro.active) return
+    // the development tweaks panel works during the opening too
+    if (e.target instanceof Element && e.target.closest('.tweaks')) return
     intro.skip()
     e.preventDefault()
     e.stopPropagation()
@@ -566,6 +572,12 @@ async function start() {
   magazine.addEventListener('ready', () => {
     hint.textContent = 'Hover highlighted phrases · pinch or scroll-wheel to zoom · ← → to turn'
     sync()
+    if (back !== null) {
+      // a tweak was changed: straight back to its spread, no opening
+      if (intro.active) intro.skip()
+      magazine.goTo(back, { animate: false })
+      return
+    }
     if (intro.active) intro.begin()
   })
 
