@@ -33,6 +33,8 @@ export class CoverFilm extends El {
   private playing = false
   private fresh = false
   private seen = -1e9
+  /** the browser refused to play before the reader had touched the page: waiting for a gesture */
+  private blocked = false
 
   constructor(box: Box, src: string, still: string) {
     super(box)
@@ -68,7 +70,7 @@ export class CoverFilm extends El {
       // a new visit: from the top
       if (now - this.seen > 5000 && !REDUCED) this.play()
       this.seen = now
-      if (this.playing && v.paused && !v.ended) void v.play().catch(() => {})
+      if (this.playing && v.paused && !v.ended && !this.blocked) this.start()
       // the cover turned away: stop decoding
       if (away !== null) clearTimeout(away)
       away = window.setTimeout(() => v.pause(), 2500)
@@ -82,8 +84,30 @@ export class CoverFilm extends El {
   private play() {
     this.playing = true
     this.film.currentTime = 0
-    void this.film.play().catch(() => {})
+    this.start()
     this.invalidate()
+  }
+
+  /**
+   * Plays, or, where the browser refuses a film before the reader has touched the page (Safari in
+   * Low Power Mode, browsers set to block autoplay), rests on the still and plays at the first
+   * click, key or scroll while the cover is on view.
+   */
+  private start() {
+    void this.film.play().catch((e: DOMException) => {
+      if (e?.name !== 'NotAllowedError' || this.blocked) return
+      this.blocked = true
+      this.playing = false
+      this.invalidate()
+      const kinds = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+      const go = () => {
+        for (const k of kinds) window.removeEventListener(k, go, true)
+        this.blocked = false
+        // only if the cover is still on view (its ambient ran a moment ago)
+        if (performance.now() - this.seen < 1000) this.play()
+      }
+      for (const k of kinds) window.addEventListener(k, go, { capture: true, passive: true })
+    })
   }
 
   /** at the end: still, on the last frame */
@@ -95,7 +119,8 @@ export class CoverFilm extends El {
 
   protected draw(ctx: CanvasRenderingContext2D) {
     const v = this.film
-    const src: CanvasImageSource | null = this.playing && v.readyState >= 2 ? v : this.still
+    // the film only once it is really playing: a refused or stalled start shows the still, not a frozen first frame
+    const src: CanvasImageSource | null = this.playing && v.readyState >= 2 && (!v.paused || v.currentTime > 0.05) ? v : this.still
     if (!src) return
     // the grain is the film's own: drawn pixel for pixel where the page allows, never smoothed more
     ctx.imageSmoothingQuality = 'high'
