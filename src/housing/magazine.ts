@@ -40,7 +40,7 @@ import { ChapterLabelOn, GridKey, GridMap, GridPhoto, Neighbourhoods, PostcodeSe
 import { ANT, B, BuyingTitle, FilmLayer, FRANK, Ground, Ledger, MunicipalStrip, NEWS, PriceIndexChart, ProvinceChart, YearsChart } from './visual6'
 import { MUNICIPALITIES } from './buying-data'
 import { BackLink, Door, escapeTo, stage, type Stage } from './doors'
-import { CoverFilm } from './cover'
+import { CoverFilm, CoverTitle, TITLE_STYLE } from './cover'
 import { affordability, completions } from './data'
 
 /**
@@ -228,32 +228,28 @@ function cover() {
   const base = import.meta.env.BASE_URL
   p.add(new CoverFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, base + 'video/cover-film.mp4', base + 'images/cover-film-still.jpg'))
 
-  const title = coverTitle
-  title.left = M
-  title.el = new Text(
-    { x: M, y: title.y, w: 700, h: title.lineHeight },
-    { text: title.text, font: title.font, lineHeight: title.lineHeight, color: C.ink, tracking: title.tracking },
-  )
-  p.add(title.el)
-  p.add(new Block({ x: M, y: 112, w: PAGE_W - 2 * M, h: 4 }, C.ink), new Block({ x: M, y: 119, w: PAGE_W - 2 * M, h: 0.8 }, C.ink))
-  let y = txt(p, M - 4, 154, 640, 'The Country\nThat Ran Out\nof Room', serif(500, 100), 92, C.ink, { tracking: -2.5 })
-  txt(p, M, y + 26, span(2), 'Why the Netherlands built too few homes for too many people, and what it cost a generation.', serif(400, 21), 27, C.ink2)
+  // the type: small mono at the corners, the title large in the North Sea, the rest along the foot
+  // under Zeeland; no rules
+  const MONO = (size: number) => `500 ${size}px "DM Mono"`
+  const SANS = (weight: number, size: number) => `${weight} ${size}px "DM Sans"`
+  txt(p, M, 58, 500, 'THE HOUSING ISSUE', MONO(14), 18, C.ink, { tracking: 2.8 })
+  txt(p, PAGE_W - M - 600, 58, 600, 'EVERY MAP IN THIS ISSUE, ON ONE COUNTRY', MONO(14), 18, C.ink, { tracking: 2.8, align: 'right' })
+  p.add(new CoverTitle({ x: M - 4, y: 112, w: 580, h: 640 }, TITLE_STYLE))
 
-  // what the film runs through, by page
-  let yy = 1236
-  yy = kicker(p, M, yy, 420, 'On the cover: every map in this issue', C.ink)
-  p.add(new Rule(M, yy + 6, 420, C.ink, 0.8))
-  yy += 16
+  const foot = 1250
+  txt(p, M, foot, 360, 'Why the Netherlands built too few homes for too many people, and what it cost a generation.', SANS(400, 19), 26, C.ink)
+  const cx = M + 440
+  txt(p, cx, foot + 2, 400, 'ON THE COVER', MONO(11.5), 16, C.ink2, { tracking: 2.2 })
+  let yy = foot + 28
   for (const [n, s] of [
-    ['5', 'Where the people are'],
-    ['9', 'Protected nature, and where nitrogen bites'],
+    ['05', 'Where the people are'],
+    ['09', 'Protected nature, and where nitrogen bites'],
     ['11', 'Where the grid is full'],
     ['20', 'The wave'],
     ['26', 'Where would 384,000 homes go?'],
   ]) {
-    txt(p, M, yy, 28, n, sans(700, 11), 18)
-    yy = txt(p, M + 28, yy, 392, s, serif(400, 13), 18)
-    yy += 3
+    txt(p, cx, yy + 1, 30, n, MONO(12), 20, C.ink2)
+    yy = txt(p, cx + 34, yy, 380, s, SANS(500, 14.5), 20, C.ink) + 3
   }
   return p
 }

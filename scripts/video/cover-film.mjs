@@ -6,7 +6,7 @@
 // scaled. The scan is 1920 x 1080, so the 1472 square is its 1472 x 1080 top with a 392-pixel strip
 // of the same scan under it, taken from another moment and turned over, so no speck shows twice;
 // its five seconds run four times, as it is, mirrored, upside down and both, so the dirt doesn't come
-// round. It is added, not overlaid (an overlay vanishes on the paper's white and the night's black),
+// round. Only the land takes it: the page draws the country as a mask under each frame. It is added, not overlaid (an overlay vanishes on the paper's white and the night's black),
 // and encoded with x264's grain tuning, so the grain survives the encoder.
 //
 // Heavy on memory (a large canvas per map, a blur per frame, grain that barely compresses): run it
@@ -80,7 +80,12 @@ const ff = spawn('ffmpeg', [
   '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
   '-i', plate,
   '-filter_complex',
-  `[0:v]format=gbrp[film];[1:v]format=gbrp[g];[film][g]blend=all_mode=grainmerge:shortest=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]`,
+  // each picture from the page is the frame over its mask: the grain goes in only where the mask
+  // is white, the land
+  `[0:v]split[top][bottom];[top]crop=${SIZE}:${SIZE}:0:0,format=gbrp,split[film][base];` +
+    `[bottom]crop=${SIZE}:${SIZE}:0:${SIZE},format=gray,format=gbrp[mask];` +
+    `[1:v]format=gbrp[g];[film][g]blend=all_mode=grainmerge:shortest=1[grained];` +
+    `[base][grained][mask]maskedmerge,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]`,
   '-map', '[v]', '-frames:v', String(n),
   '-c:v', 'libx264', '-preset', process.env.PRESET ?? 'medium', '-threads', '4', '-tune', 'grain', '-crf', String(process.env.CRF ?? 32), '-pix_fmt', 'yuv420p',
   // converted with, and tagged as, the matrix browsers read HD video with: no colour cast on the paper
@@ -88,8 +93,9 @@ const ff = spawn('ffmpeg', [
   '-movflags', '+faststart', OUT,
 ], { stdio: ['pipe', 'inherit', 'inherit'] })
 
+const grabPair = async (f) => Buffer.from((await page.evaluate((f) => window.__film.pair(f), f)).split(',')[1], 'base64')
 for (let f = 0; f < n; f++) {
-  const last = await grab(f)
+  const last = await grabPair(f)
   if (!ff.stdin.write(last)) await new Promise((r) => ff.stdin.once('drain', r))
   if (f % 24 === 0) process.stdout.write(`\r${f}/${n}`)
 }

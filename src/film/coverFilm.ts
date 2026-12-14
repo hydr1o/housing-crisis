@@ -18,7 +18,7 @@
  * Colours and data are each visual's own (see the files named at each painter); every map takes
  * the wave's province borders, which follow the land. The film is drawn on the magazine's paper; the
  * projector's weave, flicker and slips at the cuts are drawn here, and the grain plate is laid over
- * it at its own pixels by scripts/video/cover-film.mjs, which renders it.
+ * the land only (see mask), at its own pixels, by scripts/video/cover-film.mjs, which renders it.
  *
  * `frame(ctx, f)` paints frame f; the same f always gives the same picture.
  */
@@ -1131,6 +1131,30 @@ function projector(f: number, t: number) {
   // the last frame is the still the cover rests on: square in the gate
   weave = f < FRAMES - 1 ? [wx, wy] : [0, 0]
   return { flicker: 0.035 * (noise(f, 43) - 0.5) + (noise(f, 44) > 0.94 ? 0.03 : 0) + (cut ? 0.06 : 0) }
+}
+
+/**
+ * The grain's mask for frame f: the land white, all else black, where the camera and the gate put
+ * it. The grain is laid on the country only; the paper around it stays clean.
+ */
+export function mask(ctx: CanvasRenderingContext2D, f: number) {
+  const t = f / FPS
+  projector(f, t)
+  const cam = camera(t)
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  ctx.filter = 'none'
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.fillStyle = '#000'
+  ctx.fillRect(0, 0, SIZE, SIZE)
+  setCam(ctx, cam)
+  // it comes in with the first map's ink
+  ctx.globalAlpha = clamp01(t / 0.8)
+  ctx.fillStyle = '#fff'
+  ctx.fill(wave.all)
+  ctx.globalAlpha = 1
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  weave = [0, 0]
 }
 
 /** Paints frame f. */

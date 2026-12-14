@@ -100,3 +100,74 @@ export class CoverFilm extends El {
     ctx.drawImage(src, 0, 0, this.w, this.h)
   }
 }
+
+// --- the title ------------------------------------------------------------------------------------
+
+/** A line of the title; `alt` sets it in the style's second voice (e.g. an italic). */
+export interface TitleLine {
+  text: string
+  alt?: boolean
+}
+export interface TitleStyle {
+  name: string
+  family: string
+  weight: number
+  /** the second voice's weight and style, for lines marked `alt` */
+  alt?: { weight: number; italic: boolean }
+  lines: TitleLine[]
+  /** tracking and line height, as fractions of the size */
+  tracking: number
+  lineHeight: number
+  color?: string
+}
+
+/** The title, set as large as its box allows (the widest line or all lines' height), top left. */
+export class CoverTitle extends El {
+  constructor(box: Box, private style: TitleStyle) {
+    super(box)
+    // the magazine's stylesheet loads the face: draw again once it is here
+    const s = style
+    void Promise.all([document.fonts.load(this.font(100, false), 'Ag'), s.alt ? document.fonts.load(this.font(100, true), 'Ag') : null]).then(() => this.invalidate())
+  }
+  private font(size: number, alt: boolean) {
+    const s = this.style
+    const a = alt && s.alt ? s.alt : { weight: s.weight, italic: false }
+    return `${a.italic ? 'italic ' : ''}${a.weight} ${size}px "${s.family}"`
+  }
+  protected draw(ctx: CanvasRenderingContext2D) {
+    const s = this.style
+    const c = ctx as CanvasRenderingContext2D & { letterSpacing: string }
+    // measured at 100 px, then scaled to fit
+    let widest = 0
+    for (const l of s.lines) {
+      ctx.font = this.font(100, !!l.alt)
+      c.letterSpacing = `${s.tracking * 100}px`
+      widest = Math.max(widest, ctx.measureText(l.text).width - s.tracking * 100)
+    }
+    ctx.font = this.font(100, !!s.lines[0].alt)
+    const cap = ctx.measureText('H').actualBoundingBoxAscent / 100
+    const height = (k: number) => cap * k + (s.lines.length - 1) * s.lineHeight * k
+    const size = Math.min((this.w / widest) * 100, this.h / height(1))
+    ctx.fillStyle = s.color ?? '#111214'
+    ctx.textBaseline = 'alphabetic'
+    ctx.textAlign = 'left'
+    let y = cap * size
+    for (const l of s.lines) {
+      ctx.font = this.font(size, !!l.alt)
+      c.letterSpacing = `${s.tracking * size}px`
+      ctx.fillText(l.text, 0, y)
+      y += s.lineHeight * size
+    }
+    c.letterSpacing = '0px'
+  }
+}
+
+/** The title: tall condensed capitals, as the wave's numbers, a poster column down the North Sea. */
+export const TITLE_STYLE: TitleStyle = {
+  name: 'Six Caps',
+  family: 'Six Caps',
+  weight: 400,
+  lines: [{ text: 'THE COUNTRY' }, { text: 'THAT RAN' }, { text: 'OUT OF' }, { text: 'ROOM' }],
+  tracking: 0.01,
+  lineHeight: 0.86,
+}

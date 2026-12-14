@@ -13,16 +13,31 @@
          opened in a browser, it plays as a preview. ?t=7.5 holds it at that second. -->
     <canvas></canvas>
     <script type="module">
-      import { load, prepare, frame, FRAMES, FPS, SIZE } from '/src/film/coverFilm.ts'
+      import { load, prepare, frame, mask, FRAMES, FPS, SIZE } from '/src/film/coverFilm.ts'
       const canvas = document.querySelector('canvas')
       canvas.width = canvas.height = SIZE
       const ctx = canvas.getContext('2d')
+      // for the renderer: the frame on top, the grain's mask (the land) under it, in one picture
+      const pair = document.createElement('canvas')
+      pair.width = SIZE
+      pair.height = SIZE * 2
+      const pctx = pair.getContext('2d')
       await load()
       const render = async (f) => {
         await prepare(f)
         frame(ctx, f)
       }
-      window.__film = { FRAMES, FPS, SIZE, frame: async (f) => (await render(f), canvas.toDataURL('image/jpeg', 0.95)) }
+      const withMask = (f) => {
+        pctx.drawImage(canvas, 0, 0)
+        mask(ctx, f)
+        pctx.drawImage(canvas, 0, SIZE)
+        return pair.toDataURL('image/jpeg', 0.95)
+      }
+      window.__film = {
+        FRAMES, FPS, SIZE,
+        frame: async (f) => (await render(f), canvas.toDataURL('image/jpeg', 0.95)),
+        pair: async (f) => (await render(f), withMask(f)),
+      }
       const hold = new URLSearchParams(location.search).get('t')
       if (hold !== null) await render(Math.round(Number(hold) * FPS))
       else if (!navigator.webdriver) {
