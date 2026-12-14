@@ -221,16 +221,12 @@ function spark(kind: 'price' | 'income' | 'built', key: string): Paint {
 function cover() {
   const p = page(
     0,
-    'Cover: The Country That Ran Out of Room. A short film runs through every map in the issue on one outline of the Netherlands: density, protected nature and nitrogen, the full power grid, the wave of house prices, and a dive into Amsterdam, where planned homes rise in red; it ends on density by municipality.',
+    'Cover: The Country That Ran Out of Room. A short, grainy film runs through every map in the issue on one outline of the Netherlands: density, protected nature and nitrogen, the full power grid, current running between the towns at night, people moving between municipalities, the wave of house prices, and the white-card model with Amsterdam’s planned homes in red; it ends on density by municipality.',
     'The Housing Issue. The Country That Ran Out of Room.',
     false,
   )
   const base = import.meta.env.BASE_URL
-  const film = new CoverFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, base + 'video/cover-film.mp4', base + 'video/film-grain.mp4', base + 'images/cover-film-still.jpg')
-  p.add(film)
-  // the grain is laid on by the paper's shader, over the film and the title together
-  layFilmGrain(p.texture, film.grainVideo, 0.7)
-  film.grainInPaper = paperPatched
+  p.add(new CoverFilm({ x: 0, y: 0, w: PAGE_W, h: PAGE_H }, base + 'video/cover-film.mp4', base + 'images/cover-film-still.jpg'))
 
   const title = coverTitle
   title.left = M

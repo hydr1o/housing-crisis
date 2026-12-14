@@ -1,13 +1,19 @@
 // Renders the cover film (src/film/coverFilm.ts) to public/video/cover-film.mp4, and its last frame,
 // where the film rests, to public/images/cover-film-still.jpg.
 //
-// Each frame is drawn in headless Chrome by film-cover.html and piped to ffmpeg. No grain is laid
-// on here: the cover page lays public/video/film-grain.mp4 over the film and its title together.
+// Each frame is drawn in headless Chrome by film-cover.html and piped to ffmpeg, where the scanned
+// film plate is laid over it: HolyGrain's 35mm_G3_DIRTY, grain and dirt, at its own pixels, never
+// scaled. The scan is 1920 x 1080, so the 1472 square is its 1472 x 1080 top with a 392-pixel strip
+// of the same scan under it, taken from another moment and turned over, so no speck shows twice;
+// its five seconds run four times, as it is, mirrored, upside down and both, so the dirt doesn't come
+// round. It is added, not overlaid (an overlay vanishes on the paper's white and the night's black),
+// and encoded with x264's grain tuning, so the grain survives the encoder.
 //
 //   npx vite --port 5178 &                    # the dev server serves the render page
 //   PLAYWRIGHT=/path/to/playwright-core/index.mjs node scripts/video/cover-film.mjs [--frames N] [--stills 1,5.4,12]
 import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..')
@@ -15,6 +21,9 @@ const PAGE_URL = process.env.URL ?? 'http://localhost:5178/film-cover.html'
 const PW = process.env.PLAYWRIGHT ?? '/Users/nazar/.npm/_npx/9833c18b2d85bc59/node_modules/playwright-core/index.mjs'
 const OUT = path.join(ROOT, 'public/video/cover-film.mp4')
 const STILL = path.join(ROOT, 'public/images/cover-film-still.jpg')
+const GRAIN = process.env.GRAIN ?? '/Volumes/A055/HolyGrain_Samples/1. Free_Film_Grain_v1/35mm_G3_DIRTY_v1.mp4'
+// how strongly the plate shows: 1 is the plate as scanned (its grey is 128, give or take 9)
+const GRAIN_GAIN = Number(process.env.GRAIN_GAIN ?? 1.6)
 const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null)
 const limit = arg('--frames') ? Number(arg('--frames')) : Infinity
 // --stills 1,5.4,12: only those seconds, as JPEGs, into STILLS_DIR (for checking a cut)
@@ -43,22 +52,41 @@ if (stills) {
   process.exit(0)
 }
 
+const run = (args) => {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' })
+  if (r.status !== 0) throw new Error('ffmpeg failed: ' + args.join(' '))
+}
+// the plate: 1472 square, grey, twenty seconds, at the scan's own pixels
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-film-'))
+const plate = path.join(tmp, 'plate.mp4')
+run([
+  '-i', GRAIN,
+  '-ss', '2.5', '-stream_loop', '1', '-i', GRAIN,
+  '-filter_complex',
+  '[0:v]fps=24,format=gray,crop=1472:1080:0:0[top];' +
+    '[1:v]fps=24,format=gray,hflip,vflip,crop=1472:392:448:0[bot];' +
+    '[top][bot]vstack=inputs=2:shortest=1,split=4[a][b][c][d];[b]hflip[b2];[c]vflip[c2];[d]hflip,vflip[d2];' +
+    `[a][b2][c2][d2]concat=n=4:v=1,eq=contrast=${GRAIN_GAIN}`,
+  '-c:v', 'libx264', '-crf', '6', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', plate,
+])
+
 const n = Math.min(FRAMES, limit)
 console.log(`${n} frames, ${(n / FPS).toFixed(1)} s, ${SIZE}px`)
 const ff = spawn('ffmpeg', [
   '-hide_banner', '-loglevel', 'error', '-y',
   '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-  '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
-  '-frames:v', String(n),
-  '-c:v', 'libx264', '-preset', 'slow', '-crf', String(process.env.CRF ?? 24), '-pix_fmt', 'yuv420p',
+  '-i', plate,
+  '-filter_complex',
+  `[0:v]format=gbrp[film];[1:v]format=gbrp[g];[film][g]blend=all_mode=grainmerge:shortest=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]`,
+  '-map', '[v]', '-frames:v', String(n),
+  '-c:v', 'libx264', '-preset', 'slow', '-tune', 'grain', '-crf', String(process.env.CRF ?? 32), '-pix_fmt', 'yuv420p',
   // converted with, and tagged as, the matrix browsers read HD video with: no colour cast on the paper
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
   '-movflags', '+faststart', OUT,
 ], { stdio: ['pipe', 'inherit', 'inherit'] })
 
-let last = null
 for (let f = 0; f < n; f++) {
-  last = await grab(f)
+  const last = await grab(f)
   if (!ff.stdin.write(last)) await new Promise((r) => ff.stdin.once('drain', r))
   if (f % 24 === 0) process.stdout.write(`\r${f}/${n}`)
 }
@@ -66,6 +94,8 @@ ff.stdin.end()
 await new Promise((r) => ff.on('close', r))
 await browser.close()
 console.log(`\r${n}/${n}`)
-if (n === FRAMES) fs.writeFileSync(STILL, last)
+// the still: the last frame as encoded, grain and all, so the cover at rest is the film's own frame
+if (n === FRAMES) run(['-sseof', '-0.1', '-i', OUT, '-frames:v', '1', '-update', '1', '-q:v', '2', STILL])
+fs.rmSync(tmp, { recursive: true, force: true })
 const size = (p) => (fs.statSync(p).size / 1e6).toFixed(1) + ' MB'
-console.log(OUT, size(OUT))
+console.log(OUT, size(OUT), STILL, size(STILL))
