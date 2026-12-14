@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "files": 4262,
+ "bytes": 78860102,
+ "parts": [
+  {
+   "name": "part-01.zip",
+   "bytes": 47229238,
+   "files": 3059
+  },
+  {
+   "name": "part-02.zip",
+   "bytes": 31630864,
+   "files": 1203
+  }
+ ]
+}
