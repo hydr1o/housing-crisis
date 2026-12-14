@@ -1085,8 +1085,10 @@ const LAYERS: [Layer, string][] = [
 ]
 const OVER = d3.scaleLinear<string>([0, 25, 50, 75, 100], ['#f5ece4', '#f2c2ae', '#e8836a', '#d63c2c', '#b0191a'])
 const NO_DATA = '#d6dccf'
-const DEPO = d3.scaleLinear<string>([400, 900, 1300, 1800, 2500], ['#f8efe8', '#f2c9b4', '#e8896d', '#d6442f', '#b0191a']).clamp(true)
-const SHARE = d3.scaleLinear<string>([0, 50, 100], ['#f0ede6', '#a9a49a', '#45423d'])
+// nitrogen falling: its own yellowish-orange ramp, apart from the overload's red
+const DEPO = d3.scaleLinear<string>([400, 900, 1300, 1800, 2500], ['#f6f1e1', '#ead59c', '#d9a453', '#b0652a', '#5f3515']).clamp(true)
+// the provinces' plans near overloaded nature, in the overload's red
+const SHARE = d3.scaleLinear<string>([0, 50, 100], ['#f5ece4', '#e8836a', '#b0191a'])
 const OUT = '#7f8690'
 const pct = (v: number) => `${Math.round(v)}%`
 
