@@ -17,20 +17,83 @@ type FrameVideo = HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => vo
 
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** the account book */
-export const B = {
+/**
+ * A look for the spread: its paper, its inks and its faces. `hi` is what the page is about (after
+ * inflation, 2025, the lit years), `lo` the comparison (as paid, 2013); each has a text tone that
+ * holds its contrast on the paper. In the one-ink looks both are the same ink, told apart by weight,
+ * tone and dash. The charts read the look when they draw; set it (useLook) before the spread is built.
+ */
+export interface Look {
+  paper: string
+  ink: string
+  ink2: string
+  ink3: string
+  hi: string
+  hiText: string
+  lo: string
+  loText: string
+  /** the dash of the `lo` line; [] for solid */
+  loDash: number[]
+  rule: string
+  ruleSoft: string
+  block: string
+  wash: string
+  washKey: string
+  washHot: string
+  strip: string
+  /** the colour the film's drawings are laid on in, 0–1 */
+  filmInk: [number, number, number]
+  /** the reel change's flash */
+  flash: string
+  /** shadow under a tooltip; '' for a keyline instead */
+  tipShadow: string
+  /** the faces: `label` the heads (was Antonio), `body` the text (was Newsreader), `data` the figures (was Libre Franklin) */
+  label: (size: number) => string
+  body: (size: number, italic: boolean, weight: number) => string
+  data: (weight: number, size: number) => string
+}
+
+/** the account book, the spread as it was */
+export const LEDGER: Look = {
+  paper: C.paper,
   ink: '#1d1d1b',
   ink2: '#4a4d47',
   ink3: '#777b73',
-  green: '#2f6b4f',
+  hi: '#A3201B',
+  hiText: '#A3201B',
+  lo: '#2f6b4f',
+  loText: '#2f6b4f',
+  loDash: [],
   rule: '#a9cdb8',
   ruleSoft: '#d3e6da',
   block: '#bcd8c6',
-  red: '#A3201B',
+  wash: 'rgba(47, 107, 79, 0.07)',
+  washKey: 'rgba(47, 107, 79, 0.14)',
+  washHot: 'rgba(47, 107, 79, 0.08)',
+  strip: 'rgba(47, 107, 79, 0.42)',
+  filmInk: [0, 0, 0],
+  flash: '#ffffff',
+  tipShadow: 'rgba(16, 20, 28, 0.14)',
+  label: (s) => `600 ${s}px "Antonio"`,
+  body: (s, it, w) => `${it ? 'italic ' : ''}${w} ${s}px "Newsreader"`,
+  data: (w, s) => `${w} ${s}px "Libre Franklin"`,
 }
-export const ANT = (size: number) => `600 ${size}px "Antonio"`
-export const NEWS = (size: number, italic = false, weight = 400) => `${italic ? 'italic ' : ''}${weight} ${size}px "Newsreader"`
-export const FRANK = (weight: number, size: number) => `${weight} ${size}px "Libre Franklin"`
+
+/** the current look; the charts read it as they draw */
+export const B: Look = { ...LEDGER }
+export function useLook(look: Look) {
+  Object.assign(B, look)
+}
+
+/** an ink at a strength, as rgba */
+export function tone(hex: string, a: number) {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
+}
+
+export const ANT = (size: number) => B.label(size)
+export const NEWS = (size: number, italic = false, weight = 400) => B.body(size, italic, weight)
+export const FRANK = (weight: number, size: number) => B.data(weight, size)
 
 /** the frame the film rests on when it is not playing: the country house in Blaricum, from the front */
 export const FILM_HOLD = 74.5 / 24
@@ -90,9 +153,9 @@ function cueDot(ctx: CanvasRenderingContext2D, x: number, y: number, e: number) 
   }
   ctx.closePath()
   const g = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.05)
-  g.addColorStop(0, 'rgba(24, 24, 22, 0.92)')
-  g.addColorStop(0.8, 'rgba(24, 24, 22, 0.86)')
-  g.addColorStop(1, 'rgba(24, 24, 22, 0.25)')
+  g.addColorStop(0, tone(B.ink, 0.92))
+  g.addColorStop(0.8, tone(B.ink, 0.86))
+  g.addColorStop(1, tone(B.ink, 0.25))
   ctx.fillStyle = g
   ctx.globalAlpha = alpha(1)
   ctx.fill()
@@ -102,7 +165,7 @@ function cueDot(ctx: CanvasRenderingContext2D, x: number, y: number, e: number) 
 /** The page's own ground: the left page is opaque, so the film can lie in it. */
 export class Ground extends El {
   protected draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = C.paper
+    ctx.fillStyle = B.paper
     ctx.fillRect(0, 0, this.w, this.h)
   }
 }
@@ -261,7 +324,8 @@ export class FilmLayer extends El {
   /** The film canvas as black ink with alpha = 1 − its grey, or null where canvas filters don't work. */
   private inkAlpha(off: HTMLCanvasElement, n: number): HTMLCanvasElement | null {
     // alpha = 1 − luma (Rec. 709, as canvas blends: in sRGB values); colour black
-    const filter = colourMatrix('film-ink-alpha', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.2126, -0.7152, -0.0722, 0, 1], [64, 191])
+    const [r, g, b] = B.filmInk
+    const filter = colourMatrix(`film-ink-alpha-${Math.round(r * 255)}-${Math.round(g * 255)}-${Math.round(b * 255)}`, [0, 0, 0, 0, r, 0, 0, 0, 0, g, 0, 0, 0, 0, b, -0.2126, -0.7152, -0.0722, 0, 1], [64, 191])
     if (!filter) return null
     if (!this.inkCanvas) this.inkCanvas = document.createElement('canvas')
     if (this.inkCanvas.width !== n) this.inkCanvas.width = this.inkCanvas.height = n
@@ -351,8 +415,8 @@ export class FilmLayer extends El {
       if (ch.light > 0) {
         // the lamp straight through clear leader: white, hottest in the middle
         const g = ctx.createRadialGradient(this.w * 0.56, this.h * 0.48, 0, this.w * 0.56, this.h * 0.48, this.w * 0.8)
-        g.addColorStop(0, 'rgba(255, 255, 255, 1)')
-        g.addColorStop(1, 'rgba(250, 251, 252, 0.86)')
+        g.addColorStop(0, tone(B.flash, 1))
+        g.addColorStop(1, tone(B.flash, 0.86))
         ctx.fillStyle = g
         ctx.globalAlpha = alpha(ch.light)
         ctx.fillRect(0, 0, this.w, this.h)
@@ -422,13 +486,13 @@ export class Ledger extends El {
     const row = 58
     const top = 34
     // the money columns, ruled red as in a ledger
-    ctx.fillStyle = B.red
+    ctx.fillStyle = B.hi
     for (const x of [c1 - 190, c1 + 26]) {
       ctx.fillRect(x, 0, 1, top + row * 2 + 96)
       ctx.fillRect(x + 4, 0, 1, top + row * 2 + 96)
     }
-    say(ctx, '2013', c1, 22, ANT(20), B.green, 'right', 2)
-    say(ctx, '2025', c2, 22, ANT(20), B.green, 'right', 2)
+    say(ctx, '2013', c1, 22, ANT(20), B.loText, 'right', 2)
+    say(ctx, '2025', c2, 22, ANT(20), B.loText, 'right', 2)
     const rows: [string, string, string][] = [
       ['Average price of a home', '€213,353', '€479,527'],
       ['÷ median household income, after tax', '€31,400', '€49,500*'],
@@ -447,9 +511,9 @@ export class Ledger extends El {
     ctx.fillRect(c1 - 186, ty, w - (c1 - 186), 1.6)
     ctx.fillRect(c1 - 186, ty + 5, w - (c1 - 186), 1.6)
     const y = ty + 70
-    say(ctx, '= years of income', 0, y - 6, NEWS(26), B.red)
-    say(ctx, '6.8', c1, y, FRANK(800, 66), B.red, 'right', -1.5)
-    say(ctx, '9.7', c2, y, FRANK(800, 66), B.red, 'right', -1.5)
+    say(ctx, '= years of income', 0, y - 6, NEWS(26), B.hiText)
+    say(ctx, '6.8', c1, y, FRANK(800, 66), B.hiText, 'right', -1.5)
+    say(ctx, '9.7', c2, y, FRANK(800, 66), B.hiText, 'right', -1.5)
   }
 }
 
@@ -463,7 +527,7 @@ const eur = (v: number) => '€' + d3.format(',')(Math.round(v))
 function ringDot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, hollow = false) {
   ctx.beginPath()
   ctx.arc(x, y, r + 2, 0, Math.PI * 2)
-  ctx.fillStyle = C.paper
+  ctx.fillStyle = B.paper
   ctx.fill()
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
@@ -479,7 +543,7 @@ function ringDot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number,
 
 /** a ledger's horizontal rule across a chart */
 const rule = (ctx: CanvasRenderingContext2D, x0: number, x1: number, y: number, strong = false) => {
-  ctx.fillStyle = strong ? B.green : B.rule
+  ctx.fillStyle = strong ? B.lo : B.rule
   ctx.fillRect(x0, y - 0.5, x1 - x0, strong ? 1.4 : 1)
 }
 
@@ -519,13 +583,20 @@ function tip(ctx: CanvasRenderingContext2D, px: number, py: number, title: strin
   if (x + bw > w) x = px - 18 - bw
   const y = Math.max(0, Math.min(h - bh, py - bh / 2))
   ctx.save()
-  ctx.shadowColor = 'rgba(16, 20, 28, 0.14)'
-  ctx.shadowBlur = 14
-  ctx.shadowOffsetY = 4
-  ctx.fillStyle = C.paper
+  if (B.tipShadow) {
+    ctx.shadowColor = B.tipShadow
+    ctx.shadowBlur = 14
+    ctx.shadowOffsetY = 4
+  }
+  ctx.fillStyle = B.paper
   ctx.fillRect(x, y, bw, bh)
   ctx.restore()
-  ctx.fillStyle = B.green
+  if (!B.tipShadow) {
+    ctx.strokeStyle = B.ink3
+    ctx.lineWidth = 1
+    ctx.strokeRect(x + 0.5, y + 0.5, bw - 1, bh - 1)
+  }
+  ctx.fillStyle = B.lo
   ctx.fillRect(x, y, bw, 2)
   say(ctx, title, x + pad, y + pad + 13, FRANK(700, 15), B.ink)
   rows.forEach(([l, v, color], i) => {
@@ -582,9 +653,9 @@ export class PriceIndexChart extends Hoverable<number> {
     legend(
       ctx,
       [
-        { kind: 'line', color: B.green, label: 'As paid', width: 2.4 },
-        { kind: 'line', color: B.red, label: 'After inflation (corrected for consumer prices)', width: 4 },
-        { kind: 'block', color: 'rgba(47, 107, 79, 0.14)', label: 'The crash, 2008–2013' },
+        { kind: 'line', color: B.lo, label: 'As paid', width: 2.4 },
+        { kind: 'line', color: B.hi, label: 'After inflation (corrected for consumer prices)', width: 4 },
+        { kind: 'block', color: B.washKey, label: 'The crash, 2008–2013' },
       ],
       m.l,
       16,
@@ -596,9 +667,9 @@ export class PriceIndexChart extends Hoverable<number> {
     say(ctx, '1996 = 100', m.l, m.t - 14, TICK, B.ink3)
     for (const yr of [1996, 2000, 2005, 2010, 2015, 2020, 2025]) say(ctx, String(yr), x(yr), h - 8, TICK, B.ink3, 'center')
 
-    ctx.fillStyle = 'rgba(47, 107, 79, 0.07)'
+    ctx.fillStyle = B.wash
     ctx.fillRect(x(2008), m.t, x(2013) - x(2008), h - m.b - m.t)
-    say(ctx, 'the crash', (x(2008) + x(2013)) / 2, m.t + 20, NOTE_F, B.green, 'center')
+    say(ctx, 'the crash', (x(2008) + x(2013)) / 2, m.t + 20, NOTE_F, B.loText, 'center')
 
     const line = (k: 1 | 2, color: string, width: number) => {
       ctx.beginPath()
@@ -608,22 +679,24 @@ export class PriceIndexChart extends Hoverable<number> {
         .curve(d3.curveMonotoneX)
         .context(ctx)(PRICE_INDEX)
       ctx.strokeStyle = color
+      ctx.setLineDash(k === 1 ? B.loDash : [])
       ctx.lineWidth = width
       ctx.lineJoin = 'round'
       ctx.lineCap = 'round'
       ctx.stroke()
     }
-    line(1, B.green, 2.2)
-    line(2, B.red, 4)
+    line(1, B.lo, 2.2)
+    ctx.setLineDash([])
+    line(2, B.hi, 4)
 
     const at = (yr: number) => PRICE_INDEX.find((d) => d[0] === yr)!
     const last = at(2025)
-    ringDot(ctx, x(2025), y(last[1]), 4.5, B.green)
-    say(ctx, `×${(last[1] / 100).toFixed(1)}`, x(2025) + 16, y(last[1]) + 8, FRANK(800, 26), B.green)
-    say(ctx, 'as paid', x(2025) + 16, y(last[1]) + 28, NOTE_F, B.green)
-    ringDot(ctx, x(2025), y(last[2]), 5.5, B.red)
-    say(ctx, `×${(last[2] / 100).toFixed(2)}`, x(2025) + 16, y(last[2]) + 12, FRANK(800, 40), B.red, 'left', -1)
-    say(ctx, 'after inflation', x(2025) + 16, y(last[2]) + 36, NOTE_F, B.red)
+    ringDot(ctx, x(2025), y(last[1]), 4.5, B.lo)
+    say(ctx, `×${(last[1] / 100).toFixed(1)}`, x(2025) + 16, y(last[1]) + 8, FRANK(800, 26), B.loText)
+    say(ctx, 'as paid', x(2025) + 16, y(last[1]) + 28, NOTE_F, B.loText)
+    ringDot(ctx, x(2025), y(last[2]), 5.5, B.hi)
+    say(ctx, `×${(last[2] / 100).toFixed(2)}`, x(2025) + 16, y(last[2]) + 12, FRANK(800, 40), B.hiText, 'left', -1)
+    say(ctx, 'after inflation', x(2025) + 16, y(last[2]) + 36, NOTE_F, B.hiText)
 
     const mark = (yr: number, lines: string[], dx: number, dy: number, align: CanvasTextAlign) => {
       const d = at(yr)
@@ -649,15 +722,15 @@ export class PriceIndexChart extends Hoverable<number> {
       const yr = this.hot
       const d = at(yr)
       const a = AVERAGE_PRICE.find((r) => r[0] === yr)!
-      ctx.fillStyle = B.green
+      ctx.fillStyle = B.lo
       ctx.fillRect(x(yr) - 0.5, m.t, 1, h - m.b - m.t)
-      ringDot(ctx, x(yr), y(d[1]), 5, B.green)
-      ringDot(ctx, x(yr), y(d[2]), 6, B.red)
+      ringDot(ctx, x(yr), y(d[1]), 5, B.lo)
+      ringDot(ctx, x(yr), y(d[2]), 6, B.hi)
       tip(ctx, x(yr), y((d[1] + d[2]) / 2), String(yr), [
         ['Average price', eur(a[1])],
-        ['In 2025 euros', eur(a[2]), B.red],
-        ['Index as paid', String(Math.round(d[1])), B.green],
-        ['Index after inflation', String(Math.round(d[2])), B.red],
+        ['In 2025 euros', eur(a[2]), B.hiText],
+        ['Index as paid', String(Math.round(d[1])), B.loText],
+        ['Index after inflation', String(Math.round(d[2])), B.hiText],
       ], w, h)
     }
   }
@@ -688,7 +761,7 @@ export class YearsChart extends Hoverable<number> {
       ctx,
       [
         { kind: 'block', color: B.block, label: 'One year of income' },
-        { kind: 'block', color: B.red, label: '2013 low, 2022 peak, 2025' },
+        { kind: 'block', color: B.hi, label: '2013 low, 2022 peak, 2025' },
       ],
       m.l - 4,
       16,
@@ -705,14 +778,14 @@ export class YearsChart extends Hoverable<number> {
       const bx = x(yr)!
       const bw = x.bandwidth()
       const hot = this.hot === yr
-      ctx.fillStyle = lit.has(yr) ? B.red : hot ? B.green : B.block
+      ctx.fillStyle = lit.has(yr) ? B.hi : hot ? B.lo : B.block
       for (let i = 0; i < Math.ceil(v); i++) {
         const part = Math.min(1, v - i)
         const top = y(i + part)
         ctx.fillRect(bx, top + (i + part >= v ? 0 : gap / 2), bw, unit * part - gap)
       }
       const show = lit.has(yr) || hot
-      say(ctx, v.toFixed(1), bx + bw / 2, y(v) - 8, show ? FRANK(800, 17) : TICK, lit.has(yr) ? B.red : show ? B.ink : B.ink3, 'center')
+      say(ctx, v.toFixed(1), bx + bw / 2, y(v) - 8, show ? FRANK(800, 17) : TICK, lit.has(yr) ? B.hiText : show ? B.ink : B.ink3, 'center')
       if (yr % 2 === 1 || yr === 2025) say(ctx, yr === 2025 ? '2025*' : String(yr), bx + bw / 2, h - 8, TICK, B.ink3, 'center')
     }
     if (this.hot !== null) {
@@ -721,7 +794,7 @@ export class YearsChart extends Hoverable<number> {
       tip(ctx, x(this.hot)! + x.bandwidth() / 2, y(v / 2), this.hot === 2025 ? '2025 (income provisional)' : String(this.hot), [
         ['Average price', eur(d[1])],
         ['÷ median income', eur(d[2])],
-        ['= years of income', v.toFixed(1), B.red],
+        ['= years of income', v.toFixed(1), B.hiText],
       ], w, h)
     }
   }
@@ -755,8 +828,8 @@ export class ProvinceChart extends Hoverable<number> {
     legend(
       ctx,
       [
-        { kind: 'ring', color: B.green, label: '2013' },
-        { kind: 'dot', color: B.red, label: '2025' },
+        { kind: 'ring', color: B.lo, label: '2013' },
+        { kind: 'dot', color: B.hi, label: '2025' },
       ],
       -4,
       14,
@@ -766,23 +839,23 @@ export class ProvinceChart extends Hoverable<number> {
       const cy = top + rh * (i + 0.5)
       const nl = r.name === 'The Netherlands'
       if (this.hot === i) {
-        ctx.fillStyle = 'rgba(47, 107, 79, 0.08)'
+        ctx.fillStyle = B.washHot
         ctx.fillRect(0, cy - rh / 2, w, rh)
       }
       rule(ctx, 0, w, cy + rh / 2, false)
       say(ctx, r.name, 0, cy + 5, nl || this.hot === i ? LABEL : FRANK(400, 15), B.ink)
       ctx.fillStyle = B.rule
       ctx.fillRect(x(r.y13), cy - 1, x(r.y25) - x(r.y13), 2)
-      ringDot(ctx, x(r.y13), cy, 4, B.green, true)
-      ringDot(ctx, x(r.y25), cy, 5, B.red)
-      say(ctx, r.y25.toFixed(1), w - right + 22, cy + 5, nl ? FRANK(800, 16) : LABEL, nl ? B.red : B.ink)
+      ringDot(ctx, x(r.y13), cy, 4, B.lo, true)
+      ringDot(ctx, x(r.y25), cy, 5, B.hi)
+      say(ctx, r.y25.toFixed(1), w - right + 22, cy + 5, nl ? FRANK(800, 16) : LABEL, nl ? B.hiText : B.ink)
       say(ctx, `€${Math.round(r.p25 / 1000)}k`, w, cy + 5, TICK, B.ink3, 'right')
     })
     if (this.hot !== null) {
       const r = this.rows[this.hot]
       tip(ctx, x(r.y25), top + rh * (this.hot + 0.5), r.name, [
-        ['2013', `${r.y13.toFixed(1)} years · ${eur(r.p13)}`, B.green],
-        ['2025', `${r.y25.toFixed(1)} years · ${eur(r.p25)}`, B.red],
+        ['2013', `${r.y13.toFixed(1)} years · ${eur(r.p13)}`, B.loText],
+        ['2025', `${r.y25.toFixed(1)} years · ${eur(r.p25)}`, B.hiText],
       ], w, h)
     }
   }
@@ -810,7 +883,7 @@ export class MunicipalStrip extends Hoverable<number> {
     for (let v = 6; v <= 16; v += 2) say(ctx, String(v), x(v), h - 6, TICK, B.ink3, 'center')
     say(ctx, 'years', w, h - 6, TICK, B.ink3, 'right')
     for (const [, v] of MUNICIPALITIES) {
-      ctx.fillStyle = 'rgba(47, 107, 79, 0.42)'
+      ctx.fillStyle = B.strip
       ctx.fillRect(x(v) - 0.6, base - 34, 1.2, 34)
     }
     const named: [string, number][] = [
@@ -825,17 +898,17 @@ export class MunicipalStrip extends Hoverable<number> {
       const px = x(m[1])
       const red = name === 'Blaricum'
       const tall = 46 + row * 24
-      ctx.fillStyle = red ? B.red : B.ink
+      ctx.fillStyle = red ? B.hi : B.ink
       ctx.fillRect(px - 1.2, base - tall, 2.4, tall)
       const align: CanvasTextAlign = red ? 'right' : name === 'Urk' ? 'left' : 'center'
-      say(ctx, `${name} ${m[1].toFixed(1)}`, px + (align === 'right' ? 4 : align === 'left' ? -4 : 0), base - tall - 8, red ? FRANK(700, 14) : FRANK(400, 14), red ? B.red : B.ink, align)
+      say(ctx, `${name} ${m[1].toFixed(1)}`, px + (align === 'right' ? 4 : align === 'left' ? -4 : 0), base - tall - 8, red ? FRANK(700, 14) : FRANK(400, 14), red ? B.hiText : B.ink, align)
     }
     if (this.hot !== null) {
       const [name, v, price] = MUNICIPALITIES[this.hot]
       ctx.fillStyle = B.ink
       ctx.fillRect(x(v) - 1.4, base - 40, 2.8, 40)
       tip(ctx, x(v), base - 60, name, [
-        ['Years of income', v.toFixed(1), B.red],
+        ['Years of income', v.toFixed(1), B.hiText],
         ['Average price', eur(price)],
       ], w, h)
     }

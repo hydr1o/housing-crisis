@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { setupGaze } from './gaze/gaze'
 import { focus } from './housing/canvas/focus'
 import { buildHousingIssue } from './housing/magazine'
+import { mountTweaks, returnPage } from './housing/tweaks'
 import { createIntro } from './intro'
 import { createPaperSwap } from './paperSwap'
 import { NEWS_W } from './housing/visual2'
@@ -23,7 +24,7 @@ const zoomLabel = document.getElementById('zoom-level')!
 
 /** Canvas text needs the web fonts loaded before the first draw. */
 async function loadFonts() {
-  const faces = ['600 20px "Antonio"', '400 20px "IM Fell English"', 'italic 400 20px "IM Fell English"', '400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '300 20px "Libre Franklin"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"', '400 20px "Archivo"', '500 20px "Archivo"', '600 20px "Archivo"', '700 20px "Archivo"', '800 20px "Archivo"', '700 20px "Archivo Narrow"', '400 20px "Six Caps"']
+  const faces = ['600 20px "Antonio"', '400 20px "IM Fell English"', 'italic 400 20px "IM Fell English"', '400 20px "Newsreader"', '500 20px "Newsreader"', '600 20px "Newsreader"', 'italic 400 20px "Newsreader"', '300 20px "Libre Franklin"', '400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '600 20px "Libre Franklin"', '700 20px "Libre Franklin"', '800 20px "Libre Franklin"', '400 20px "Archivo"', '500 20px "Archivo"', '600 20px "Archivo"', '700 20px "Archivo"', '800 20px "Archivo"', '700 20px "Archivo Narrow"', '400 20px "Six Caps"', '300 20px "Jost"', '400 20px "Jost"', '500 20px "Jost"', '600 20px "Jost"', '300 20px "Spectral"', '400 20px "Spectral"', '500 20px "Spectral"', 'italic 400 20px "Spectral"', '400 20px "Instrument Serif"', '400 20px "IBM Plex Serif"', '500 20px "IBM Plex Serif"', '400 20px "IBM Plex Sans Condensed"', '500 20px "IBM Plex Sans Condensed"', '600 20px "IBM Plex Sans Condensed"', '700 20px "IBM Plex Sans Condensed"', '400 20px "Inter Tight"', '500 20px "Inter Tight"', '600 20px "Inter Tight"', '700 20px "Inter Tight"', '800 20px "Inter Tight"', '900 20px "Inter Tight"']
   const timeout = new Promise((resolve) => setTimeout(resolve, 4000))
   await Promise.race([Promise.all(faces.map((f) => document.fonts.load(f))), timeout])
 }
@@ -88,6 +89,9 @@ async function start() {
   const whole = import.meta.env.DEV && new URLSearchParams(location.search).has('whole')
   if (whole) PageCanvas.partial = false
   const pages: PageCanvas[] = buildHousingIssue()
+  // development: the tweaks panel, and the page a tweak's reload came from
+  mountTweaks()
+  const back = returnPage()
   const anisotropy = renderer.capabilities.getMaxAnisotropy()
   for (const page of pages) {
     page.texture.anisotropy = anisotropy
@@ -552,6 +556,8 @@ async function start() {
   // any key, wheel or press during the opening lands the magazine at once, and does nothing else
   const skipIntro = (e: Event) => {
     if (!intro.active) return
+    // the development tweaks panel works during the opening too
+    if (e.target instanceof Element && e.target.closest('.tweaks')) return
     intro.skip()
     e.preventDefault()
     e.stopPropagation()
@@ -563,6 +569,12 @@ async function start() {
   magazine.addEventListener('ready', () => {
     hint.textContent = 'Hover highlighted phrases · pinch or scroll-wheel to zoom · ← → to turn'
     sync()
+    if (back !== null) {
+      // a tweak was changed: straight back to its spread, no opening
+      if (intro.active) intro.skip()
+      magazine.goTo(back, { animate: false })
+      return
+    }
     if (intro.active) intro.begin()
   })
 
